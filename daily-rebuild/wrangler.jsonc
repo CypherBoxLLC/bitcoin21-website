@@ -1,0 +1,17 @@
+// Cloudflare settings for the daily rebuild timer (see index.js).
+// Deploy it once from the repository root:
+//   npx wrangler deploy --config daily-rebuild/wrangler.jsonc
+//   npx wrangler secret put DEPLOY_HOOK_URL --config daily-rebuild/wrangler.jsonc
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "bitcoin21-daily-rebuild",
+  "main": "index.js",
+  "compatibility_date": "2026-12-18",
+  // Every day at 22:30 UTC (1:30 in Riyadh), after the US stock market closes.
+  "triggers": {
+    "crons": ["30 22 * * *"]
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false
+}

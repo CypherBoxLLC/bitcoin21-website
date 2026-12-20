@@ -1,0 +1,32 @@
+---
+// The home page summary of the regulation page: every Arab country as a tile coloured by its zone.
+// Each tile opens that country on /regulation/.
+import SectionHead from './SectionHead.astro';
+import { countries, REVIEWED } from '../data/regulation';
+import { zones } from '../data/regulation-types';
+
+const arab = countries.filter((c) => c.region !== 'world' && c.id !== 'ir');
+const short = { green: 'خضراء', grey: 'رمادية', red: 'حمراء' } as const;
+---
+<section class="container section" id="regulation">
+  <SectionHead
+    no="02"
+    label="القوانين"
+    title="أين يحق لك أن تشتري البيتكوين؟"
+    lead={`موقف كل دولة عربية من التداول والتعدين، وكيف تتعامل البنوك، ومن يرخّص المنصات. آخر مراجعة: ${REVIEWED.ar}.`}
+    link={{ href: '/regulation/', text: 'كل الدول والمصادر' }}
+  />
+  <div class="reg-tiles">
+    {arab.map((c) => (
+      <a class="reg-tile" href={`/regulation/#${c.id}`}>
+        <span>{c.ar}</span>
+        <span class={`reg-tile-zone zone-${c.zone}`}><span class="zone-dot"></span>{short[c.zone]}</span>
+      </a>
+    ))}
+  </div>
+  <p class="reg-key">
+    {(['green', 'grey', 'red'] as const).map((z) => (
+      <span class={`zone-${z}`}><span class="zone-dot"></span>{zones[z].label}: {zones[z].text}</span>
+    ))}
+  </p>
+</section>

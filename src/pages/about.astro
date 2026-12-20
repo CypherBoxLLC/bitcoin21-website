@@ -1,0 +1,72 @@
+---
+// Who we are: the mission, the team and where to find us.
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, channels, team } from '../data/site';
+import basem from '../assets/team-basem.jpg';
+import nasser from '../assets/team-nasser.jpg';
+import sooly from '../assets/team-sooly.jpg';
+
+const photos: Record<string, ImageMetadata | undefined> = { basem, nasser, sooly };
+---
+<Base
+  title="من نحن | بيتكوين 21"
+  description="بيتكوين 21 مبادرة تطوعية وشركة تعليمية وإعلامية واستشارية في كل ما يخص البيتكوين. تعرّف على الفريق."
+>
+  <section class="page-head">
+    <div class="container page-head-inner">
+      <p class="eyebrow"><span class="live-dot"></span>من نحن</p>
+      <h1 class="page-title">نعلّم البيتكوين بالعربي منذ 2022.</h1>
+      <p class="lead">
+        بيتكوين 21 مبادرة تطوعية وشركة تعليمية وإعلامية واستشارية في كل ما يخص البيتكوين. نتحقق من كل خبر من أكثر من
+        مصدر قبل أن ننشره، ونترجم بلغة عربية واضحة تناسب القارئ العربي وثقافته.
+      </p>
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="cards cards-2">
+      {team.ar.map((m) => (
+        <div class="member">
+          {photos[m.id] ? (
+            <Image class={`member-photo photo-${m.id}`} src={photos[m.id]} alt={`صورة ${m.name}`} width={240} height={300} />
+          ) : (
+            <span class="member-photo member-initial" aria-hidden="true">{m.name.replace('الدكتور ', '').charAt(0)}</span>
+          )}
+          <div class="member-head">
+            <h3 class="member-name">{m.name}</h3>
+            <span class="member-role">{m.role}</span>
+          </div>
+          <p class="muted">{m.text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead no="01" label="قنواتنا وتواصل معنا" title="تجدنا حيث تتابع." />
+    <div class="split">
+      <div class="panel">
+        <div class="channel-grid">
+          {channels.map((c) => (
+            <a href={c.href} rel="noopener">
+              <span class="latin">{c.name}</span>
+              <Icon name="arrow" class="icon-forward" />
+            </a>
+          ))}
+        </div>
+      </div>
+      <div class="panel panel-invert">
+        <p class="label">راسلنا</p>
+        <p class="panel-title">للاستشارات والرعاية وكل ما عدا ذلك.</p>
+        <p><a class="latin strong" dir="ltr" href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+        <p class="actions">
+          <a class="button" href="/consulting/">الاستشارات</a>
+          <a class="button button-outline" href="/sponsors/">الرعاية</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

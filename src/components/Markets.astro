@@ -1,0 +1,194 @@
+---
+// The markets section: the Bitcoin price, the Fed's interest rate, how Bitcoin did against
+// gold and US stocks, and the ten best-known Bitcoin company stocks.
+// Prices come from src/data/markets.json (saved by scripts/fetch-markets.mjs before each build).
+// public/js/markets.js refreshes the Bitcoin price live and adds the chart's hover readout.
+import SectionHead from './SectionHead.astro';
+import DcaChart from './DcaChart.astro';
+import data from '../data/markets.json';
+
+type Change = number | null;
+const periods = [
+  { key: 'm3', label: '3 أشهر' },
+  { key: 'y1', label: 'سنة' },
+  { key: 'y3', label: '3 سنوات' },
+  { key: 'y5', label: '5 سنوات' },
+] as const;
+
+const money = (n: number, currency = 'USD') =>
+  new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: currency === 'JPY' || n >= 1000 ? 0 : 2,
+  }).format(n);
+const pct = (n: number) => `${n > 0 ? '+' : n < 0 ? '\u2212' : ''}${Math.abs(n).toFixed(1)}%`;
+const dir = (n: Change) => (n === null ? '' : n >= 0 ? 'up' : 'down');
+const date = new Intl.DateTimeFormat('ar-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(
+  new Date(data.updated),
+);
+
+// The one-year chart, drawn here so it shows without JavaScript.
+const W = 600;
+const H = 150;
+const pts = data.btc.spark;
+const lo = Math.min(...pts.map((p) => p[1]));
+const hi = Math.max(...pts.map((p) => p[1]));
+const x = (i: number) => (i / (pts.length - 1)) * W;
+const y = (c: number) => 8 + (1 - (c - lo) / (hi - lo)) * (H - 16);
+const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(' ');
+const area = `${line} L${W} ${H} L0 ${H} Z`;
+const yearChange = data.btc.change.y1;
+
+// The Fed's target range, from the New York Fed's daily data.
+const fed = data.fed;
+const rate = (n: number) => `${n.toFixed(2)}%`;
+const day = (iso: string) =>
+  new Intl.DateTimeFormat('ar-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(iso),
+  );
+const fedChange = fed.change
+  ? `${fed.change > 0 ? 'رفع' : 'خفّض'} الفيدرالي الفائدة، والسعر الجديد يعمل منذ ${day(fed.since)}.`
+  : null;
+---
+<section class="container section" id="markets">
+  <SectionHead
+    no="01"
+    label="الأسواق"
+    lead="سعر البيتكوين وأداؤه أمام الذهب والأسهم الأمريكية، وسعر الفائدة الأمريكي، وأسهم أشهر شركات البيتكوين في العالم."
+  />
+
+  <div class="market-grid">
+    <div class="panel btc-card">
+      <div class="btc-head">
+        <span class="mono label" dir="ltr">BTC / USD</span>
+        <span class="live-tag" data-btc-live hidden><span class="live-dot"></span>مباشر</span>
+      </div>
+      <p class="btc-price latin" dir="ltr" data-btc-price>{money(data.btc.price)}</p>
+      <p class="muted small" data-btc-time>سعر {date}</p>
+
+      <figure class="spark" data-spark={JSON.stringify(pts)} data-w={W} data-h={H} data-lo={lo} data-hi={hi}>
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`سعر البيتكوين خلال سنة: ${pct(yearChange)}`}>
+          <path class="spark-area" d={area} />
+          <path class="spark-line" d={line} vector-effect="non-scaling-stroke" />
+          <line class="spark-cross" x1="0" x2="0" y1="0" y2={H} vector-effect="non-scaling-stroke" />
+        </svg>
+        <figcaption class="spark-readout mono" dir="ltr" data-spark-readout>12 MONTHS</figcaption>
+      </figure>
+
+      <div class="perf">
+        {periods.map((p) => {
+          const v = data.btc.change[p.key] as Change;
+          return (
+            <div class="perf-item">
+              <span class="muted small">{p.label}</span>
+              <span class={`change ${dir(v)}`} dir="ltr" data-btc-change data-base={data.btc.base[p.key]}>
+                {v === null ? 'غير متاح' : pct(v)}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+
+    <div class="panel compare-panel">
+      <p class="label">البيتكوين أمام الأصول الأخرى</p>
+      <div class="table-scroll">
+        <table class="market-table">
+          <thead>
+            <tr>
+              <th scope="col">الأصل</th>
+              {periods.map((p) => <th scope="col">{p.label}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {data.compare.map((a) => (
+              <tr class={a.symbol === 'BTC-USD' ? 'is-btc' : undefined}>
+                <th scope="row">{a.ar}</th>
+                {periods.map((p) => {
+                  const v = a.change[p.key] as Change;
+                  const live = a.symbol === 'BTC-USD';
+                  return (
+                    <td>
+                      <span class={`change ${dir(v)}`} dir="ltr" data-btc-change={live ? '' : undefined} data-base={live ? a.base[p.key] : undefined}>
+                        {v === null ? 'غير متاح' : pct(v)}
+                      </span>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small compare-note">
+        الذهب بسعر العقود الآجلة، والمؤشرات بالدولار من دون أرباح الأسهم.
+      </p>
+    </div>
+  </div>
+
+  <DcaChart />
+
+  <div class="panel fed-panel">
+    <div class="fed-main">
+      <p class="label">سعر الفائدة في الاحتياطي الفيدرالي الأمريكي</p>
+      <p class="fed-rate latin" dir="ltr">{rate(fed.lower)} - {rate(fed.upper)}</p>
+      <p class="muted small">النطاق الذي يحدده الفيدرالي لفائدة الدولار بين البنوك.</p>
+    </div>
+    <div class="fed-facts">
+      <div class="fed-fact">
+        <span class="muted small">الفائدة الفعلية</span>
+        <span class="fed-fact-value latin" dir="ltr">{rate(fed.effective)}</span>
+        <span class="muted small">في {day(fed.date)}</span>
+      </div>
+      {fedChange && (
+        <div class="fed-fact">
+          <span class="muted small">آخر تغيير</span>
+          <span class="fed-fact-value latin" dir="ltr">
+            {fed.change > 0 ? '+' : '\u2212'}{Math.abs(fed.change).toFixed(2)}
+          </span>
+          <span class="muted small">{fedChange}</span>
+        </div>
+      )}
+    </div>
+  </div>
+
+
+  <div class="panel stocks-panel">
+    <p class="label">أسهم شركات البيتكوين</p>
+    <div class="table-scroll">
+      <table class="market-table stocks-table">
+        <thead>
+          <tr>
+            <th scope="col">الشركة</th>
+            <th scope="col">السعر</th>
+            {periods.map((p) => <th scope="col">{p.label}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {data.stocks.map((s) => (
+            <tr>
+              <th scope="row">
+                <span class="stock-name latin">{s.name}</span>
+                <span class="stock-meta"><span class="mono" dir="ltr">{s.symbol}</span> · {s.ar}</span>
+              </th>
+              <td class="latin strong" dir="ltr">{money(s.price, s.currency)}</td>
+              {periods.map((p) => {
+                const v = s.change[p.key] as Change;
+                return (
+                  <td>
+                    {v === null ? <span class="muted small">غير متاح</span> : <span class={`change ${dir(v)}`} dir="ltr">{pct(v)}</span>}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="note">
+    أسعار الأسهم والذهب والمؤشرات من {data.source} بتاريخ {date}. سعر الفائدة من الاحتياطي الفيدرالي في نيويورك. سعر البيتكوين يتحدّث مباشرة من mempool.space. هذه
+    الأرقام للتعليم، وليست نصيحة استثمارية.
+  </p>
+</section>

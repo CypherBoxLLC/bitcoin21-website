@@ -1,0 +1,20 @@
+---
+// The top of a section: a numbered label, a title, an optional line of text,
+// and an optional link at the far end.
+interface Props {
+  no: string;
+  label: string;
+  title?: string;
+  lead?: string;
+  link?: { href: string; text: string };
+}
+const { no, label, title, lead, link } = Astro.props;
+---
+<div class="section-head">
+  <div>
+    <p class="index"><span class="mono" dir="ltr">{no}</span><span>{label}</span></p>
+    {title && <h2 class="section-title">{title}</h2>}
+    {lead && <p class="section-lead">{lead}</p>}
+  </div>
+  {link && <a class="text-link" href={link.href}>{link.text}</a>}
+</div>

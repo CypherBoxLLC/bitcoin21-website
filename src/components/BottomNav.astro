@@ -1,0 +1,27 @@
+---
+// The tab bar at the bottom of the screen on phones.
+import Icon from './Icon.astro';
+import { type Lang } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ar = lang === 'ar';
+const path = Astro.url.pathname;
+const tabs = [
+  { label: ar ? 'الرئيسية' : 'Home', href: '/', icon: 'home' as const },
+  { label: ar ? 'الأكاديمية' : 'Academy', href: '/academy/', icon: 'play' as const },
+  { label: ar ? 'الاستشارات' : 'Consulting', href: '/consulting/', icon: 'chat' as const },
+  { label: ar ? 'الرعاية' : 'Sponsors', href: ar ? '/sponsors/' : '/en/sponsors/', icon: 'handshake' as const },
+  { label: ar ? 'من نحن' : 'About', href: '/about/', icon: 'people' as const },
+];
+---
+<nav class="bottom-nav" aria-label={ar ? 'أقسام الموقع' : 'Site sections'}>
+  {tabs.map((t) => (
+    <a href={t.href} aria-current={path === t.href ? 'page' : undefined}>
+      <Icon name={t.icon} />
+      <span>{t.label}</span>
+    </a>
+  ))}
+</nav>

@@ -1,0 +1,70 @@
+---
+// One country on the regulation page: its zone, trading, mining, how banks deal with it,
+// the agencies and laws (where they exist), licensed platforms and the sources we used.
+import { banksLabel, miningLabel, tradingLabel, zones, type Country } from '../data/regulation-types';
+
+interface Props {
+  c: Country;
+}
+const { c } = Astro.props;
+---
+<article class={`reg-card zone-${c.zone}`} id={c.id}>
+  <header class="reg-head">
+    <h3>{c.ar}</h3>
+    <span class={`zone-tag zone-${c.zone}`}><span class="zone-dot"></span>{zones[c.zone].label}</span>
+  </header>
+  <p class="muted small">{c.note}</p>
+
+  <dl class="reg-facts">
+    <div>
+      <dt>التداول</dt>
+      <dd class={`fact-${c.trading}`}>{tradingLabel[c.trading]}</dd>
+    </div>
+    <div>
+      <dt>التعدين</dt>
+      <dd class={`fact-${c.mining}`}>{miningLabel[c.mining]}</dd>
+    </div>
+    <div>
+      <dt>البنوك</dt>
+      <dd>{banksLabel[c.banks]}</dd>
+    </div>
+  </dl>
+
+  {c.regulators && c.regulators.length > 0 && (
+    <div class="reg-list">
+      <p class="label">جهات الترخيص</p>
+      <ul>
+        {c.regulators.map((r) => (
+          <li class="latin" dir="ltr">{r.url ? <a href={r.url} rel="noopener">{r.name}</a> : r.name}</li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  {c.frameworks && c.frameworks.length > 0 && (
+    <div class="reg-list">
+      <p class="label">القوانين والأطر</p>
+      <ul>
+        {c.frameworks.map((f) => (
+          <li class="latin" dir="ltr">{f.url ? <a href={f.url} rel="noopener">{f.name}</a> : f.name}</li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  {c.platforms && c.platforms.length > 0 && (
+    <div class="reg-list">
+      <p class="label">منصات مرخّصة محلياً</p>
+      <p class="latin small" dir="ltr">{c.platforms.join(' · ')}</p>
+    </div>
+  )}
+
+  <details class="reg-sources">
+    <summary>المصادر</summary>
+    <ul>
+      {c.sources.map((url) => (
+        <li><a class="latin small" dir="ltr" href={url} rel="noopener">{new URL(url).hostname.replace(/^www\./, '')}</a></li>
+      ))}
+    </ul>
+  </details>
+</article>

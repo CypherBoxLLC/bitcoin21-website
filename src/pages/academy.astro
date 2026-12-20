@@ -1,0 +1,49 @@
+---
+// The academy: every free track, grouped by subject.
+import Base from '../layouts/Base.astro';
+import TrackCard from '../components/TrackCard.astro';
+import SectionHead from '../components/SectionHead.astro';
+import { groups } from '../data/academy';
+import { SITE } from '../data/site';
+
+const ids = ['start', 'storage', 'tech', 'listen'];
+---
+<Base
+  title="الأكاديمية | بيتكوين 21"
+  description="أكاديمية بيتكوين 21 المجانية: مسارات فيديو بالعربي عن أساسيات البيتكوين والوصاية الذاتية والتعدين وشبكة البرق."
+>
+  <section class="page-head">
+    <div class="container page-head-inner">
+      <p class="eyebrow"><span class="live-dot"></span>الأكاديمية</p>
+      <h1 class="page-title">343 فيديو. كلها مجانية.</h1>
+      <p class="lead">
+        رتّبنا مكتبتنا في مسارات. كل مسار قائمة تشغيل على يوتيوب تشاهدها بالترتيب، من الدرس الأول إلى الأخير.
+      </p>
+      <p class="chips">
+        {groups.map((g, i) => <a class="pill" href={`#${ids[i]}`}>{g.title}</a>)}
+      </p>
+    </div>
+  </section>
+
+  {groups.map((g, i) => (
+    <section class="container section" id={ids[i]}>
+      <SectionHead no={`0${i + 1}`} label="مسار" title={g.title} lead={g.text} />
+      <div class="cards tracks">
+        {g.tracks.map((t) => <TrackCard track={t} />)}
+      </div>
+    </section>
+  ))}
+
+  <section class="container section">
+    <div class="band panel-invert">
+      <div>
+        <p class="label">عندك سؤال؟</p>
+        <p class="band-title">اسأل مجتمعنا مجاناً، أو اطلب جلسة خاصة.</p>
+      </div>
+      <p class="actions">
+        <a class="button" href={SITE.telegram} rel="noopener">مجتمع برق نت على تيليغرام</a>
+        <a class="button button-outline" href="/consulting/">اطلب استشارة</a>
+      </p>
+    </div>
+  </section>
+</Base>

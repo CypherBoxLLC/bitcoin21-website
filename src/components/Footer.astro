@@ -1,0 +1,51 @@
+---
+// The bottom of every page: a big sign-off, sections, channels, Cypher Box and the contact address.
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import { SITE, channels, nav, type Lang } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ar = lang === 'ar';
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <p class="footer-sign">{ar ? 'تعلّم البيتكوين بلغتك.' : 'Learn Bitcoin in Arabic.'}</p>
+      <a class="footer-mail latin" dir="ltr" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    </div>
+    <div class="footer-grid">
+      <div class="footer-about">
+        <Image class="footer-logo" src={logo} alt="" width={56} height={56} />
+        <p class="muted">
+          {ar
+            ? 'منصة عربية مستقلة لأبحاث البيتكوين وتعليمه، منذ 2022.'
+            : 'An independent Arabic platform for Bitcoin research and education, since 2022.'}
+        </p>
+      </div>
+      <nav aria-label={ar ? 'أقسام الموقع' : 'Site sections'}>
+        <p class="label">{ar ? 'الموقع' : 'Site'}</p>
+        {nav[lang].map((l) => <a href={l.href}>{l.label}</a>)}
+      </nav>
+      <nav aria-label={ar ? 'قنواتنا' : 'Our channels'}>
+        <p class="label">{ar ? 'قنواتنا' : 'Channels'}</p>
+        {channels.map((c) => <a class="latin" href={c.href} rel="noopener">{c.name}</a>)}
+      </nav>
+      <div>
+        <p class="label">{ar ? 'من فريقنا' : 'From our team'}</p>
+        <a href={SITE.cypherBoxAr} rel="noopener">{ar ? 'محفظة Cypher Box' : 'Cypher Box wallet'}</a>
+        <p class="muted small">
+          {ar
+            ? 'محفظة بيتكوين مجانية ومفتوحة المصدر، صمّمها مؤسس بيتكوين 21.'
+            : 'A free and open source Bitcoin wallet, designed by the founder of Bitcoin 21.'}
+        </p>
+      </div>
+    </div>
+    <div class="footer-end">
+      <span class="mono" dir="ltr">© 2026 BITCOIN 21</span>
+      <span class="muted small">{ar ? 'لا نقدم نصيحة مالية غير الادخار بالبيتكوين، وتوزيع المدخرات، والحفظ الآمن، وتخطيط التوريث. كل ما ننشره للتعليم. الشعارات ملك أصحابها، وعرضها لا يعني شراكة.' : 'We give no financial advice beyond saving in Bitcoin, diversifying, safe custody and inheritance planning. Everything we publish is for education. Logos belong to their owners and do not mean a partnership.'}</span>
+    </div>
+  </div>
+</footer>

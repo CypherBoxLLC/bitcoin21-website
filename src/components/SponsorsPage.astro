@@ -1,0 +1,114 @@
+---
+// The sponsors page, shared by /sponsors/ (Arabic) and /en/sponsors/ (English).
+import Base from '../layouts/Base.astro';
+import SectionHead from './SectionHead.astro';
+import Icon from './Icon.astro';
+import { sponsors } from '../data/sponsors';
+import { SITE, coverage, type Lang } from '../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = sponsors[lang];
+const ar = lang === 'ar';
+const altHref = ar ? '/en/sponsors/' : '/sponsors/';
+---
+<Base lang={lang} title={c.metaTitle} description={c.description} altHref={altHref}>
+  <section class="page-head">
+    <div class="container page-head-inner">
+      <p class="eyebrow"><span class="live-dot"></span>{ar ? 'للشركات والرعاة' : 'For companies and sponsors'}</p>
+      <h1 class="page-title">{c.h1}</h1>
+      <p class="lead">{c.lead}</p>
+      <p class="actions">
+        <a class="button" href={c.kitHref}><Icon name="download" /> {c.kitButton}</a>
+        <a class="text-link" href={c.otherKitHref}>{c.otherKit}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="stats stats-3">
+      {c.stats.map((s) => (
+        <div class="stat">
+          <span class="stat-value">{s.value}</span>
+          <span class="stat-label">{s.label}</span>
+        </div>
+      ))}
+    </div>
+    <p class="note">{c.source}</p>
+  </section>
+
+  <section class="container section">
+    <SectionHead no="01" label={c.audienceTitle} title={ar ? 'جمهور من الخليج وشمال أفريقيا.' : 'An audience across the Gulf and North Africa.'} />
+    <div class="split">
+      <div class="panel">
+        <p class="label">{ar ? 'أكثر الدول متابعة' : 'Top countries'}</p>
+        <div class="countries">
+          {c.countries.map((k) => (
+            <>
+              <span>{k.name}</span>
+              <span class="bar-track"><span class={`bar ${k.bar}`}></span></span>
+              <span class="latin strong" dir="ltr">{k.value}</span>
+            </>
+          ))}
+        </div>
+      </div>
+      <div class="panel">
+        <p class="label">{c.coverTitle}</p>
+        <div class="rows">
+          {coverage[lang].map((r, i) => (
+            <div class="row">
+              <span class="row-no mono" dir="ltr">0{i + 1}</span>
+              <span class="row-title">{r.title}</span>
+              <span class="muted">{r.text}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead no="02" label={c.formatsTitle} title={ar ? 'ثلاثة أشكال، وظهور مضمون.' : 'Three formats, with guaranteed reach.'} />
+    <div class="cards cards-3">
+      {c.formats.map((f) => (
+        <div class="card">
+          <h3>{f.title}</h3>
+          <p class="muted">{f.text}</p>
+          <p class="card-foot"><span class="boost">{f.boost}</span></p>
+        </div>
+      ))}
+    </div>
+    <p class="note">{c.boostNote}</p>
+  </section>
+
+  <section class="container section">
+    <SectionHead no="03" label={c.rulesTitle} title={ar ? 'قواعد لا نغيّرها لأي راعٍ.' : 'Rules we keep for every sponsor.'} />
+    <div class="cols-4">
+      {c.rules.map((r) => (
+        <div class="card">
+          <h3 class="item-title">{r.title}</h3>
+          <p class="muted">{r.text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="band panel-invert">
+      <div>
+        <p class="label">{c.kitTitle}</p>
+        <p class="band-title">{c.kitText}</p>
+        <p class="muted">
+          {c.contactText} <a class="latin" dir="ltr" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </p>
+        <p class="muted small">{c.fit}</p>
+      </div>
+      <p class="actions">
+        <a class="button" href={c.kitHref}><Icon name="download" /> {c.kitButton}</a>
+        <a class="button button-outline" href={c.otherKitHref}>{c.otherKit}</a>
+      </p>
+    </div>
+  </section>
+</Base>

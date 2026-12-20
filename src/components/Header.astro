@@ -1,0 +1,41 @@
+---
+// The top bar: logo and name, the four sections, the theme switch and the consultation button.
+// On Arabic pages the name بيتكوين 21 sits by the logo and B21 Media at the far left.
+// It stays at the top while the page scrolls. On a phone the sections move to the tab bar at the bottom.
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import logo from '../assets/logo.png';
+import { nav, type Lang } from '../data/site';
+
+interface Props {
+  lang: Lang;
+  altHref?: string;
+}
+const { lang, altHref } = Astro.props;
+const ar = lang === 'ar';
+const links = nav[lang];
+const path = Astro.url.pathname;
+---
+<a class="skip" href="#main">{ar ? 'انتقل إلى المحتوى' : 'Skip to content'}</a>
+<header class="site-header">
+  <div class="container header-row">
+    <a class="brand" href="/" aria-label={ar ? 'بيتكوين 21، الصفحة الرئيسية' : 'Bitcoin 21, home'}>
+      <Image class="brand-logo" src={logo} alt="" width={64} height={64} loading="eager" />
+      {ar ? <span class="brand-name">بيتكوين 21</span> : <span class="brand-name brand-media">B21 Media</span>}
+    </a>
+    <nav class="nav-wide" aria-label={ar ? 'أقسام الموقع' : 'Site sections'}>
+      {links.map((l) => (
+        <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>
+      ))}
+    </nav>
+    <div class="header-tools">
+      {altHref && <a class="pill pill-ghost latin" href={altHref} lang={ar ? 'en' : 'ar'}>{ar ? 'EN' : 'عربي'}</a>}
+      <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label={ar ? 'الوضع الليلي' : 'Dark mode'}>
+        <Icon name="moon" class="icon-moon" />
+        <Icon name="sun" class="icon-sun" />
+      </button>
+      <a class="button button-small header-cta" href="/consulting/">{ar ? 'اطلب استشارة' : 'Book a consultation'}</a>
+    </div>
+    {ar && <span class="brand-media header-media" lang="en" dir="ltr">B21 Media</span>}
+  </div>
+</header>

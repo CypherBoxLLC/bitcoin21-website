@@ -1,0 +1,4 @@
+# Every change to the site needs an approving review from one of these
+# accounts before it can merge into main (the ruleset requires code-owner
+# review). A pull request's author cannot approve their own change.
+* @Bamskki @CypherBoxLLC

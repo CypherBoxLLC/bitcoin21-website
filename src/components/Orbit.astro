@@ -1,0 +1,43 @@
+---
+// The home page drawing: the Bitcoin logo in the middle, three slowly turning rings of blocks around it,
+// and three tags with our numbers. Pure SVG and CSS, so it needs no script.
+import { Image } from 'astro:assets';
+import bitcoin from '../assets/bitcoin.svg';
+
+interface Props {
+  tags: string[];
+}
+const { tags } = Astro.props;
+
+const rings = [
+  { r: 108, count: 7, size: 12, cls: 'ring-1', solid: [2], green: [] as number[] },
+  { r: 148, count: 11, size: 14, cls: 'ring-2', solid: [1, 6], green: [4] },
+  { r: 190, count: 16, size: 15, cls: 'ring-3', solid: [3, 9, 13], green: [] as number[] },
+];
+const blocks = rings.map((ring) =>
+  Array.from({ length: ring.count }, (_, i) => {
+    const a = (i / ring.count) * Math.PI * 2 + ring.r / 50;
+    const x = 200 + ring.r * Math.cos(a) - ring.size / 2;
+    const y = 200 + ring.r * Math.sin(a) - ring.size / 2;
+    const deg = (a * 180) / Math.PI + 45;
+    const kind = ring.green.includes(i) ? 'block block-green' : ring.solid.includes(i) ? 'block block-solid' : 'block';
+    return { x: x.toFixed(1), y: y.toFixed(1), size: ring.size, deg: deg.toFixed(1), cx: (x + ring.size / 2).toFixed(1), cy: (y + ring.size / 2).toFixed(1), kind };
+  }),
+);
+---
+<div class="orbit" aria-hidden="true">
+  <svg viewBox="0 0 400 400">
+    {rings.map((ring, n) => (
+      <g class:list={['ring', ring.cls]}>
+        <circle class="ring-line" cx="200" cy="200" r={ring.r} fill="none" stroke-width="1" />
+        {blocks[n].map((b) => (
+          <rect class={b.kind} x={b.x} y={b.y} width={b.size} height={b.size} rx="3" stroke-width="1.5" transform={`rotate(${b.deg} ${b.cx} ${b.cy})`} />
+        ))}
+      </g>
+    ))}
+  </svg>
+  <div class="orbit-core">
+    <Image class="orbit-logo" src={bitcoin} alt="" width={200} height={200} loading="eager" />
+  </div>
+  {tags.map((t, i) => <span class={`orbit-tag orbit-tag-${i + 1}`}>{t}</span>)}
+</div>

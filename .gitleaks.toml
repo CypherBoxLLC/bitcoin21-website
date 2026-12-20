@@ -1,0 +1,15 @@
+# gitleaks config for bitcoin21.io.
+#
+# The built-in rules, plus one allowlisted file: package-lock.json's
+# `integrity` fields are sha512 hashes of npm packages, not secrets, but they
+# can match the generic-api-key rule.
+title = "bitcoin21.io gitleaks"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lockfile package integrity hashes"
+paths = [
+  '''(^|/)package-lock\.json$''',
+]

@@ -1,0 +1,70 @@
+---
+// A moving band of the apps and companies our lessons explain or recommend.
+// Icons come from each app's App Store page (CoinOS from its own site, Breez from its GitHub profile).
+import { Image } from 'astro:assets';
+import aqua from '../assets/apps/aqua.jpg';
+import bitbox from '../assets/apps/bitbox.jpg';
+import blink from '../assets/apps/blink.jpg';
+import blockstream from '../assets/apps/blockstream.jpg';
+import bluewallet from '../assets/apps/bluewallet.jpg';
+import breez from '../assets/apps/breez.png';
+import coinos from '../assets/apps/coinos.png';
+import cypherbox from '../assets/apps/cypherbox.jpg';
+import envoy from '../assets/apps/envoy.jpg';
+import keystone from '../assets/apps/keystone.jpg';
+import kraken from '../assets/apps/kraken.jpg';
+import phoenix from '../assets/apps/phoenix.jpg';
+import strike from '../assets/apps/strike.jpg';
+import trezor from '../assets/apps/trezor.jpg';
+import wos from '../assets/apps/wos.jpg';
+import zeus from '../assets/apps/zeus.jpg';
+
+const apps = [
+  { name: 'Cypher Box', icon: cypherbox },
+  { name: 'Strike', icon: strike },
+  { name: 'Phoenix', icon: phoenix },
+  { name: 'Blockstream Jade', icon: blockstream },
+  { name: 'Kraken', icon: kraken },
+  { name: 'BlueWallet', icon: bluewallet },
+  { name: 'Wallet of Satoshi', icon: wos },
+  { name: 'Keystone', icon: keystone },
+  { name: 'Blink', icon: blink },
+  { name: 'Foundation Passport', icon: envoy },
+  { name: 'CoinOS', icon: coinos },
+  { name: 'Trezor', icon: trezor },
+  { name: 'AQUA', icon: aqua },
+  { name: 'BitBox', icon: bitbox },
+  { name: 'Zeus', icon: zeus },
+  { name: 'Breez', icon: breez },
+];
+
+// Three rows, the middle one moving the other way. Each row repeats its apps so one half of the
+// track is wider than any screen; the track then slides by half its width and loops without a gap.
+const rows = [apps.slice(0, 6), apps.slice(6, 11), apps.slice(11)];
+---
+<div class="logo-band">
+  <div class="container">
+    <p class="label">تطبيقات وشركات شرحناها في دروسنا</p>
+  </div>
+  <ul class="sr-only">
+    {apps.map((a) => <li>{a.name}</li>)}
+  </ul>
+  <div class="logo-rows" aria-hidden="true">
+    {rows.map((row, r) => (
+      <div class={`ticker ticker-row-${r + 1}`}>
+        <div class="ticker-track">
+          {[0, 1, 2, 3, 4, 5].map(() => (
+            <ul class="logo-list">
+              {row.map((a) => (
+                <li class="logo-item">
+                  <Image class="logo-icon" src={a.icon} alt="" width={80} height={80} />
+                  <span>{a.name}</span>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+</div>

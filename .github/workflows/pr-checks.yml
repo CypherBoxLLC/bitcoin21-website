@@ -1,0 +1,100 @@
+name: PR checks
+
+# The checks the main-branch ruleset requires before a pull request can merge.
+# Fast, deterministic, no secrets. A check can only be marked required after it
+# has reported a status once, so the first pull request after this file lands
+# is the one that makes them selectable.
+
+on:
+  pull_request:
+    branches:
+      - main
+
+# Least privilege: read the repository, write nothing.
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # The site must build, and the built pages must pass scripts/check-site.mjs
+    # (nothing the Content-Security-Policy would block, no dashes or Eastern
+    # Arabic digits in the copy).
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - name: Install dependencies (lockfile only, no install scripts)
+        run: npm ci --ignore-scripts
+      - name: Build
+        run: npm run build
+      - name: Check the built site
+        run: npm run check
+
+  dependency-review:
+    # Fails the pull request if it ADDS a dependency with a known high or
+    # critical vulnerability, comparing base..head. Uses the dependency graph,
+    # which public repositories have on by default.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Dependency review
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+
+  gitleaks:
+    # Secret scan of the commits the pull request adds (base..head), using the
+    # MIT gitleaks binary directly (sha256-pinned), with no third-party action.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout (full history for the PR range)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks (pinned + verified)
+        run: |
+          set -euxo pipefail
+          VER=8.30.1
+          SHA=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          curl -fsSLo gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${VER}/gitleaks_${VER}_linux_x64.tar.gz"
+          echo "${SHA}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          sudo install -m 0755 gitleaks /usr/local/bin/gitleaks
+          rm gitleaks gitleaks.tar.gz
+          gitleaks version
+      - name: Take the scan rules from the base commit
+        # A pull request must not be able to weaken .gitleaks.toml and then be
+        # scanned with its own weaker rules, so the rules always come from the
+        # base. If the base has no config yet, the built-in rules apply.
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euxo pipefail
+          if git cat-file -e "${BASE}:.gitleaks.toml" 2>/dev/null; then
+            git show "${BASE}:.gitleaks.toml" > "${RUNNER_TEMP}/gitleaks.toml"
+          else
+            printf '[extend]\nuseDefault = true\n' > "${RUNNER_TEMP}/gitleaks.toml"
+          fi
+      - name: Scan the pull request's commits for secrets
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euxo pipefail
+          gitleaks detect --source . --log-opts="${BASE}..${HEAD}" \
+            --redact --exit-code 1 --config "${RUNNER_TEMP}/gitleaks.toml"

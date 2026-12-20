@@ -1,0 +1,144 @@
+---
+// The home page, in Arabic.
+import Base from '../layouts/Base.astro';
+import TrackCard from '../components/TrackCard.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Orbit from '../components/Orbit.astro';
+import Icon from '../components/Icon.astro';
+import LogoBand from '../components/LogoBand.astro';
+import Markets from '../components/Markets.astro';
+import RegSummary from '../components/RegSummary.astro';
+import { featured } from '../data/academy';
+import { SITE, coverage } from '../data/site';
+
+const stats = [
+  { value: '343', label: 'فيديو مجاني على يوتيوب' },
+  { value: '479 ألف', label: 'مشاهدة على يوتيوب' },
+  { value: '11.4 ألف', label: 'متابع على X' },
+  { value: '13.5 مليون', label: 'ظهور على X في آخر 12 شهر' },
+];
+const consulting = ['التعدين', 'الوصاية الذاتية والمحاسبة', 'قبول البيتكوين كوسيلة دفع', 'البيتكوين للشركات والمكاتب العائلية', 'تحويل عالق'];
+---
+<Base
+  title="بيتكوين 21 | المصدر الأول لأخبار سوق وشبكة البيتكوين"
+  description="منصة عربية مستقلة منذ 2022: أكاديمية مجانية من الفيديوهات والمقالات، أخبار وأبحاث يومية، واستشارات خاصة في البيتكوين."
+  scripts={['/js/hero.js', '/js/markets.js']}
+>
+  <section class="hero">
+    <canvas class="streaks" data-streaks aria-hidden="true"></canvas>
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow"><span class="live-dot"></span>مستقلون منذ 2022</p>
+        <h1 class="display">المصدر الأول لأخبار سوق وشبكة البيتكوين</h1>
+        <p class="hero-lead">
+          أخبار يومية ننقلها بحياد، وتحليل للاقتصاد الكلي، وأبحاث عميقة، ومراجعات للشركات والتطبيقات والمنتجات. بلغة عربية واضحة،
+          وكل دروسنا مجانية.
+        </p>
+        <p class="actions">
+          <a class="button" href="/academy/">ادخل الأكاديمية <Icon name="arrow" class="icon-forward" /></a>
+          <a class="button button-outline" href="/consulting/">اطلب استشارة</a>
+        </p>
+      </div>
+      <Orbit tags={['343 فيديو', '11.4 ألف متابع', 'منذ 2022']} />
+    </div>
+  </section>
+
+  <LogoBand />
+
+  <Markets />
+
+  <RegSummary />
+
+  <section class="container section">
+    <SectionHead
+      no="03"
+      label="الأكاديمية"
+      title="ابدأ من أول درس، ووصل إلى التعدين وشبكة البرق."
+      lead="مكتبة مجانية مرتبة في مسارات. كل مسار قائمة تشغيل على يوتيوب تشاهدها بالترتيب."
+      link={{ href: '/academy/', text: 'كل المسارات' }}
+    />
+    <div class="cards tracks">
+      {featured.map((t) => <TrackCard track={t} />)}
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead no="04" label="ماذا نغطي" title="البيتكوين من جانبه التقني وجانبه المالي." />
+    <div class="split">
+      <div class="panel">
+        <div class="rows">
+          {coverage.ar.map((r, i) => (
+            <div class="row">
+              <span class="row-no mono" dir="ltr">0{i + 1}</span>
+              <span class="row-title">{r.title}</span>
+              <span class="muted">{r.text}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="panel panel-invert">
+        <p class="label">تابعنا كل يوم</p>
+        <p class="panel-title">ننشر الخبر على X أولاً، بعد أن نتحقق منه من أكثر من مصدر.</p>
+        <p class="muted">ومعه ما يعنيه للقارئ العربي: تحليل قصير، ومصادر، ورأي واضح.</p>
+        <p class="actions">
+          <a class="button" href={SITE.x} rel="noopener"><Icon name="x" /> <span class="latin" dir="ltr">{SITE.handle}</span></a>
+          <a class="button button-outline" href={SITE.telegram} rel="noopener"><Icon name="telegram" /> مجتمع برق نت</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead no="05" label="الاستشارات" title="سؤالك لا يجيب عنه فيديو؟" />
+    <div class="split">
+      <div class="panel">
+        <p class="panel-title">اطلب جلسة خاصة مع فريقنا.</p>
+        <p class="muted">نقرأ طلبك ونرد عليك خلال 48 ساعة، ونخبرك من في الفريق يناسبه.</p>
+        <p class="muted small">نساعدك في الادخار والحفظ والتوريث، ولا نعطي توصيات شراء أو بيع.</p>
+        <p class="chips">
+          {consulting.map((c) => <span class="pill">{c}</span>)}
+        </p>
+        <p class="actions">
+          <a class="button" href="/consulting/">اطلب استشارة <Icon name="arrow" class="icon-forward" /></a>
+        </p>
+      </div>
+      <div class="panel">
+        <p class="label">من فريقنا</p>
+        <p class="panel-title">محفظة <span class="latin">Cypher Box</span></p>
+        <p class="muted">
+          محفظة بيتكوين مجانية ومفتوحة المصدر، صمّمها مؤسس بيتكوين 21. تساعدك على الحفظ الذاتي للبيتكوين خطوة بخطوة،
+          وواجهتها بالعربي.
+        </p>
+        <p class="actions">
+          <a class="button button-outline" href={SITE.cypherBoxAr} rel="noopener">زر موقع المحفظة</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="stats">
+      {stats.map((s) => (
+        <div class="stat">
+          <span class="stat-value">{s.value}</span>
+          <span class="stat-label">{s.label}</span>
+        </div>
+      ))}
+    </div>
+    <p class="note">الأرقام من X ويوتيوب، {SITE.statsDate.ar}.</p>
+  </section>
+
+  <section class="container section">
+    <div class="band panel-invert">
+      <div>
+        <p class="label">للشركات والرعاة</p>
+        <p class="band-title">وصول إلى جمهور عربي يدّخر بالبيتكوين للمدى الطويل.</p>
+        <p class="muted">رعاية معلنة وبمبلغ ثابت. لا روابط أفلييت، ولا ترويج للتداول.</p>
+      </div>
+      <p class="actions">
+        <a class="button" href="/sponsors/">أرقامنا وأشكال الرعاية</a>
+        <a class="button button-outline latin" href="/en/sponsors/" lang="en">In English</a>
+      </p>
+    </div>
+  </section>
+</Base>

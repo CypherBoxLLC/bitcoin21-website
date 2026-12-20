@@ -1,0 +1,27 @@
+---
+// One academy track: a grey card with the picture on one side (when we have one), the title,
+// three lines of text at most and the number of lessons. The whole card opens the playlist on YouTube.
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import type { Track } from '../data/academy';
+
+interface Props {
+  track: Track;
+}
+const { track } = Astro.props;
+const pictures = import.meta.glob<{ default: ImageMetadata }>('../assets/*.jpg', { eager: true });
+const picture = track.image ? pictures[`../assets/${track.image}.jpg`]?.default : undefined;
+---
+<a class:list={['track', picture && 'track-pictured']} href={track.href} rel="noopener">
+  {picture && (
+    <span class="track-media">
+      <Image class="track-image" src={picture} alt="" width={560} height={315} />
+      <span class="track-play"><Icon name="play" /></span>
+    </span>
+  )}
+  <span class="track-body">
+    <span class="track-title">{track.title}</span>
+    <span class="track-text muted">{track.text}</span>
+    <span class="track-count">{track.count} · يوتيوب</span>
+  </span>
+</a>

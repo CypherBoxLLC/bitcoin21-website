@@ -1,0 +1,98 @@
+---
+// Bitcoin rules by country: where you can buy through a licensed platform, where it is a grey
+// area, and where it is banned. Facts and sources are in src/data/regulation.ts.
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import RegCard from '../components/RegCard.astro';
+import { SITE } from '../data/site';
+import { countries, standards, REVIEWED } from '../data/regulation';
+import { regions, zones, type Zone } from '../data/regulation-types';
+
+const zoneOrder: Zone[] = ['green', 'grey', 'red'];
+const byRegion = regions.map((r, i) => ({
+  ...r,
+  no: String(i + 2).padStart(2, '0'),
+  list: countries
+    .filter((c) => c.region === r.id)
+    .sort((a, b) => zoneOrder.indexOf(a.zone) - zoneOrder.indexOf(b.zone)),
+}));
+const nextNo = (n: number) => String(regions.length + 1 + n).padStart(2, '0');
+
+const commitments = [
+  'نشرح القانون كما هو في كل بلد، ولا نعلّم طرقاً للالتفاف عليه.',
+  'حين نذكر منصة، نذكر من يرخّصها وفي أي بلد.',
+  'نعلّم الحفظ الذاتي لأنه يضع مفاتيحك في يدك، لا في يد طرف آخر.',
+  'نراجع هذه الصفحة كل 3 أشهر، ونصحح أي خطأ يصلنا خلال أيام.',
+];
+---
+<Base
+  title="القوانين | بيتكوين 21"
+  description="قوانين البيتكوين في الخليج ومصر والمشرق وشمال أفريقيا والعالم: التداول والتعدين وتعامل البنوك وجهات الترخيص، مع المصادر الرسمية."
+>
+  <section class="page-head">
+    <div class="container page-head-inner">
+      <p class="eyebrow"><span class="live-dot"></span>آخر مراجعة: {REVIEWED.ar}</p>
+      <h1 class="page-title">قوانين البيتكوين في بلدك.</h1>
+      <p class="lead">
+        قبل أن تشتري أو تعدّن، اعرف ما يسمح به بلدك. جمعنا موقف كل دولة عربية وأهم الأسواق العالمية من التداول
+        والتعدين، وكيف تتعامل البنوك، ومن يرخّص المنصات، مع رابط لكل مصدر.
+      </p>
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead no="01" label="كيف تقرأ الصفحة" title="ثلاث مناطق، لكل منها لون." />
+    <div class="zone-legend">
+      {zoneOrder.map((z) => (
+        <div class="card">
+          <span class={`zone-tag zone-${z}`}><span class="zone-dot"></span>{zones[z].label}</span>
+          <p class="muted">{zones[z].text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {byRegion.map((r) => (
+    <section class="container section" id={`region-${r.id}`}>
+      <SectionHead no={r.no} label={`${r.list.length} دول`} title={r.label} />
+      <div class="reg-grid">
+        {r.list.map((c) => <RegCard c={c} />)}
+      </div>
+    </section>
+  ))}
+
+  <section class="container section">
+    <SectionHead no={nextNo(0)} label="المعايير الدولية" title="المعايير التي تبني عليها الدول قوانينها." />
+    <div class="cards cards-3">
+      {standards.map((s) => (
+        <a class="card card-link" href={s.url} rel="noopener">
+          <span class="label latin">{s.body}</span>
+          <h3>{s.name}</h3>
+          <p class="muted">{s.text}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead no={nextNo(1)} label="مسؤوليتنا" title="نعلّم البيتكوين ضمن القانون." />
+    <div class="split">
+      <div class="panel">
+        <ul class="commit-list">
+          {commitments.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+      <div class="panel">
+        <p class="label">قبل أي قرار</p>
+        <p class="panel-title">هذه الصفحة للتعليم، وليست استشارة قانونية.</p>
+        <p class="muted">
+          القوانين تتغير بسرعة. راجع الجهة الرسمية في بلدك، واستشر محامياً مرخّصاً قبل أن تتخذ قراراً. وإذا وجدت خطأ أو
+          تحديثاً، راسلنا وسنصححه.
+        </p>
+        <p class="actions">
+          <a class="button button-outline" href={`mailto:${SITE.email}?subject=${encodeURIComponent('تصحيح في صفحة القوانين')}`}>أرسل تصحيحاً</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

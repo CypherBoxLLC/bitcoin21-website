@@ -1,0 +1,123 @@
+---
+// Consulting: what we help with, what we do not advise on, how it works and how to ask.
+// The buttons open the visitor's own email app. There is no form yet, because the site has no server.
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../data/site';
+
+const mail = (subject: string) => `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}`;
+
+const topics = [
+  { title: 'التعدين', text: 'هل التعدين مربح لك؟ ما الأجهزة التي تشتريها، كم سعرها، من أين تحصل عليها، وكيف تركّبها.' },
+  { title: 'الوصاية الذاتية والمحاسبة', text: 'كيف تختار طريقة التخزين المناسبة لحجم ما تملك، وكيف توثّق معاملاتك.' },
+  { title: 'قبول البيتكوين كوسيلة دفع', text: 'نجهّز متجرك أو شركتك لقبول الدفع بالبيتكوين وشبكة البرق.' },
+  { title: 'البيتكوين للشركات والمكاتب العائلية', text: 'خطة لحفظ البيتكوين وإدارته داخل شركة أو مكتب عائلي، مع مستشار أعمالنا سولي.' },
+  { title: 'مشاكل وأسئلة عامة', text: 'تحويل عالق، محفظة لا تفتح، أو اختيار بين منصة وأخرى.' },
+  { title: 'تطبيقات البيتكوين', text: 'أي محفظة أو تطبيق يناسبك، وكيف تستخدمه بأمان.' },
+];
+// What we advise on, and what we never do. Shown as its own section so it is clear before anyone asks.
+const weHelp = [
+  'الادخار بالبيتكوين على المدى الطويل',
+  'توزيع مدخراتك على أصول أخرى، وعلى أكثر من خدمة وصائية',
+  'إعداد خزائن لاوصائية تملك أنت مفاتيحها',
+  'إعداد المحافظ الباردة وإدارتها',
+  'خطة التوريث: كيف يصل البيتكوين إلى عائلتك من بعدك',
+];
+const weDont = [
+  'لا نقول لك ماذا تشتري أو تبيع، ولا متى تدخل السوق أو تخرج منه',
+  'لا نعطي توصيات تداول ولا توقعات للأسعار',
+  'لا نقدم أي نصيحة مالية خارج القائمة الأولى',
+];
+const steps = [
+  { title: 'اكتب لنا طلبك', text: 'أرسل لنا رسالة تشرح فيها ما تحتاجه. لا ترسل أبداً عبارة الاسترداد أو كلمات السر.' },
+  { title: 'نرد خلال 48 ساعة', text: 'نقرأ طلبك ونخبرك من في الفريق يناسبه، وكم تكلفة الجلسة.' },
+  { title: 'نتفق على موعد', text: 'نحدد موعد مكالمة يناسبك ويناسب الفريق.' },
+];
+---
+<Base
+  title="الاستشارات | بيتكوين 21"
+  description="اطلب استشارة خاصة من فريق بيتكوين 21 في التعدين والوصاية الذاتية وقبول الدفع بالبيتكوين وإدارة البيتكوين للشركات."
+>
+  <section class="page-head">
+    <div class="container page-head-inner">
+      <p class="eyebrow"><span class="live-dot"></span>نرد خلال 48 ساعة</p>
+      <h1 class="page-title">استشارة خاصة من فريق بيتكوين 21.</h1>
+      <p class="lead">
+        دروسنا مجانية للجميع. وإذا احتجت إجابة تخص حالتك أنت، نجلس معك في جلسة خاصة ونعطيك خطة واضحة.
+      </p>
+      <p class="actions">
+        <a class="button" href={mail('طلب استشارة')}>اطلب استشارة بالبريد <Icon name="arrow" class="icon-forward" /></a>
+        <a class="text-link latin" dir="ltr" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead no="01" label="بماذا نساعدك" title="من أول جهاز تعدين إلى خزنة شركة." />
+    <div class="cards cards-3">
+      {topics.map((t) => (
+        <div class="card">
+          <h3>{t.title}</h3>
+          <p class="muted">{t.text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead
+      no="02"
+      label="حدود الاستشارة"
+      title="نساعدك أن تدّخر وتحفظ بأمان. ولا نقول لك ماذا تشتري أو تبيع."
+    />
+    <div class="split">
+      <div class="panel">
+        <p class="label">نساعدك في</p>
+        <ul class="scope-list scope-yes">
+          {weHelp.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+      <div class="panel">
+        <p class="label">لا نقدم</p>
+        <ul class="scope-list scope-no">
+          {weDont.map((t) => <li>{t}</li>)}
+        </ul>
+        <p class="muted small">القرار المالي قرارك أنت دائماً. نشرح لك الخيارات وطريقة الحفظ، وأنت تختار.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead no="03" label="كيف تتم الاستشارة" title="ثلاث خطوات." />
+    <ol class="steps">
+      {steps.map((s) => (
+        <li>
+          <h3 class="item-title">{s.title}</h3>
+          <p class="muted">{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="container section">
+    <div class="split">
+      <div class="panel panel-invert">
+        <p class="label">قريباً</p>
+        <p class="panel-title">دورة البيتكوين للمحترفين</p>
+        <p class="muted">دورة متقدمة للمهندسين ورواد الأعمال. إذا أردت أن نخبرك عند فتح التسجيل، راسلنا.</p>
+        <p class="actions">
+          <a class="button" href={mail('دورة البيتكوين للمحترفين')}>سجّل اهتمامك</a>
+        </p>
+      </div>
+      <div class="panel">
+        <p class="label">دعم مجاني</p>
+        <p class="panel-title">أسئلتك العامة لها مكان مجاني.</p>
+        <p class="muted">اسأل في قسم الدعم الفني في مجتمعنا على تيليغرام، ويجيبك الفريق والمجتمع.</p>
+        <p class="actions">
+          <a class="button button-outline" href={SITE.telegram} rel="noopener"><Icon name="telegram" /> مجتمع برق نت</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
