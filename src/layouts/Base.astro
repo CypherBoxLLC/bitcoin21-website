@@ -37,7 +37,7 @@ const {
   noindex,
   scripts = [],
   image = '/og/home.jpg',
-  imageAlt = lang === 'ar' ? 'بيتكوين 21: المصدر الأول لأخبار سوق وشبكة البيتكوين' : 'Bitcoin 21: the leading Arabic source for Bitcoin news',
+  imageAlt = lang === 'ar' ? 'بيتكوين 21: المصدر العربي الأول لأخبار البيتكوين وتقنياته' : 'Bitcoin 21: the leading Arabic source for Bitcoin news',
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const other: Lang = lang === 'ar' ? 'en' : 'ar';
