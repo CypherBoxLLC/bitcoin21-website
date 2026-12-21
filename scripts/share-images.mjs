@@ -141,7 +141,7 @@ html, body { width: 1200px; height: 630px; overflow: hidden; background: #000; c
 .text { position: absolute; top: 56px; bottom: 52px; ${c.en ? 'left' : 'right'}: 72px; width: 640px; display: flex; flex-direction: column; }
 .brand { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 400; }
 .brand img { width: 92px; height: 92px; filter: invert(1); margin: -22px -18px; }
-.brand em { font-style: normal; color: #8a8a8a; font-weight: 400; font-size: 24px; font-family: A; }
+.media { position: absolute; top: 56px; height: 48px; ${c.en ? 'right' : 'left'}: 72px; display: flex; align-items: center; font-size: 28px; color: #e6e6e6; direction: ltr; }
 .eyebrow { margin-top: auto; display: inline-flex; align-items: center; gap: 12px; font-size: 24px; color: #cfcfcf; }
 .live { width: 12px; height: 12px; border-radius: 50%; background: #12a150; box-shadow: 0 0 0 5px rgba(18,161,80,.22); }
 h1 { text-wrap: balance; margin-top: 18px; font-size: ${c.title.length > 34 ? 56 : 64}px; line-height: 1.22; font-weight: 400; letter-spacing: ${c.en ? '-0.02em' : '0'}; }
@@ -164,9 +164,10 @@ h1 { text-wrap: balance; margin-top: 18px; font-size: ${c.title.length > 34 ? 56
   <div class="ball earth"></div><div class="ball moon"></div>
   <div class="sun"><img src="${coin}" alt=""></div>
 </div>
+<div class="media">B21 Media</div>
 <div class="url">bitcoin21<span>.io</span></div>
 <div class="text">
-  <div class="brand"><img src="${logo}" alt="">${brand}<em>B21 Media</em></div>
+  <div class="brand"><img src="${logo}" alt="">${brand}</div>
   <p class="eyebrow"><i class="live"></i>${esc(c.eyebrow)}</p>
   <h1>${esc(c.title)}</h1>
   <p class="sub">${esc(c.sub)}</p>
