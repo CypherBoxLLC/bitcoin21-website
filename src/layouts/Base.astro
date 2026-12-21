@@ -1,5 +1,8 @@
 ---
 // Every page uses this layout: head tags, header, footer, fonts.
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import '@fontsource/alexandria/400.css';
 import '@fontsource/alexandria/500.css';
 import '@fontsource/alexandria/600.css';
@@ -41,7 +44,11 @@ const {
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const other: Lang = lang === 'ar' ? 'en' : 'ar';
-const imageUrl = new URL(image, SITE.url).href;
+// The share picture's address carries a short fingerprint of the file, so when a picture changes,
+// WhatsApp, Telegram and X see a new address and fetch it again instead of reusing an old copy.
+const imageFile = join(process.cwd(), 'public', image);
+const imageTag = existsSync(imageFile) ? createHash('sha256').update(readFileSync(imageFile)).digest('hex').slice(0, 10) : '';
+const imageUrl = new URL(imageTag ? `${image}?v=${imageTag}` : image, SITE.url).href;
 const siteName = lang === 'ar' ? 'بيتكوين 21' : 'Bitcoin 21';
 // Search engines read this on the home page to show the channel's name, logo and accounts.
 const schema =
