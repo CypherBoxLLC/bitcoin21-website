@@ -7,7 +7,7 @@ export const sponsors = {
     description: 'ادعم تعليم البيتكوين بالعربي، وقدّم شركتك لجمهور من المستثمرين والمهنيين في الخليج وشمال أفريقيا: الأرقام والجمهور وأشكال الرعاية.',
     image: '/og/sponsors.jpg',
     imageAlt: 'رعاية الدروس والسلاسل التعليمية في بيتكوين 21',
-    h1: 'المصدر الأول لأخبار سوق وشبكة البيتكوين.',
+    h1: 'المصدر العربي الأول لأخبار البيتكوين وتقنياته.',
     lead: 'منصة مستقلة منذ 2022. نغطي البيتكوين من جانبه التقني وجانبه المالي: أخبار يومية ننقلها بحياد، وتحليل للاقتصاد الكلي، وأبحاث عميقة، ومراجعات للشركات والخدمات الوصائية والتطبيقات والمنتجات. جمهورنا مستثمرون ومهنيون من الخليج وشمال أفريقيا يستثمرون للمدى الطويل، ويرجعون إلينا قبل أن يختاروا خدمة وصائية أو منتجاً أو منصة.',
     stats: [
       { value: '11.4 ألف', label: 'متابع على X' },
@@ -67,7 +67,7 @@ export const sponsors = {
     description: 'Sponsor Bitcoin lessons and series in Arabic, and reach long-term investors and professionals across the Gulf and North Africa. Audience, numbers and formats.',
     image: '/og/sponsors-en.jpg',
     imageAlt: 'Reach the Arabic Bitcoin audience with Bitcoin 21',
-    h1: 'The leading Arabic source for Bitcoin market and network news.',
+    h1: 'The leading Arabic source for Bitcoin news and technology.',
     lead: 'Independent since 2022. We cover Bitcoin from the technical side and the financial side: neutral daily news, macro analysis and in-depth research, with reviews of the companies, custodians, apps and products built around it. Our audience is long-term investors and professionals across the Gulf and North Africa, who come to us before they choose a custodian, a product or a platform.',
     stats: [
       { value: '11.4K', label: 'Followers on X' },

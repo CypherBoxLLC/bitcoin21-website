@@ -31,7 +31,7 @@ const cards = [
   {
     file: 'home',
     eyebrow: 'مستقلون منذ 2022',
-    title: 'المصدر الأول لأخبار سوق وشبكة البيتكوين',
+    title: 'المصدر العربي الأول لأخبار البيتكوين وتقنياته',
     sub: 'أخبار بحياد، وأبحاث عميقة، وأكاديمية مجانية بالعربي.',
     stats: [
       ['13.5 مليون', 'ظهور على X'],
@@ -139,22 +139,22 @@ html, body { width: 1200px; height: 630px; overflow: hidden; background: #000; c
 .giant { width: 64px; height: 64px; left: 16%; top: 66%; background: radial-gradient(circle at 35% 35%, #fbe3b0, #d9a860 55%, #8a5a24); }
 .ring { position: absolute; left: calc(16% - 26px); top: calc(66% + 22px); width: 116px; height: 22px; border: 3px solid rgba(232,200,140,.85); border-radius: 50%; transform: rotate(-14deg); }
 .text { position: absolute; top: 56px; bottom: 52px; ${c.en ? 'left' : 'right'}: 72px; width: 640px; display: flex; flex-direction: column; }
-.brand { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 600; }
+.brand { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 400; }
 .brand img { width: 92px; height: 92px; filter: invert(1); margin: -22px -18px; }
-.brand em { font-style: normal; color: #8a8a8a; font-weight: 400; font-size: 24px; font-family: A; }
+.media { position: absolute; top: 56px; height: 48px; ${c.en ? 'right' : 'left'}: 72px; display: flex; align-items: center; font-size: 28px; color: #e6e6e6; direction: ltr; }
 .eyebrow { margin-top: auto; display: inline-flex; align-items: center; gap: 12px; font-size: 24px; color: #cfcfcf; }
 .live { width: 12px; height: 12px; border-radius: 50%; background: #12a150; box-shadow: 0 0 0 5px rgba(18,161,80,.22); }
-h1 { text-wrap: balance; margin-top: 18px; font-size: ${c.title.length > 34 ? 56 : 64}px; line-height: 1.22; font-weight: 600; letter-spacing: ${c.en ? '-0.02em' : '0'}; }
+h1 { text-wrap: balance; margin-top: 18px; font-size: ${c.title.length > 34 ? 56 : 64}px; line-height: 1.22; font-weight: 400; letter-spacing: ${c.en ? '-0.02em' : '0'}; }
 .sub { text-wrap: pretty; margin-top: 18px; font-size: 26px; line-height: 1.5; color: #b5b5b5; }
 .stats { margin-top: 30px; display: flex; gap: 40px; }
 .stats div { display: flex; flex-direction: column; gap: 4px; }
-.stats b { font-size: 34px; font-weight: 600; color: #f7931a; }
+.stats b { font-size: 34px; font-weight: 400; color: #f7931a; }
 .stats span { font-size: 19px; color: #9a9a9a; }
 .chips { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; }
 .chip { display: inline-flex; align-items: center; gap: 10px; padding: 9px 18px; border: 1.5px solid rgba(255,255,255,.28); border-radius: 999px; font-size: 21px; color: #e6e6e6; }
 .dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; }
 .dot.green { background: #12a150; } .dot.grey { background: #9a9a9a; } .dot.red { background: #e5484d; }
-.url { position: absolute; bottom: 44px; ${c.en ? 'right' : 'left'}: 0; width: 480px; text-align: center; font-size: 24px; font-weight: 600; letter-spacing: .02em; color: #e6e6e6; direction: ltr; }
+.url { position: absolute; bottom: 44px; ${c.en ? 'right' : 'left'}: 0; width: 480px; text-align: center; font-size: 24px; font-weight: 400; letter-spacing: .02em; color: #e6e6e6; direction: ltr; }
 .url span { color: #f7931a; }
 </style></head><body><div class="card">
 <div class="stars"></div>
@@ -164,9 +164,10 @@ h1 { text-wrap: balance; margin-top: 18px; font-size: ${c.title.length > 34 ? 56
   <div class="ball earth"></div><div class="ball moon"></div>
   <div class="sun"><img src="${coin}" alt=""></div>
 </div>
+<div class="media">B21 Media</div>
 <div class="url">bitcoin21<span>.io</span></div>
 <div class="text">
-  <div class="brand"><img src="${logo}" alt="">${brand}<em>B21 Media</em></div>
+  <div class="brand"><img src="${logo}" alt="">${brand}</div>
   <p class="eyebrow"><i class="live"></i>${esc(c.eyebrow)}</p>
   <h1>${esc(c.title)}</h1>
   <p class="sub">${esc(c.sub)}</p>
