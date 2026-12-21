@@ -1267,8 +1267,8 @@ a.pill:hover {
     display: none;
   }
 
-  /* On narrow screens the drawing sits under the headline,
-     and the paragraph moves down to where the drawing was. */
+  /* On narrow screens the buttons come right under the headline, so they show on the first screen;
+     the drawing follows, and the paragraph moves down to where the drawing was. */
   .hero-grid {
     grid-template-columns: 1fr;
     gap: 22px;
@@ -1292,14 +1292,14 @@ a.pill:hover {
     order: 2;
   }
 
-  .orbit {
+  .hero-text .actions {
     order: 3;
-    max-width: 480px;
-    margin-block: 8px;
   }
 
-  .hero-text .actions {
+  .orbit {
     order: 4;
+    max-width: 480px;
+    margin-block: 8px;
   }
 
   .hero-lead {
