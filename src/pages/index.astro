@@ -10,7 +10,6 @@ import Markets from '../components/Markets.astro';
 import RegSummary from '../components/RegSummary.astro';
 import Stocks from '../components/Stocks.astro';
 import { featured } from '../data/academy';
-import { SITE } from '../data/site';
 import { SITE, coverage } from '../data/site';
 
 const stats = [
@@ -86,7 +85,7 @@ const consulting = ['التعدين', 'الوصاية الذاتية والمح�
         <p class="panel-title">ننشر الخبر على X أولاً، بعد أن نتحقق منه من أكثر من مصدر.</p>
         <p class="muted">ومعه ما يعنيه للقارئ العربي: تحليل قصير، ومصادر، ورأي واضح.</p>
         <p class="actions">
-          <a class="button" href={SITE.x} rel="noopener"><Icon name="x" /> <span class="latin" dir="ltr">{SITE.handle}</span></a>
+          <a class="button" href={SITE.x} rel="noopener"><Icon name="xlogo" /> <span class="latin" dir="ltr">{SITE.handle}</span></a>
           <a class="button button-outline" href={SITE.telegram} rel="noopener"><Icon name="telegram" /> مجتمع برق نت</a>
         </p>
       </div>
