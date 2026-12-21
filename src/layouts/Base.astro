@@ -13,7 +13,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import BottomNav from '../components/BottomNav.astro';
-import { SITE, type Lang } from '../data/site';
+import { SITE, channels, type Lang } from '../data/site';
 
 interface Props {
   lang?: Lang;
@@ -24,13 +24,57 @@ interface Props {
   noindex?: boolean;
   /** Extra scripts from public/js that this page needs. */
   scripts?: string[];
+  /** The picture shown when the page is shared on WhatsApp, Telegram or X (made by scripts/share-images.mjs). */
+  image?: string;
+  /** What the share picture shows, for screen readers. */
+  imageAlt?: string;
 }
-const { lang = 'ar', title, description, altHref, noindex, scripts = [] } = Astro.props;
+const {
+  lang = 'ar',
+  title,
+  description,
+  altHref,
+  noindex,
+  scripts = [],
+  image = '/og/home.jpg',
+  imageAlt = lang === 'ar' ? 'بيتكوين 21: المصدر الأول لأخبار سوق وشبكة البيتكوين' : 'Bitcoin 21: the leading Arabic source for Bitcoin news',
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const other: Lang = lang === 'ar' ? 'en' : 'ar';
+const imageUrl = new URL(image, SITE.url).href;
+const siteName = lang === 'ar' ? 'بيتكوين 21' : 'Bitcoin 21';
+// Search engines read this on the home page to show the channel's name, logo and accounts.
+const schema =
+  Astro.url.pathname === '/'
+    ? {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Organization',
+            '@id': `${SITE.url}/#org`,
+            name: 'بيتكوين 21',
+            alternateName: ['Bitcoin 21', 'B21 Media'],
+            url: `${SITE.url}/`,
+            logo: `${SITE.url}/icon-512.png`,
+            email: SITE.email,
+            foundingDate: '2022',
+            sameAs: channels.map((c) => c.href),
+          },
+          {
+            '@type': 'WebSite',
+            '@id': `${SITE.url}/#site`,
+            name: 'بيتكوين 21',
+            alternateName: 'Bitcoin 21',
+            url: `${SITE.url}/`,
+            inLanguage: 'ar',
+            publisher: { '@id': `${SITE.url}/#org` },
+          },
+        ],
+      }
+    : null;
 ---
 <!doctype html>
-<html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme="light">
+<html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -42,17 +86,33 @@ const other: Lang = lang === 'ar' ? 'en' : 'ar';
     {altHref && <link rel="alternate" hreflang={lang} href={canonical} />}
     {altHref && <link rel="alternate" hreflang={other} href={new URL(altHref, SITE.url).href} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon-512.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#000000" />
     <meta name="color-scheme" content="light dark" />
     {noindex && <meta name="robots" content="noindex" />}
-    <meta property="og:site_name" content={lang === 'ar' ? 'بيتكوين 21' : 'Bitcoin 21'} />
+    <meta property="og:site_name" content={siteName} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={lang === 'ar' ? 'ar_AR' : 'en_US'} />
-    <meta name="twitter:card" content="summary" />
+    {altHref && <meta property="og:locale:alternate" content={lang === 'ar' ? 'en_US' : 'ar_AR'} />}
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:secure_url" content={imageUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content={SITE.handle} />
+    <meta name="twitter:creator" content={SITE.handle} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    {schema && <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />}
   </head>
   <body class={`lang-${lang}`}>
     <Header lang={lang} altHref={altHref} />

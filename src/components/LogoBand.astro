@@ -30,7 +30,8 @@ const apps = [
   { name: 'Keystone', icon: keystone },
   { name: 'Blink', icon: blink },
   { name: 'Foundation Passport', icon: envoy },
-  { name: 'CoinOS', icon: coinos },
+  // CoinOS's icon is a black mark on a clear background, so it sits on a white tile to show in dark mode.
+  { name: 'CoinOS', icon: coinos, plate: true },
   { name: 'Trezor', icon: trezor },
   { name: 'AQUA', icon: aqua },
   { name: 'BitBox', icon: bitbox },
@@ -57,7 +58,7 @@ const rows = [apps.slice(0, 6), apps.slice(6, 11), apps.slice(11)];
             <ul class="logo-list">
               {row.map((a) => (
                 <li class="logo-item">
-                  <Image class="logo-icon" src={a.icon} alt="" width={80} height={80} />
+                  <Image class:list={['logo-icon', { 'logo-icon-plate': a.plate }]} src={a.icon} alt="" width={80} height={80} />
                   <span>{a.name}</span>
                 </li>
               ))}

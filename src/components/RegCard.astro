@@ -1,7 +1,7 @@
 ---
 // One country on the regulation page: its zone, trading, mining, how banks deal with it,
-// the agencies and laws (where they exist), licensed platforms and the sources we used.
-import { banksLabel, miningLabel, tradingLabel, zones, type Country } from '../data/regulation-types';
+// the agencies and laws (where they exist), licensed platforms, the IBIT warning and the sources we used.
+import { banksLabel, etfNote, miningLabel, tradingLabel, zones, type Country } from '../data/regulation-types';
 
 interface Props {
   c: Country;
@@ -56,6 +56,13 @@ const { c } = Astro.props;
     <div class="reg-list">
       <p class="label">منصات مرخّصة محلياً</p>
       <p class="latin small" dir="ltr">{c.platforms.join(' · ')}</p>
+    </div>
+  )}
+
+  {c.etf && (
+    <div class="reg-list reg-etf">
+      <p class="label">{etfNote.label}</p>
+      <p class="small">{etfNote.short}</p>
     </div>
   )}
 

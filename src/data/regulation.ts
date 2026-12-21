@@ -20,6 +20,7 @@ export const countries: Country[] = [
     mining: 'unregulated',
     banks: 1,
     note: 'لا جهة ترخيص ولا منصة مرخّصة حتى الآن.',
+    etf: true,
     sources: ['https://sama.gov.sa/en-us/mediacenter/news/pages/news12082018.aspx', FATF_2026],
   },
   {
@@ -90,6 +91,7 @@ export const countries: Country[] = [
       { name: 'FSA Decision E/35/2023 (interim registration)' },
       { name: 'Virtual Assets Regulatory Framework (draft)', url: 'https://fsa.gov.om/Home/ReadMore?id=9560&id=9560' },
     ],
+    etf: true,
     sources: [
       'https://fsa.gov.om/Home/ReadMore?id=9560&id=9560',
       'https://www.addleshawgoddard.com/en/insights/insights-briefings/2025/financial-services/overview-of-crypto-in-oman/',
@@ -111,6 +113,7 @@ export const countries: Country[] = [
         url: 'https://www.qfcra.com/news/qfc-regulatory-authority-clarifies-that-cryptocurrencies-stablecoins-and-certain-other-virtual-assets-are-excluded-tokens-under-the-new-digital-assets-framework/',
       },
     ],
+    etf: true,
     sources: [
       'https://www.qna.org.qa/en/News-Area/News/2018-02/08/qatar-central-bank-warns-of-bitcoin-trading-risks',
       'https://www.qfcra.com/news/qfc-regulatory-authority-clarifies-that-cryptocurrencies-stablecoins-and-certain-other-virtual-assets-are-excluded-tokens-under-the-new-digital-assets-framework/',
@@ -126,6 +129,7 @@ export const countries: Country[] = [
     mining: 'banned',
     banks: 1,
     note: 'حظر كامل للتداول والتعدين منذ 2023، مع حملات على أجهزة التعدين.',
+    etf: true,
     sources: [
       'https://gulfnews.com/world/gulf/kuwait/kuwait-bans-virtual-currency-transactions-1.1689938668788',
       'https://www.legal500.com/intelligence/kuwait/technology/crypto-and-virtual-asset-transactions-banned-in-kuwait',
@@ -212,6 +216,7 @@ export const countries: Country[] = [
       },
       { name: 'CBJ Instructions 7/2026 on bank custody (25 November 2026)' },
     ],
+    etf: true,
     sources: [
       'https://www.uianet.org/en/news/virtual-assets-in-jordan-a-new-regulatory-era-an-analysis-of-the-legal-framework-governing-virtual-asset-services',
       'https://bitcoinmagazine.com/news/jordan-central-bank-bitcoin-custody-rules',
@@ -548,6 +553,7 @@ export const countries: Country[] = [
     banks: 1,
     note: 'ضرائب وتسجيل لمكافحة غسل الأموال، ولا قانون ترخيص.',
     regulators: [{ name: 'FIU-IND (AML registration)', url: 'https://fiuindia.gov.in' }],
+    etf: true,
     sources: ['https://newsonair.gov.in/fiu-ind-cracks-down-on-15-vda-service-providers-over-pmla-non-compliance/'],
   },
   {

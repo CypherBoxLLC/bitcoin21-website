@@ -1,0 +1,58 @@
+---
+// The ten best-known Bitcoin company stocks, shown on the home page after the regulation summary.
+// Prices come from src/data/markets.json (saved by scripts/fetch-markets.mjs before each build);
+// the markets section above names the source and date.
+import data from '../data/markets.json';
+
+type Change = number | null;
+const periods = [
+  { key: 'm3', label: '3 أشهر' },
+  { key: 'y1', label: 'سنة' },
+  { key: 'y3', label: '3 سنوات' },
+  { key: 'y5', label: '5 سنوات' },
+] as const;
+
+const money = (n: number, currency = 'USD') =>
+  new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: currency === 'JPY' || n >= 1000 ? 0 : 2,
+  }).format(n);
+const pct = (n: number) => `${n > 0 ? '+' : n < 0 ? '\u2212' : ''}${Math.abs(n).toFixed(1)}%`;
+const dir = (n: Change) => (n === null ? '' : n >= 0 ? 'up' : 'down');
+---
+<section class="container section" id="stocks">
+  <div class="panel stocks-panel">
+    <p class="label">أسهم شركات البيتكوين</p>
+    <div class="table-scroll">
+      <table class="market-table stocks-table">
+        <thead>
+          <tr>
+            <th scope="col">الشركة</th>
+            <th scope="col">السعر</th>
+            {periods.map((p) => <th scope="col">{p.label}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {data.stocks.map((s) => (
+            <tr>
+              <th scope="row">
+                <span class="stock-name latin">{s.name}</span>
+                <span class="stock-meta"><span class="mono" dir="ltr">{s.symbol}</span> · {s.ar}</span>
+              </th>
+              <td class="latin strong" dir="ltr">{money(s.price, s.currency)}</td>
+              {periods.map((p) => {
+                const v = s.change[p.key] as Change;
+                return (
+                  <td>
+                    {v === null ? <span class="muted small">غير متاح</span> : <span class={`change ${dir(v)}`} dir="ltr">{pct(v)}</span>}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
