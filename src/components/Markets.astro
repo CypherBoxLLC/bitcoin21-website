@@ -1,6 +1,6 @@
 ---
 // The markets section: the Bitcoin price, the Fed's interest rate, how Bitcoin did against
-// gold and US stocks, and the ten best-known Bitcoin company stocks.
+// gold and US stocks. The Bitcoin company stocks are in Stocks.astro, further down the home page.
 // Prices come from src/data/markets.json (saved by scripts/fetch-markets.mjs before each build).
 // public/js/markets.js refreshes the Bitcoin price live and adds the chart's hover readout.
 import SectionHead from './SectionHead.astro';
@@ -152,40 +152,6 @@ const fedChange = fed.change
     </div>
   </div>
 
-
-  <div class="panel stocks-panel">
-    <p class="label">أسهم شركات البيتكوين</p>
-    <div class="table-scroll">
-      <table class="market-table stocks-table">
-        <thead>
-          <tr>
-            <th scope="col">الشركة</th>
-            <th scope="col">السعر</th>
-            {periods.map((p) => <th scope="col">{p.label}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {data.stocks.map((s) => (
-            <tr>
-              <th scope="row">
-                <span class="stock-name latin">{s.name}</span>
-                <span class="stock-meta"><span class="mono" dir="ltr">{s.symbol}</span> · {s.ar}</span>
-              </th>
-              <td class="latin strong" dir="ltr">{money(s.price, s.currency)}</td>
-              {periods.map((p) => {
-                const v = s.change[p.key] as Change;
-                return (
-                  <td>
-                    {v === null ? <span class="muted small">غير متاح</span> : <span class={`change ${dir(v)}`} dir="ltr">{pct(v)}</span>}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </div>
 
   <p class="note">
     أسعار الأسهم والذهب والمؤشرات من {data.source} بتاريخ {date}. سعر الفائدة من الاحتياطي الفيدرالي في نيويورك. سعر البيتكوين يتحدّث مباشرة من mempool.space. هذه

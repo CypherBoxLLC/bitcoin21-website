@@ -26,6 +26,8 @@ export interface Country {
   regulators?: Link[];
   frameworks?: Link[];
   platforms?: string[];
+  /** Bitcoin funds such as IBIT may be on sale through stock brokers here, while Bitcoin itself is not licensed. */
+  etf?: boolean;
   /** The pages we used, official ones first. */
   sources: string[];
 }
@@ -63,3 +65,10 @@ export const regions: { id: Region; label: string }[] = [
   { id: 'africa', label: 'شمال أفريقيا والسودان' },
   { id: 'world', label: 'أسواق عالمية' },
 ];
+
+/** The warning shown wherever a Bitcoin fund such as IBIT may be the easy way in. */
+export const etfNote = {
+  label: 'صندوق IBIT',
+  short: 'قد تجده عند وسطاء الأسهم الأمريكية، لكنه لا يسمح لك بسحب بيتكوين حقيقي إلى محفظتك الباردة.',
+  long: 'IBIT صندوق من BlackRock يتبع سعر البيتكوين، ويباع في البورصة الأمريكية مثل أي سهم. في بعض الدول الرمادية والحمراء تستطيع شراءه عند وسيط أسهم. لكنك تملك حصة في الصندوق، لا بيتكوين. لا تستطيع سحبه إلى محفظتك الباردة، ولا إرساله على شبكة البيتكوين، والصندوق يحفظه عند جهة أخرى بدلاً منك.',
+};

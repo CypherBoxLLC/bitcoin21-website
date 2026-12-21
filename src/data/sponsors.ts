@@ -3,8 +3,10 @@
 export const sponsors = {
   ar: {
     title: 'الرعاية',
-    metaTitle: 'الرعاية | بيتكوين 21',
-    description: 'أرقام بيتكوين 21 وجمهورها وأشكال الرعاية المتاحة للشركات.',
+    metaTitle: 'رعاية الدروس والسلاسل التعليمية | بيتكوين 21',
+    description: 'ادعم تعليم البيتكوين بالعربي، وقدّم شركتك لجمهور من المستثمرين والمهنيين في الخليج وشمال أفريقيا: الأرقام والجمهور وأشكال الرعاية.',
+    image: '/og/sponsors.jpg',
+    imageAlt: 'رعاية الدروس والسلاسل التعليمية في بيتكوين 21',
     h1: 'المصدر الأول لأخبار سوق وشبكة البيتكوين.',
     lead: 'منصة مستقلة منذ 2022. نغطي البيتكوين من جانبه التقني وجانبه المالي: أخبار يومية ننقلها بحياد، وتحليل للاقتصاد الكلي، وأبحاث عميقة، ومراجعات للشركات والخدمات الوصائية والتطبيقات والمنتجات. جمهورنا مستثمرون ومهنيون من الخليج وشمال أفريقيا يستثمرون للمدى الطويل، ويرجعون إلينا قبل أن يختاروا خدمة وصائية أو منتجاً أو منصة.',
     stats: [
@@ -61,8 +63,10 @@ export const sponsors = {
   },
   en: {
     title: 'Sponsors',
-    metaTitle: 'Sponsors | B21 Media (Bitcoin 21)',
-    description: 'The numbers, the audience and the sponsorship formats of Bitcoin 21, the Arabic Bitcoin research and education platform.',
+    metaTitle: 'Sponsorship | B21 Media (Bitcoin 21)',
+    description: 'Sponsor Bitcoin lessons and series in Arabic, and reach long-term investors and professionals across the Gulf and North Africa. Audience, numbers and formats.',
+    image: '/og/sponsors-en.jpg',
+    imageAlt: 'Reach the Arabic Bitcoin audience with Bitcoin 21',
     h1: 'The leading Arabic source for Bitcoin market and network news.',
     lead: 'Independent since 2022. We cover Bitcoin from the technical side and the financial side: neutral daily news, macro analysis and in-depth research, with reviews of the companies, custodians, apps and products built around it. Our audience is long-term investors and professionals across the Gulf and North Africa, who come to us before they choose a custodian, a product or a platform.',
     stats: [

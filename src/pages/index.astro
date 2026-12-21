@@ -8,6 +8,7 @@ import Icon from '../components/Icon.astro';
 import LogoBand from '../components/LogoBand.astro';
 import Markets from '../components/Markets.astro';
 import RegSummary from '../components/RegSummary.astro';
+import Stocks from '../components/Stocks.astro';
 import { featured } from '../data/academy';
 import { SITE, coverage } from '../data/site';
 
@@ -21,8 +22,8 @@ const consulting = ['التعدين', 'الوصاية الذاتية والمح�
 ---
 <Base
   title="بيتكوين 21 | المصدر الأول لأخبار سوق وشبكة البيتكوين"
-  description="منصة عربية مستقلة منذ 2022: أكاديمية مجانية من الفيديوهات والمقالات، أخبار وأبحاث يومية، واستشارات خاصة في البيتكوين."
-  scripts={['/js/hero.js', '/js/markets.js']}
+  description="أخبار البيتكوين كل يوم بحياد ومن دون تهويل، وتحليل للاقتصاد الكلي، وأبحاث عميقة، وأكاديمية مجانية بالعربي. منصة مستقلة منذ 2022."
+  scripts={['/js/hero.js', '/js/space.js', '/js/markets.js']}
 >
   <section class="hero">
     <canvas class="streaks" data-streaks aria-hidden="true"></canvas>
@@ -39,7 +40,7 @@ const consulting = ['التعدين', 'الوصاية الذاتية والمح�
           <a class="button button-outline" href="/consulting/">اطلب استشارة</a>
         </p>
       </div>
-      <Orbit tags={['343 فيديو', '11.4 ألف متابع', 'منذ 2022']} />
+      <Orbit />
     </div>
   </section>
 
@@ -48,6 +49,8 @@ const consulting = ['التعدين', 'الوصاية الذاتية والمح�
   <Markets />
 
   <RegSummary />
+
+  <Stocks />
 
   <section class="container section">
     <SectionHead

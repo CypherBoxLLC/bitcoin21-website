@@ -6,7 +6,7 @@ import SectionHead from '../components/SectionHead.astro';
 import RegCard from '../components/RegCard.astro';
 import { SITE } from '../data/site';
 import { countries, standards, REVIEWED } from '../data/regulation';
-import { regions, zones, type Zone } from '../data/regulation-types';
+import { regions, zones, type Zone, etfNote } from '../data/regulation-types';
 
 const zoneOrder: Zone[] = ['green', 'grey', 'red'];
 const byRegion = regions.map((r, i) => ({
@@ -26,8 +26,10 @@ const commitments = [
 ];
 ---
 <Base
-  title="القوانين | بيتكوين 21"
-  description="قوانين البيتكوين في الخليج ومصر والمشرق وشمال أفريقيا والعالم: التداول والتعدين وتعامل البنوك وجهات الترخيص، مع المصادر الرسمية."
+  title="قوانين البيتكوين في بلدك | بيتكوين 21"
+  description="هل يحق لك شراء البيتكوين في بلدك؟ دليل واضح لقوانين الخليج ومصر والمشرق وشمال أفريقيا: الشراء والتعدين وتعامل البنوك، مع المصادر الرسمية."
+  image="/og/regulation.jpg"
+  imageAlt="قوانين البيتكوين في بلدك: منطقة خضراء ورمادية وحمراء"
 >
   <section class="page-head">
     <div class="container page-head-inner">
@@ -49,6 +51,10 @@ const commitments = [
           <p class="muted">{zones[z].text}</p>
         </div>
       ))}
+    </div>
+    <div class="etf-note" id="etf">
+      <p class="etf-title">صناديق البيتكوين مثل IBIT</p>
+      <p class="muted">{etfNote.long}</p>
     </div>
   </section>
 

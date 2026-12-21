@@ -3,7 +3,7 @@
 // Each tile opens that country on /regulation/.
 import SectionHead from './SectionHead.astro';
 import { countries, REVIEWED } from '../data/regulation';
-import { zones } from '../data/regulation-types';
+import { etfNote, zones } from '../data/regulation-types';
 
 const arab = countries.filter((c) => c.region !== 'world' && c.id !== 'ir');
 const short = { green: 'خضراء', grey: 'رمادية', red: 'حمراء' } as const;
@@ -12,7 +12,6 @@ const short = { green: 'خضراء', grey: 'رمادية', red: 'حمراء' } a
   <SectionHead
     no="02"
     label="القوانين"
-    title="أين يحق لك أن تشتري البيتكوين؟"
     lead={`موقف كل دولة عربية من التداول والتعدين، وكيف تتعامل البنوك، ومن يرخّص المنصات. آخر مراجعة: ${REVIEWED.ar}.`}
     link={{ href: '/regulation/', text: 'كل الدول والمصادر' }}
   />
@@ -29,4 +28,5 @@ const short = { green: 'خضراء', grey: 'رمادية', red: 'حمراء' } a
       <span class={`zone-${z}`}><span class="zone-dot"></span>{zones[z].label}: {zones[z].text}</span>
     ))}
   </p>
+  <p class="reg-etf-home"><span class="strong">{etfNote.label}:</span> {etfNote.short} <a class="text-link" href="/regulation/#etf">لماذا؟</a></p>
 </section>
