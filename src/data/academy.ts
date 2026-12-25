@@ -2,6 +2,7 @@
 // Counts were read from YouTube in December 2026.
 
 const list = (id: string) => `https://www.youtube.com/playlist?list=${id}`;
+const video = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
 export interface Track {
   title: string;
@@ -24,13 +25,6 @@ export const groups: TrackGroup[] = [
     text: 'إذا كنت جديداً على البيتكوين، هذه المسارات تبني لك الأساس.',
     tracks: [
       {
-        title: 'الدورة التمهيدية لاحتراف البيتكوين',
-        text: 'دورة كاملة تبدأ من الصفر: ما هو البيتكوين، وكيف تشتريه وتخزنه وتستخدمه.',
-        count: '22 درساً',
-        href: list('PLwUKVGBkK--1HlCnG7yUsSgK-QMKAWKnJ'),
-        image: 'course',
-      },
-      {
         title: 'ما هو النقد؟',
         text: 'سلسلة مع د. سيف الدين عمّوص، مؤلف كتاب معيار البيتكوين، عن النقد والفيات وطريقة عمل البيتكوين.',
         count: '6 حلقات',
@@ -39,9 +33,17 @@ export const groups: TrackGroup[] = [
       },
       {
         title: 'طريق البيتكوين',
-        text: 'سلسلة قصيرة تشرح لماذا ظهر البيتكوين وما المشكلة التي يحلها.',
+        text: 'بودكاست من 3 أجزاء مع طريق البيتكوين عن التضخم والاقتصاد العالمي.',
         count: '3 حلقات',
         href: list('PLwUKVGBkK--1rpzQEXTVxqzZuDN75CWDQ'),
+        image: 'bitcoinway',
+      },
+      {
+        title: 'كتاب معيار البيتكوين',
+        text: 'الكتاب الصوتي بالعربي، مجاناً.',
+        count: '11 حلقة',
+        href: list('PLwUKVGBkK--1q9vtr35-PmYRfjif8Szts'),
+        image: 'standard',
       },
     ],
   },
@@ -63,6 +65,75 @@ export const groups: TrackGroup[] = [
         href: list('PLwUKVGBkK--1s-nQm4CmjFncZ0I0I_3b1'),
         image: 'saving',
       },
+      {
+        title: 'الادخار بالبيتكوين للمتوسطين',
+        text: 'كيف تختار تطبيق المحفظة، وتعاين الرسوم والتحويلات. للمستوى المتوسط.',
+        count: 'فيديو واحد',
+        href: 'https://www.youtube.com/watch?v=zoWMN0brTgU&list=PLwUKVGBkK--1s-nQm4CmjFncZ0I0I_3b1',
+        image: 'saving-intermediate',
+      },
+    ],
+  },
+  {
+    title: 'شروحات الأدوات',
+    text: 'شروحات فيديو لأجهزة التوقيع والمحافظ والمنصات التي نذكرها في صفحة الأدوات.',
+    tracks: [
+      {
+        title: 'شرح محفظة Jade',
+        text: 'تشغيل جهاز Jade من Blockstream خطوة بخطوة، للمبتدئين في التخزين البارد.',
+        count: 'فيديو واحد',
+        href: video('PZ8vuO_SCo8'),
+        image: 'tut-jade',
+      },
+      {
+        title: 'فتح حساب على كراكن',
+        text: 'فتح الحساب وإثبات الهوية وضبط إعدادات الأمان قبل أول عملية شراء.',
+        count: 'فيديو واحد',
+        href: video('ok2xSaYzN9c'),
+        image: 'tut-kraken',
+      },
+      {
+        title: 'Kraken Pro ومحفظة CoinOS',
+        text: 'شراء البيتكوين من Kraken Pro، ثم سحبه إلى محفظة البرق CoinOS.',
+        count: 'فيديو واحد',
+        href: video('D1GauDaDnmc'),
+        image: 'tut-kraken-coinos',
+      },
+      {
+        title: 'تشغيل جهاز Passport',
+        text: 'تشغيل جهاز Passport من Foundation ووصله بتطبيق Envoy وتطبيق Cypher Box.',
+        count: 'فيديو واحد',
+        href: video('pxvW_SgWN8w'),
+        image: 'tut-passport',
+      },
+      {
+        title: 'محفظة Keystone ولوح الفولاذ',
+        text: 'ورشة عمل: تشغيل جهاز Keystone، وتسجيل الكلمات على لوح فولاذي.',
+        count: 'فيديو واحد',
+        href: video('n4Ttu8C7Pdc'),
+        image: 'tut-keystone',
+      },
+      {
+        title: 'مراجعة BitBox02',
+        text: 'مراجعة النسخة المخصصة للبيتكوين من جهاز BitBox02.',
+        count: 'فيديو واحد',
+        href: video('rz51UzSor3I'),
+        image: 'tut-bitbox',
+      },
+      {
+        title: 'مراجعة Trezor Safe 5',
+        text: 'مراجعة النسخة المخصصة للبيتكوين، ومقارنة مع Trezor Safe 3.',
+        count: 'فيديو واحد',
+        href: video('4GshDvC_WW0'),
+        image: 'tut-trezor',
+      },
+      {
+        title: 'شرح محفظة AQUA',
+        text: 'محفظة AQUA للبيتكوين وUSDT، وكيف تشتري البيتكوين بلا منصة تداول.',
+        count: 'فيديو واحد',
+        href: video('PssWjXRVZX0'),
+        image: 'tut-aqua',
+      },
     ],
   },
   {
@@ -76,39 +147,12 @@ export const groups: TrackGroup[] = [
         href: list('PLwUKVGBkK--1jDs2NC_DnPsp82SgCr27X'),
         image: 'mining',
       },
-      {
-        title: 'شبكة البرق وتطبيقاتها',
-        text: 'الدفع السريع بالبيتكوين: كيف تعمل شبكة البرق وما أفضل تطبيقاتها.',
-        count: '8 دروس',
-        href: list('PLwUKVGBkK--2WsVaETMrKkauxou82aII0'),
-        image: 'lightning',
-      },
-      {
-        title: 'مشاكل العملات وتقنية البلوكتشين',
-        text: 'لماذا نركز على البيتكوين وحده، وما مشاكل العملات البديلة.',
-        count: '13 حلقة',
-        href: list('PLwUKVGBkK--3EHPZpBHufMmtz309SR04t'),
-      },
     ],
   },
   {
     title: 'كتب وأخبار',
     text: 'محتوى للاستماع والمتابعة الأسبوعية.',
     tracks: [
-      {
-        title: 'كتاب معيار البيتكوين',
-        text: 'الكتاب الصوتي بالعربي، مجاناً.',
-        count: '11 حلقة',
-        href: list('PLwUKVGBkK--1q9vtr35-PmYRfjif8Szts'),
-        image: 'standard',
-      },
-      {
-        title: 'حصاد الأسبوع',
-        text: 'ملخصنا الأسبوعي لأهم أخبار البيتكوين.',
-        count: '18 حلقة',
-        href: list('PLwUKVGBkK--1ZxuhLhQulTFEhSI54gWgz'),
-        image: 'digest',
-      },
       {
         title: 'مقالات وبودكاست',
         text: 'مقالات مترجمة وحلقات بودكاست للاستماع.',
@@ -119,5 +163,10 @@ export const groups: TrackGroup[] = [
   },
 ];
 
-/** The four tracks shown on the home page. */
-export const featured: Track[] = [groups[0].tracks[0], groups[1].tracks[0], groups[0].tracks[1], groups[2].tracks[0]];
+/** The four tracks shown on the home page, picked by title so removing a track never shifts them. */
+const byTitle = (title: string): Track => {
+  const track = groups.flatMap((g) => g.tracks).find((t) => t.title === title);
+  if (!track) throw new Error(`No academy track called ${title}`);
+  return track;
+};
+export const featured: Track[] = ['ما هو النقد؟', 'سلم الوصاية الذاتية', 'الادخار بالبيتكوين 2025', 'تعدين البيتكوين'].map(byTitle);

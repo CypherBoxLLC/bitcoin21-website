@@ -1,0 +1,143 @@
+---
+// The academy's tools page (/academy/tools/): the tools we recommend, from a little spending money to the family's
+// savings. Filters by level and use run in public/js/tools.js; without it, every tool shows.
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { featured, glossary, groups, ladder, levels, traits, uses, type Tool } from '../data/tools';
+
+const icons = import.meta.glob<{ default: ImageMetadata }>('../assets/apps/*.{jpg,png}', { eager: true });
+const iconFor = (name?: string) =>
+  name ? (icons[`../assets/apps/${name}.jpg`] ?? icons[`../assets/apps/${name}.png`])?.default : undefined;
+const featuredIcon = iconFor(featured.icon);
+const isLatin = (s: string) => /^[A-Za-z]/.test(s);
+const tagClass = (t: string) =>
+  t === 'self' || t === 'nokyc' ? 'tag tag-self' : t === 'custodial' || t === 'kyc' || t === 'hard' ? 'tag tag-custodial' : t === 'arab' ? 'tag tag-arab' : 'tag';
+// Custody first, then identity checks, then who can sign up, then the rest in the order written.
+const firstTags: Tool['traits'] = ['custodial', 'self', 'kyc', 'nokyc', 'arab', 'hard'];
+const rank = (t: Tool['traits'][number]) => (firstTags.includes(t) ? firstTags.indexOf(t) : firstTags.length);
+const sortTraits = (list: Tool['traits']) => [...list].sort((a, b) => rank(a) - rank(b));
+---
+<section class="container section tools" id="tools" data-tools>
+
+  <ol class="ladder">
+    {ladder.map((s) => (
+      <li>
+        <a class="ladder-step" href={s.href}>
+          <span class="ladder-no mono" dir="ltr">{s.step}</span>
+          <span class="ladder-title">{s.title}</span>
+          <span class="muted small">{s.text}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+
+  <article class="tool-featured">
+    <div class="tool-featured-head">
+      {featuredIcon && <Image class="tool-icon tool-icon-big" src={featuredIcon} alt="" width={128} height={128} />}
+      <div>
+        <h3 class="tool-featured-name"><span dir="ltr">{featured.name}</span>: {featured.title}</h3>
+      </div>
+    </div>
+    <p class="tool-featured-text">{featured.text}</p>
+    <p class="tool-tags">
+      {featured.level.map((l) => <span class="tag tag-level">{levels[l]}</span>)}
+      {sortTraits(featured.traits).map((t) => <span class={tagClass(t)}>{traits[t]}</span>)}
+    </p>
+    <p class="tool-uses small muted">يناسب: {featured.use.map((u) => uses[u]).join('، ')}</p>
+    <p class="actions">
+      {featured.links.map((l, i) => (
+        <a class:list={['button', i > 0 && 'button-outline']} href={l.href} target="_blank" rel="noopener">{l.label}</a>
+      ))}
+    </p>
+    <p class="small muted">{featured.disclosure}</p>
+  </article>
+
+  <div class="tool-filters" data-tool-filters hidden>
+    <div class="tool-filter-row">
+      <span class="label">المستوى</span>
+      <button class="pill filter" type="button" data-filter="level" data-value="" aria-pressed="true">الكل</button>
+      {Object.entries(levels).map(([k, v]) => (
+        <button class="pill filter" type="button" data-filter="level" data-value={k} aria-pressed="false">{v}</button>
+      ))}
+    </div>
+    <div class="tool-filter-row">
+      <span class="label">الاستخدام</span>
+      <button class="pill filter" type="button" data-filter="use" data-value="" aria-pressed="true">الكل</button>
+      {Object.entries(uses).map(([k, v]) => (
+        <button class="pill filter" type="button" data-filter="use" data-value={k} aria-pressed="false">{v}</button>
+      ))}
+    </div>
+    <p class="small muted" data-tool-count aria-live="polite"></p>
+  </div>
+
+  <dl class="tool-glossary small">
+    {glossary.map((g) => (
+      <div>
+        <dt>{g.term}</dt>
+        <dd class="muted">{g.text}</dd>
+      </div>
+    ))}
+  </dl>
+
+  {groups.map((g) => (
+    <div class="tool-group" id={g.id} data-tool-group>
+      <h3 class="tool-group-title">{g.title}</h3>
+      <p class="muted small tool-group-text">{g.text}</p>
+      {g.warning && (
+        <aside class="tool-warning" aria-label={g.warning.title}>
+          <p class="tool-warning-title">{g.warning.title}</p>
+          <p>{g.warning.text}</p>
+          <ul>
+            {g.warning.points.map((pt) => (
+              <li>
+                {pt.text}
+                {pt.link && (
+                  <>
+                    {' '}
+                    <a href={pt.link.href} target="_blank" rel="noopener" dir="ltr">{pt.link.label}</a>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+      <div class="tool-grid">
+        {g.tools.map((t) => {
+          const icon = iconFor(t.icon);
+          return (
+            <article class="tool-card" data-tool data-level={t.level.join(' ')} data-use={t.use.join(' ')}>
+              <div class="tool-head">
+                {icon ? (
+                  <Image class:list={['tool-icon', t.plate && 'tool-icon-plate']} src={icon} alt="" width={80} height={80} />
+                ) : (
+                  <span class="tool-icon tool-mono" aria-hidden="true">{t.name[0]}</span>
+                )}
+                <div>
+                  <h4 class="tool-name">
+                    {t.href ? (
+                      <a href={t.href} target="_blank" rel="noopener" dir={isLatin(t.name) ? 'ltr' : undefined}>{t.name}</a>
+                    ) : (
+                      <span>{t.name}</span>
+                    )}
+                  </h4>
+                  {t.mode && <p class="tool-mode small">{t.mode}</p>}
+                  <p class="small muted">{t.level.map((l) => levels[l]).join('، ')} · {t.where}</p>
+                </div>
+              </div>
+              <p class="tool-text">{t.text}</p>
+              <p class="tool-tags">
+                {sortTraits(t.traits).map((x) => <span class={tagClass(x)}>{traits[x]}</span>)}
+              </p>
+              {t.use.length > 0 && <p class="tool-uses small muted">يناسب: {t.use.map((u) => uses[u]).join('، ')}</p>}
+              {t.video && (
+                <a class="tool-video small" href={t.video} target="_blank" rel="noopener"><Icon name="play" /> شاهد شرحنا على يوتيوب</a>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  ))}
+  <p class="small muted" data-tool-empty hidden>لا توجد أداة بهذا المستوى وهذا الاستخدام معاً. جرّب اختياراً آخر.</p>
+</section>

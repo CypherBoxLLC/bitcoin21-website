@@ -1,0 +1,24 @@
+---
+// The tools we recommend: a page of its own under the academy, so the academy page stays about lessons.
+import Base from '../../layouts/Base.astro';
+import Tools from '../../components/Tools.astro';
+---
+<Base
+  title="أدوات ومنصات ومنتجات ننصحك بالبحث فيها: محافظ وأجهزة توقيع | بيتكوين 21"
+  description="من أول بيتكوين تشتريه إلى مدخرات عائلتك: منصات ومحافظ برق ومحافظ ساخنة وأجهزة توقيع وتوقيع متعدد وعقد، مصنّفة حسب المستوى والاستخدام. لا نأخذ أي عمولة."
+  image="/og/tools.jpg"
+  imageAlt="أدوات ومنصات ومنتجات ننصحك بالبحث فيها، من أكاديمية بيتكوين 21"
+  scripts={['/js/tools.js']}
+>
+  <section class="page-head">
+    <div class="container page-head-inner">
+      <p class="eyebrow"><span class="live-dot"></span><a href="/academy/">الأكاديمية</a></p>
+      <h1 class="page-title">أدوات ومنصات ومنتجات ننصحك بالبحث فيها.</h1>
+      <p class="lead">
+        من أول بيتكوين تشتريه إلى مدخرات عائلتك. صنّفنا كل أداة حسب المستوى والاستخدام، ولا نأخذ أي عمولة من هذه الشركات.
+      </p>
+    </div>
+  </section>
+
+  <Tools />
+</Base>
