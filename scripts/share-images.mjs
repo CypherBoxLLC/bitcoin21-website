@@ -67,7 +67,7 @@ const cards = [
   {
     file: 'about',
     eyebrow: 'من نحن',
-    title: 'نعلّم البيتكوين بالعربي منذ 2022.',
+    title: 'نعلّم البيتكوين باللغة العربية منذ 2018.',
     // Non-breaking spaces keep the name on one line.
     sub: 'فريق مستقل: أخبار بحياد، وأبحاث، وسلاسل مع د.\u00a0سيف\u00a0الدين\u00a0عمّوص.',
   },

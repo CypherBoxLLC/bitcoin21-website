@@ -1,7 +1,7 @@
 ---
 // Small line icons, drawn in the current text colour.
 interface Props {
-  name: 'home' | 'play' | 'chat' | 'handshake' | 'people' | 'sun' | 'moon' | 'arrow' | 'x' | 'telegram' | 'download' | 'copy';
+  name: 'home' | 'play' | 'chat' | 'handshake' | 'people' | 'sun' | 'moon' | 'arrow' | 'x' | 'telegram' | 'download' | 'xlogo' | 'copy';
   class?: string;
 }
 const { name, class: className } = Astro.props;
@@ -41,5 +41,9 @@ const { name, class: className } = Astro.props;
   {name === 'x' && <path d="M4 4l16 16M20 4 4 20" />}
   {name === 'telegram' && <path d="M21 4 3 11l6 2.5L17 8l-6 6.5V20l3.2-3.6L18 19z" />}
   {name === 'download' && <path d="M12 4v11m-5-5 5 5 5-5M5 20h14" />}
+  {/* The X (Twitter) mark, filled rather than drawn as a line. */}
+  {name === 'xlogo' && (
+    <path fill="currentColor" stroke="none" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77zm-1.08 16.17h1.7L7.4 4.73H5.58z" />
+  )}
   {name === 'copy' && <path d="M9 9h10v11H9zM15 9V4H5v11h4" />}
 </svg>
