@@ -19,7 +19,7 @@ const tabs = [
 ---
 <nav class="bottom-nav" aria-label={ar ? 'أقسام الموقع' : 'Site sections'}>
   {tabs.map((t) => (
-    <a href={t.href} aria-current={path === t.href ? 'page' : undefined}>
+    <a href={t.href} aria-current={path === t.href || (t.href !== '/' && path.startsWith(t.href)) ? 'page' : undefined}>
       <Icon name={t.icon} />
       <span>{t.label}</span>
     </a>

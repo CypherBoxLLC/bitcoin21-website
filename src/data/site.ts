@@ -9,7 +9,8 @@ export const SITE = {
   x: 'https://x.com/Bitcoin21_ar',
   youtube: 'https://www.youtube.com/@Bitcoin21_ar',
   telegram: 'https://t.me/BarqNet',
-  cypherBoxAr: 'https://cypherbox.io/ar/',
+  // cypherbox.io/ar/ redirects to an unrelated article on the old host, so link the home page for now.
+  cypherBoxAr: 'https://cypherbox.io/',
   statsDate: { ar: 'ديسمبر 2026', en: 'December 2026' },
 };
 

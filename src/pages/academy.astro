@@ -2,11 +2,14 @@
 // The academy: every free track, grouped by subject.
 import Base from '../layouts/Base.astro';
 import TrackCard from '../components/TrackCard.astro';
+import Icon from '../components/Icon.astro';
+import { Image } from 'astro:assets';
+import toolsPicture from '../assets/tools.jpg';
 import SectionHead from '../components/SectionHead.astro';
 import { groups } from '../data/academy';
 import { SITE } from '../data/site';
 
-const ids = ['start', 'storage', 'tech', 'listen'];
+const ids = ['start', 'storage', 'tutorials', 'tech', 'listen'];
 ---
 <Base
   title="الأكاديمية: 343 درساً مجانياً عن البيتكوين بالعربي | بيتكوين 21"
@@ -25,6 +28,25 @@ const ids = ['start', 'storage', 'tech', 'listen'];
         {groups.map((g, i) => <a class="pill" href={`#${ids[i]}`}>{g.title}</a>)}
       </p>
     </div>
+  </section>
+
+  <section class="container">
+    <a class="tools-link" href="/academy/tools/">
+      <span class="tools-link-text">
+        <span class="tools-link-title">أدوات ومنصات ومنتجات ننصحك بالبحث فيها</span>
+        <span class="muted">
+          من أول بيتكوين تشتريه إلى مدخرات عائلتك: منصات ومحافظ برق وتطبيقات، وأجهزة توقيع وألواح فولاذية للكلمات، وتوقيع متعدد وعقد. مصنّفة حسب المستوى والاستخدام.
+        </span>
+        <span class="button tools-link-go">افتح صفحة الأدوات <Icon name="arrow" class="icon-forward" /></span>
+      </span>
+      <Image
+        class="tools-link-image"
+        src={toolsPicture}
+        alt="حاسوب وهاتف عليه تطبيقات المحافظ، وجهاز توقيع ولوح فولاذي للكلمات ونرد"
+        width={800}
+        height={400}
+      />
+    </a>
   </section>
 
   {groups.map((g, i) => (
