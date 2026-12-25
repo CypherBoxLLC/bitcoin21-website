@@ -2352,3 +2352,43 @@ a.pill:hover {
 .reg-etf-home .text-link {
   margin-inline-start: 4px;
 }
+
+/* Consulting prices: a big number in each grey card, then the refund and payment notes. */
+.price {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.price-notes {
+  margin-top: 16px;
+}
+
+/* Consulting page: copy the email address (shown only when the browser can copy). */
+.copy-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.copy-mail[hidden] {
+  display: none;
+}
+
+.copy-mail:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.copy-mail .icon {
+  width: 15px;
+  height: 15px;
+}
