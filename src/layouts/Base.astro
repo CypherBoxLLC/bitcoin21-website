@@ -119,7 +119,7 @@ const schema =
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
     <meta name="twitter:image:alt" content={imageAlt} />
-    {schema && <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />}
+    {schema && <script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />}
   </head>
   <body class={`lang-${lang}`}>
     <Header lang={lang} altHref={altHref} />
