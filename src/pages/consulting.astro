@@ -1,12 +1,29 @@
 ---
-// Consulting: what we help with, what we do not advise on, how it works and how to ask.
-// The buttons open the visitor's own email app. There is no form yet, because the site has no server.
+// Consulting: what we help with, what we do not advise on, prices and refunds, how it works and how to ask.
+// The buttons open the visitor's own email app. There is no form, because the site has no server.
+// For visitors without a mail app, /js/copy-mail.js shows a button that copies the address.
 import Base from '../layouts/Base.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Icon from '../components/Icon.astro';
 import { SITE } from '../data/site';
 
-const mail = (subject: string) => `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}`;
+const mail = (subject: string, body?: string) =>
+  `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}` + (body ? `&body=${encodeURIComponent(body)}` : '');
+// The consultation email opens already filled in, so every request arrives with the same parts.
+// Mail apps expect CRLF line breaks in a mailto body.
+const requestTemplate = [
+  'السلام عليكم،',
+  '',
+  'نوع الطلب: سؤال مكتوب / جلسة مباشرة',
+  'موضوع سؤالي:',
+  'بلدي:',
+  'طريقة الدفع التي أفضلها: بيتكوين / USDT على ترون / بطاقة بنكية',
+  '',
+  'سؤالي بالتفصيل:',
+  '',
+  '',
+  'تنبيه: لا ترسل أبداً عبارة الاسترداد أو كلمات السر.',
+].join('\r\n');
 
 const topics = [
   { title: 'التعدين', text: 'هل التعدين مربح لك؟ ما الأجهزة التي تشتريها، كم سعرها، من أين تحصل عليها، وكيف تركّبها.' },
@@ -29,16 +46,37 @@ const weDont = [
   'لا نعطي توصيات تداول ولا توقعات للأسعار',
   'لا نقدم أي نصيحة مالية خارج القائمة الأولى',
 ];
+// Prices are in US dollars and paid before we answer: bitcoin, USDT on Tron, or a bank card.
+const prices = [
+  {
+    name: 'سؤال مكتوب',
+    price: '$50',
+    text: 'سؤال واحد عن موضوع واحد. نرسل لك جواباً مكتوباً خلال 48 ساعة، ومعه رسالة متابعة واحدة للتوضيح. وإذا حجزت جلسة بعده، نخصم الـ 50 دولاراً من سعرها.',
+  },
+  {
+    name: 'جلسة مباشرة',
+    price: '$100',
+    text: 'مكالمة مع الفريق للأسئلة التي تحتاج ساعة أو أكثر من الشرح. السعر للساعة الأولى، وكل نصف ساعة بعدها بـ 50 دولاراً.',
+  },
+];
+// When the money goes back. Clear cases instead of "if you are not satisfied".
+const refunds = [
+  'إذا لم نرسل جوابك خلال 48 ساعة من الدفع',
+  'إذا تبيّن بعد الدفع أن سؤالك خارج ما نساعد فيه',
+  'في الجلسة المباشرة: إذا أوقفتها في أول 10 دقائق لأنها ليست ما توقعته',
+];
 const steps = [
   { title: 'اكتب لنا طلبك', text: 'أرسل لنا رسالة تشرح فيها ما تحتاجه. لا ترسل أبداً عبارة الاسترداد أو كلمات السر.' },
-  { title: 'نرد خلال 48 ساعة', text: 'نقرأ طلبك ونخبرك من في الفريق يناسبه، وكم تكلفة الجلسة.' },
-  { title: 'نتفق على موعد', text: 'نحدد موعد مكالمة يناسبك ويناسب الفريق.' },
+  { title: 'نرد خلال 48 ساعة', text: 'هذا الرد مجاني. نخبرك هل نستطيع مساعدتك، وهل يكفي سؤال مكتوب أم تحتاج جلسة، ونرسل لك تفاصيل الدفع.' },
+  { title: 'ادفع ونبدأ', text: 'بعد الدفع نرسل لك الجواب المكتوب، أو نتفق معك على موعد الجلسة.' },
 ];
+---
 ---
 <Base
   title="استشارة خاصة في البيتكوين | بيتكوين 21"
-  description="جلسة خاصة مع فريق بيتكوين 21 في التعدين، والوصاية الذاتية، وخطة التوريث، وقبول الدفع بالبيتكوين، وإدارة البيتكوين للشركات. نرد خلال 48 ساعة."
+  description="سؤال مكتوب بـ 50 دولاراً أو جلسة مباشرة بـ 100 دولار مع فريق بيتكوين 21 في التعدين، والوصاية الذاتية، وخطة التوريث، وقبول الدفع بالبيتكوين، وإدارة البيتكوين للشركات. نرد خلال 48 ساعة."
   image="/og/consulting.jpg"
+  scripts={['/js/copy-mail.js']}
   imageAlt="استشارة خاصة من فريق بيتكوين 21"
 >
   <section class="page-head">
@@ -49,8 +87,9 @@ const steps = [
         دروسنا مجانية للجميع. وإذا احتجت إجابة تخص حالتك أنت، نجلس معك في جلسة خاصة ونعطيك خطة واضحة.
       </p>
       <p class="actions">
-        <a class="button" href={mail('طلب استشارة')}>اطلب استشارة بالبريد <Icon name="arrow" class="icon-forward" /></a>
+        <a class="button" href={mail('طلب استشارة', requestTemplate)}>اطلب استشارة بالبريد <Icon name="arrow" class="icon-forward" /></a>
         <a class="text-link latin" dir="ltr" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <button class="copy-mail" type="button" data-copy={SITE.email} hidden><Icon name="copy" /> <span>انسخ البريد</span></button>
       </p>
     </div>
   </section>
@@ -91,7 +130,32 @@ const steps = [
   </section>
 
   <section class="container section">
-    <SectionHead no="03" label="كيف تتم الاستشارة" title="ثلاث خطوات." />
+    <SectionHead no="03" label="الأسعار" title="تدفع مقدماً، بالطريقة التي تناسبك." />
+    <div class="split">
+      {prices.map((p) => (
+        <div class="panel">
+          <p class="label">{p.name}</p>
+          <p class="price"><span class="latin" dir="ltr">{p.price}</span></p>
+          <p class="muted">{p.text}</p>
+        </div>
+      ))}
+    </div>
+    <div class="split price-notes">
+      <div class="panel">
+        <p class="label">نعيد لك المبلغ كاملاً</p>
+        <ul class="scope-list scope-yes">
+          {refunds.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+      <div class="panel">
+        <p class="label">طريقة الدفع</p>
+        <p class="muted">السعر بالدولار، وتدفع بإحدى ثلاث طرق: بالبيتكوين عبر شبكة البرق أو على الشبكة الرئيسية، أو بعملة USDT على شبكة ترون، أو بالبطاقة البنكية. نرسل لك تفاصيل الدفع في ردنا الأول.</p>
+        <p class="muted small">الرد الأول على طلبك مجاني دائماً، ولا تدفع إلا بعد أن نخبرك أننا نستطيع مساعدتك.</p>
+      </div>
+    </div>
+  </section>
+  <section class="container section">
+    <SectionHead no="04" label="كيف تتم الاستشارة" title="ثلاث خطوات." />
     <ol class="steps">
       {steps.map((s) => (
         <li>
