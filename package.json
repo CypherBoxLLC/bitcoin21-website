@@ -16,7 +16,7 @@
     "@fontsource/alexandria": "5.3.1",
     "@fontsource/inter": "5.3.2",
     "@fontsource/jetbrains-mono": "5.3.1",
-    "astro": "7.4.1"
+    "astro": "7.5.2"
   },
   "devDependencies": {
     "wrangler": "4.173.1"
