@@ -5,6 +5,10 @@
 //    blocks all of them, so they would silently break in production.
 // 2. The site's own text has no em or en dashes and no Eastern Arabic
 //    digits (the house style uses commas, colons or full stops, and 1 2 3).
+// 3. Our scripts never write HTML strings into the page (innerHTML and the
+//    like). The policy's Trusted Types rule blocks them, so they would break.
+// 4. Every link that opens a new tab has rel="noopener", so the other site
+//    cannot reach back into ours.
 //
 // Run `npm run build` first. Exits with 1 and lists every problem it finds.
 
@@ -46,6 +50,11 @@ const pageRules = [
   },
   { re: /<style\b/gi, what: '<style> block' },
   { re: /\sstyle\s*=/gi, what: 'style="" attribute' },
+  // 4. A new-tab link without rel="noopener" (in either attribute order).
+  {
+    re: /<a\b(?=[^>]*\btarget=["']?_blank)(?![^>]*\brel=["'][^"']*\bnoopener)[^>]*>/gi,
+    what: 'target="_blank" link without rel="noopener"',
+  },
 ];
 
 for (const file of await walk(dist)) {
@@ -81,6 +90,16 @@ for (const file of textFiles) {
     for (const m of text.matchAll(re)) {
       problems.push(`${relative(root, file)}:${lineOf(text, m.index)}: ${what}`);
     }
+  }
+}
+
+// 3. Our scripts.
+const htmlSinks = /\.(innerHTML|outerHTML)\s*=|\binsertAdjacentHTML\s*\(|\bdocument\.write(ln)?\s*\(|\bcreateContextualFragment\s*\(/g;
+for (const file of await walk(join(root, 'public', 'js'))) {
+  if (extname(file) !== '.js') continue;
+  const code = await readFile(file, 'utf8');
+  for (const m of code.matchAll(htmlSinks)) {
+    problems.push(`${relative(root, file)}:${lineOf(code, m.index)}: writes HTML into the page (${m[0].trim()}), use textContent or DOM methods`);
   }
 }
 

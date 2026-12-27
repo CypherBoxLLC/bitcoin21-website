@@ -14,5 +14,8 @@
   },
   "workers_dev": true,
   "preview_urls": true,
+  // Pull requests run `npx wrangler preview`, which needs this block (it may stay empty).
+  // Each PR gets its own preview copy; public/_headers keeps workers.dev out of search results.
+  "previews": {},
   "send_metrics": false
 }

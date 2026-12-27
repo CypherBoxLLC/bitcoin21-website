@@ -1,0 +1,5 @@
+# How to report a security problem with bitcoin21.io (RFC 9116).
+Contact: mailto:info@bitcoin21.io
+Expires: 2027-12-21T00:00:00.000Z
+Preferred-Languages: ar, en
+Canonical: https://bitcoin21.io/.well-known/security.txt
