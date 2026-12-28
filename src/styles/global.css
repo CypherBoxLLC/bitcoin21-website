@@ -2769,3 +2769,139 @@ a.pill:hover {
   width: 14px;
   height: 14px;
 }
+
+/* Long written guides (src/layouts/Guide.astro): readable line length, tables that scroll
+   sideways on phones, and the spending diagram on a light card in both themes. */
+.guide-byline {
+  font-size: 15px;
+}
+
+.prose {
+  max-width: 820px;
+}
+
+.prose > * + * {
+  margin-top: 18px;
+}
+
+.prose h2 {
+  margin-top: 56px;
+  font-size: clamp(24px, 3.2vw, 32px);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.prose h3 {
+  margin-top: 36px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.prose p,
+.prose li {
+  font-size: 17px;
+  line-height: 1.9;
+}
+
+.lang-en .prose p,
+.lang-en .prose li {
+  line-height: 1.7;
+}
+
+.prose ul {
+  padding-inline-start: 22px;
+}
+
+.prose li + li {
+  margin-top: 8px;
+}
+
+.prose a {
+  color: var(--btc);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.prose code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.prose th,
+.prose td {
+  min-width: 120px;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+  line-height: 1.7;
+}
+
+.prose td:last-child {
+  min-width: 260px;
+}
+
+.prose th {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.prose figure {
+  margin-block: 32px;
+}
+
+.prose figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.prose figcaption {
+  margin-top: 10px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* Academy: the written guide banner, the tools banner without a picture. */
+.tools-link.guide-link {
+  grid-template-columns: 1fr;
+  margin-top: 16px;
+}
+
+.guide-byline bdi {
+  unicode-bidi: isolate;
+}
+
+/* App screenshots in written guides: small captures stay at a readable size instead of filling the column. */
+.prose figure.shot img {
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.prose figure.shot figcaption {
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+/* Written guides: a file name stays on one line instead of breaking at its hyphen. */
+.prose .nowrap {
+  white-space: nowrap;
+}
