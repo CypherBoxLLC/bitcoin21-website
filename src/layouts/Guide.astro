@@ -1,0 +1,58 @@
+---
+// Long written guides in Markdown (src/pages/**/*.md). The page sets these in its frontmatter:
+// lang, title (browser tab and share), h1, lead, authors, written, updated, description, altHref, image, imageAlt.
+import Base from './Base.astro';
+import type { Lang } from '../data/site';
+
+interface Props {
+  frontmatter: {
+    lang?: Lang;
+    title: string;
+    h1: string;
+    lead: string;
+    /** Author names, shown isolated so Latin names keep their place in Arabic text. */
+    authors: string[];
+    /** Written and updated dates, already worded in the page's language. */
+    written: string;
+    updated?: string;
+    description: string;
+    altHref?: string;
+    image?: string;
+    imageAlt?: string;
+    eyebrow?: string;
+  };
+}
+const { frontmatter: f } = Astro.props;
+const lang = f.lang ?? 'ar';
+const ar = lang === 'ar';
+const academy = '/academy/';
+---
+<Base lang={lang} title={f.title} description={f.description} altHref={f.altHref} image={f.image} imageAlt={f.imageAlt}>
+  <section class="page-head">
+    <div class="container page-head-inner">
+      <p class="eyebrow">
+        <span class="live-dot"></span>
+        {ar ? <a href={academy}>{f.eyebrow ?? 'الأكاديمية'}</a> : <span>{f.eyebrow ?? 'Bitcoin 21 Academy'}</span>}
+      </p>
+      <h1 class="page-title">{f.h1}</h1>
+      <p class="lead">{f.lead}</p>
+      <p class="guide-byline muted">
+        <span>{ar ? 'بقلم ' : 'By '}{f.authors.map((a, i) => (
+          <>{i > 0 && (ar ? ' و' : ' and ')}<bdi>{a}</bdi></>
+        ))}</span>
+        <span aria-hidden="true"> · </span><span>{f.written}</span>
+        {f.updated && <><span aria-hidden="true"> · </span><span>{f.updated}</span></>}
+      </p>
+      {f.altHref && (
+        <p class="guide-lang">
+          <a class="text-link" href={f.altHref} hreflang={ar ? 'en' : 'ar'} lang={ar ? 'en' : 'ar'}>
+            {ar ? 'Read this guide in English' : 'اقرأ هذا الدليل بالعربية'}
+          </a>
+        </p>
+      )}
+    </div>
+  </section>
+  <article class="container section prose">
+    <slot />
+  </article>
+</Base>
