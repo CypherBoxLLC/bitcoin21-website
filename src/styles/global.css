@@ -2368,6 +2368,22 @@ a.pill:hover {
 .copy-mail {
   display: inline-flex;
   align-items: center;
+/* Consulting page: the paragraph that opens the wallet setup session, above its five cards. */
+.setup-lead {
+  margin-bottom: 28px;
+}
+
+.setup-pick {
+  margin-bottom: 12px;
+}
+
+/* The wallet's number, with a "free" tag beside it on the two free ones. */
+.setup-no {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
   gap: 6px;
   padding: 6px 12px;
   border: 1px solid var(--line);
