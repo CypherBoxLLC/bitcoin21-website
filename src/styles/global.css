@@ -2730,6 +2730,11 @@ a.pill:hover {
   border-color: var(--line-strong);
 }
 
+/* On the Academy page the two cards sit between two tracks, so the section spacing is enough. */
+.promo-cards > .tools-link:first-child {
+  margin-top: 0;
+}
+
 .tools-link-text {
   display: flex;
   flex-direction: column;

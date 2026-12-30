@@ -5,11 +5,36 @@ import TrackCard from '../components/TrackCard.astro';
 import Icon from '../components/Icon.astro';
 import { Image } from 'astro:assets';
 import toolsPicture from '../assets/tools.jpg';
+import seedSigningCover from '../assets/seed-signing-cover.jpg';
 import SectionHead from '../components/SectionHead.astro';
 import { groups } from '../data/academy';
 import { SITE } from '../data/site';
 
 const ids = ['start', 'storage', 'tutorials', 'tech', 'listen'];
+
+// Reading and discussion: the white paper in Arabic (a file on this site), an Arabic articles site
+// and the community's Telegram group.
+const reading = [
+  {
+    title: 'الورقة البيضاء للبيتكوين بالعربية',
+    text: 'الورقة التي شرح فيها ساتوشي ناكاموتو كيف يعمل البيتكوين، مترجمة إلى العربية.',
+    note: '9 صفحات · PDF',
+    href: '/papers/bitcoin-white-paper-ar.pdf',
+  },
+  {
+    title: 'البيتكوين بالعربي',
+    text: 'موقع مقالات عربية عن البيتكوين: الاقتصاد والاستثمار والتقنية والمجتمع.',
+    note: 'bitcoinarabic.org',
+    latin: true,
+    href: 'https://bitcoinarabic.org/',
+  },
+  {
+    title: 'مجتمع برق نت',
+    text: 'مجموعتنا على تيليغرام. اسأل وناقش مع من يستخدمون البيتكوين كل يوم.',
+    note: 'تيليغرام',
+    href: SITE.telegram,
+  },
+];
 ---
 <Base
   title="الأكاديمية: 343 درساً مجانياً عن البيتكوين بالعربي | بيتكوين 21"
@@ -26,47 +51,79 @@ const ids = ['start', 'storage', 'tutorials', 'tech', 'listen'];
       </p>
       <p class="chips">
         {groups.map((g, i) => <a class="pill" href={`#${ids[i]}`}>{g.title}</a>)}
+        <a class="pill" href="#read">الورقة البيضاء</a>
       </p>
     </div>
   </section>
 
-  <section class="container">
-    <a class="tools-link" href="/academy/tools/">
-      <span class="tools-link-text">
-        <span class="tools-link-title">أدوات ومنصات ومنتجات ننصحك بالبحث فيها</span>
-        <span class="muted">
-          من أول بيتكوين تشتريه إلى مدخرات عائلتك: منصات ومحافظ برق وتطبيقات، وأجهزة توقيع وألواح فولاذية للكلمات، وتوقيع متعدد وعقد. مصنّفة حسب المستوى والاستخدام.
-        </span>
-        <span class="button tools-link-go">افتح صفحة الأدوات <Icon name="arrow" class="icon-forward" /></span>
-      </span>
-      <Image
-        class="tools-link-image"
-        src={toolsPicture}
-        alt="حاسوب وهاتف عليه تطبيقات المحافظ، وجهاز توقيع ولوح فولاذي للكلمات ونرد"
-        width={800}
-        height={400}
-      />
-    </a>
-    <a class="tools-link guide-link" href="/academy/seed-signing/">
-      <span class="tools-link-text">
-        <span class="label">دليل مكتوب</span>
-        <span class="tools-link-title">التوقيع المعزول: تخزين بارد على هاتف Android احتياطي</span>
-        <span class="muted">
-          حوّل هاتف Android احتياطيًا إلى جهاز توقيع لا يتصل بالإنترنت: عبارة استرداد من نردك أنت، ولا سر يبقى على الهاتف، وتحقق مستقل في EntropyLab. دليل من فريق Cypher Box، خطوة بخطوة وبالصور.
-        </span>
-        <span class="button tools-link-go">اقرأ الدليل <Icon name="arrow" class="icon-forward" /></span>
-      </span>
-    </a>
-  </section>
-
   {groups.map((g, i) => (
-    <section class="container section" id={ids[i]}>
-      <SectionHead no={`0${i + 1}`} label="مسار" title={g.title} lead={g.text} />
-      <div class="cards tracks">
-        {g.tracks.map((t) => <TrackCard track={t} />)}
-      </div>
-    </section>
+    <Fragment>
+      <section class="container section" id={ids[i]}>
+        <SectionHead no={`0${i + 1}`} label="مسار" title={g.title} lead={g.text} />
+        <div class="cards tracks">
+          {g.tracks.map((t) => <TrackCard track={t} />)}
+        </div>
+      </section>
+      {/* The tools page and the written guide sit after the storage track (02). */}
+      {i === 1 && (
+        <section class="container section promo-cards">
+          <a class="tools-link" href="/academy/tools/">
+            <span class="tools-link-text">
+              <span class="tools-link-title">أدوات ومنصات ومنتجات ننصحك بالبحث فيها</span>
+              <span class="muted">
+                من أول بيتكوين تشتريه إلى مدخرات عائلتك: منصات ومحافظ برق وتطبيقات، وأجهزة توقيع وألواح فولاذية للكلمات، وتوقيع متعدد وعقد. مصنّفة حسب المستوى والاستخدام.
+              </span>
+              <span class="button tools-link-go">افتح صفحة الأدوات <Icon name="arrow" class="icon-forward" /></span>
+            </span>
+            <Image
+              class="tools-link-image"
+              src={toolsPicture}
+              alt="حاسوب وهاتف عليه تطبيقات المحافظ، وجهاز توقيع ولوح فولاذي للكلمات ونرد"
+              width={800}
+              height={400}
+            />
+          </a>
+          <a class="tools-link guide-link with-picture" href="/academy/seed-signing/">
+            <span class="tools-link-text">
+              <span class="label">دليل مكتوب</span>
+              <span class="tools-link-title">لا تثق بأجهزة المحافظ الباردة؟ لا تحتاج بالأساس لشرائها!</span>
+              <span class="muted">
+                تطبيقنا المفتوح المصدر Cypher Box يحوّل هاتف Android تخصّصه لهذا إلى جهاز توقيع بارد لا يتصل بالإنترنت. دليل خطوة بخطوة وبالصور.
+              </span>
+              <span class="button tools-link-go">اقرأ الدليل <Icon name="arrow" class="icon-forward" /></span>
+            </span>
+            <Image
+              class="tools-link-image"
+              src={seedSigningCover}
+              alt="هاتفان عليهما Cypher Box في وضع التوقيع المعزول، وبجانبهما نرد ورمز SeedQR"
+              width={800}
+              height={420}
+            />
+          </a>
+        </section>
+      )}
+    </Fragment>
   ))}
+
+  <section class="container section" id="read">
+    <SectionHead
+      no="06"
+      label="للقراءة"
+      title="اقرأ الورقة التي بدأ بها البيتكوين."
+      lead="9 صفحات نشرها ساتوشي ناكاموتو سنة 2008، ومعها موقع للمقالات ومجموعة للنقاش."
+    />
+    <div class="cards cards-3">
+      {reading.map((r) => (
+        <a class="track" href={r.href} rel={r.href.startsWith('http') ? 'noopener' : undefined}>
+          <span class="track-body">
+            <span class="track-title">{r.title}</span>
+            <span class="track-text muted">{r.text}</span>
+            <span class="track-count" dir={r.latin ? 'ltr' : undefined}>{r.note}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
 
   <section class="container section">
     <div class="band panel-invert">
