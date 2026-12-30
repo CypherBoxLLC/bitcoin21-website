@@ -452,9 +452,12 @@ a.pill:hover {
   font-weight: 400;
 }
 
+/* Arabic letters carry dots and marks above and below the line, so a headline that wraps needs
+   more room between its lines than a Latin one. "balance" splits it into lines of similar length. */
 .hero .display {
   font-size: clamp(30px, 4.2vw, 52px);
-  line-height: 1.3;
+  line-height: 1.5;
+  text-wrap: balance;
 }
 
 .hero-lead {
@@ -610,8 +613,9 @@ a.pill:hover {
 .page-title {
   font-size: clamp(34px, 5vw, 60px);
   font-weight: 400;
-  line-height: 1.25;
+  line-height: 1.45;
   max-width: 900px;
+  text-wrap: balance;
 }
 
 .lang-en .page-title {
@@ -2364,10 +2368,6 @@ a.pill:hover {
   margin-top: 16px;
 }
 
-/* Consulting page: copy the email address (shown only when the browser can copy). */
-.copy-mail {
-  display: inline-flex;
-  align-items: center;
 /* Consulting page: the paragraph that opens the wallet setup session, above its five cards. */
 .setup-lead {
   margin-bottom: 28px;
@@ -2384,6 +2384,10 @@ a.pill:hover {
   gap: 10px;
 }
 
+/* Consulting page: copy the email address (shown only when the browser can copy). */
+.copy-mail {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
   padding: 6px 12px;
   border: 1px solid var(--line);
@@ -2726,13 +2730,13 @@ a.pill:hover {
   overflow: hidden;
 }
 
-.tools-link:hover {
-  border-color: var(--line-strong);
-}
-
 /* On the Academy page the two cards sit between two tracks, so the section spacing is enough. */
 .promo-cards > .tools-link:first-child {
   margin-top: 0;
+}
+
+.tools-link:hover {
+  border-color: var(--line-strong);
 }
 
 .tools-link-text {
@@ -2745,7 +2749,8 @@ a.pill:hover {
 .tools-link-title {
   font-size: clamp(26px, 3vw, 38px);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.4;
+  text-wrap: balance;
 }
 
 .tools-link-go {
@@ -2884,6 +2889,7 @@ a.pill:hover {
 
 .prose figure {
   margin-block: 32px;
+  margin-inline: 0;
 }
 
 .prose figure img {
@@ -2910,23 +2916,7 @@ a.pill:hover {
 .guide-byline bdi {
   unicode-bidi: isolate;
 }
-  margin-inline: 0;
 
-/* App screenshots in written guides: small captures stay at a readable size instead of filling the column. */
-.prose figure.shot img {
-  max-width: 560px;
-  margin-inline: auto;
-}
-
-.prose figure.shot figcaption {
-  max-width: 560px;
-  margin-inline: auto;
-}
-
-/* Written guides: a file name stays on one line instead of breaking at its hyphen. */
-.prose .nowrap {
-  white-space: nowrap;
-}
 /* Academy: a written guide banner that has a cover picture sits side by side like the tools banner. */
 @media (min-width: 861px) {
   .tools-link.guide-link.with-picture {
@@ -2948,3 +2938,18 @@ a.pill:hover {
   background: #000000;
 }
 
+/* App screenshots in written guides: small captures stay at a readable size instead of filling the column. */
+.prose figure.shot img {
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.prose figure.shot figcaption {
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+/* Written guides: a file name stays on one line instead of breaking at its hyphen. */
+.prose .nowrap {
+  white-space: nowrap;
+}
