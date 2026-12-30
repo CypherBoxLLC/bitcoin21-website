@@ -2889,6 +2889,7 @@ a.pill:hover {
 .guide-byline bdi {
   unicode-bidi: isolate;
 }
+  margin-inline: 0;
 
 /* App screenshots in written guides: small captures stay at a readable size instead of filling the column. */
 .prose figure.shot img {
@@ -2905,3 +2906,24 @@ a.pill:hover {
 .prose .nowrap {
   white-space: nowrap;
 }
+/* Academy: a written guide banner that has a cover picture sits side by side like the tools banner. */
+@media (min-width: 861px) {
+  .tools-link.guide-link.with-picture {
+    grid-template-columns: 1fr 1.25fr;
+  }
+}
+
+/* Written guides: the video on top of the article. Nothing loads until the reader presses play. */
+.prose figure.guide-video {
+  margin-top: 0;
+}
+
+.prose figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #000000;
+}
+
