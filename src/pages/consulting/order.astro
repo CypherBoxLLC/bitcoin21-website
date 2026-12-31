@@ -4,6 +4,7 @@
 // It asks for an email address and the request, nothing else: no name, no country, no amounts.
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import PayIcon from '../../components/PayIcon.astro';
 import { SITE } from '../../data/site';
 
 const services = [
@@ -11,7 +12,7 @@ const services = [
   { value: 'session', name: 'جلسة مباشرة', note: '100 دولار للساعة. مكالمة مع الفريق.' },
   { value: 'setup', name: 'جلسة إعداد محافظ', note: '100 دولار للساعة. نبني معك من محفظتين إلى 5.' },
 ];
-const payments = [
+const payments: { value: 'lightning' | 'onchain' | 'usdt' | 'card' | 'ask'; name: string; note: string }[] = [
   { value: 'lightning', name: 'بيتكوين عبر البرق', note: 'تصلك الفاتورة فور إرسال الطلب.' },
   { value: 'onchain', name: 'بيتكوين على الشبكة الرئيسية', note: 'يظهر لك العنوان فور إرسال الطلب.' },
   { value: 'usdt', name: 'USDT على ترون', note: 'يظهر لك العنوان والمبلغ فور إرسال الطلب.' },
@@ -58,6 +59,7 @@ const payments = [
         {payments.map((p, i) => (
           <label class="choice">
             <input type="radio" name="pay" value={p.value} required checked={i === 0} />
+            <PayIcon name={p.value} />
             <span><strong>{p.name}</strong><span class="muted small">{p.note}</span></span>
           </label>
         ))}

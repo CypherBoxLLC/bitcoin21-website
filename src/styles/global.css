@@ -2554,6 +2554,19 @@ textarea.input {
   display: grid;
 }
 
+/* The mark of a way of paying: beside its choice on the order form, and in the heading of its result. */
+.pay-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.label-pay {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 button.button {
   font-family: inherit;
   cursor: pointer;
