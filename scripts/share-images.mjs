@@ -54,6 +54,21 @@ const cards = [
     chips: ['محافظ البرق', 'أجهزة التوقيع', 'التوقيع المتعدد', 'العقد'],
   },
   {
+    file: 'html-calculator',
+    eyebrow: 'دليل الأكاديمية',
+    title: 'حاسبة HTML: كيف تستخدم أداة مستقلة لتتحقّق مما تُظهره لك محفظتك',
+    sub: 'رأي ثانٍ في عمل محفظتك: الكلمات والبصمة والعناوين في EntropyLab أو أداة إيان كولمان.',
+    chips: ['EntropyLab', 'رميات النرد', 'البصمة الرئيسية', 'محفظة المراقبة'],
+  },
+  {
+    file: 'html-calculator-en',
+    en: true,
+    eyebrow: 'Academy guide',
+    title: 'HTML calculator: how to use an independent tool to check what your wallet shows you',
+    sub: "A second opinion on your wallet: words, fingerprint and addresses in EntropyLab or Ian Coleman's tool.",
+    chips: ['EntropyLab', 'Dice rolls', 'Fingerprint', 'Watch-only'],
+  },
+  {
     file: 'regulation',
     eyebrow: 'القوانين',
     title: 'قوانين البيتكوين في بلدك.',
@@ -151,7 +166,7 @@ html, body { width: 1200px; height: 630px; overflow: hidden; background: #000; c
 .media { position: absolute; top: 56px; height: 48px; ${c.en ? 'right' : 'left'}: 72px; display: flex; align-items: center; font-size: 28px; color: #e6e6e6; direction: ltr; }
 .eyebrow { margin-top: auto; display: inline-flex; align-items: center; gap: 12px; font-size: 24px; color: #cfcfcf; }
 .live { width: 12px; height: 12px; border-radius: 50%; background: #12a150; box-shadow: 0 0 0 5px rgba(18,161,80,.22); }
-h1 { text-wrap: balance; margin-top: 18px; font-size: ${c.title.length > 34 ? 56 : 64}px; line-height: 1.22; font-weight: 400; letter-spacing: ${c.en ? '-0.02em' : '0'}; }
+h1 { text-wrap: balance; margin-top: 18px; font-size: ${c.title.length > 60 ? 46 : c.title.length > 34 ? 56 : 64}px; line-height: 1.22; font-weight: 400; letter-spacing: ${c.en ? '-0.02em' : '0'}; }
 .sub { text-wrap: pretty; margin-top: 18px; font-size: 26px; line-height: 1.5; color: #b5b5b5; }
 .stats { margin-top: 30px; display: flex; gap: 40px; }
 .stats div { display: flex; flex-direction: column; gap: 4px; }

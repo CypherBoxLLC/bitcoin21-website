@@ -6,6 +6,7 @@ import Icon from '../components/Icon.astro';
 import { Image } from 'astro:assets';
 import toolsPicture from '../assets/tools.jpg';
 import seedSigningCover from '../assets/seed-signing-cover.jpg';
+import htmlCalculatorCover from '../assets/html-calculator-cover.jpg';
 import SectionHead from '../components/SectionHead.astro';
 import { groups } from '../data/academy';
 import { SITE } from '../data/site';
@@ -54,6 +55,27 @@ const reading = [
         <a class="pill" href="#read">الورقة البيضاء</a>
       </p>
     </div>
+  </section>
+
+  {/* The newest written guide sits at the very top, marked new. */}
+  <section class="container section promo-cards new-guide">
+    <a class="tools-link guide-link with-picture" href="/academy/html-calculator/">
+      <span class="tools-link-text">
+        <span class="label"><span class="new-tag">جديد</span> دليل مكتوب</span>
+        <span class="tools-link-title">حاسبة HTML: كيف تستخدم أداة مستقلة لتتحقّق مما تُظهره لك محفظتك</span>
+        <span class="muted">
+          تعلّم EntropyLab، حاسبة البيتكوين المجانية التي تعمل دون اتصال: تأكد أن رميات نردك صارت الكلمات الصحيحة، واقرأ البصمة والعناوين. وفي الدليل أيضًا أداة إيان كولمان، وتصلح للتحقق نفسه. بكيبورد <bdi>Bamskki</bdi>، مستوحى من مقالات <bdi>Mr.Hodl</bdi>، ومراجعة <bdi>Claude Opus 5.5</bdi>. بالعربية والإنجليزية.
+        </span>
+        <span class="button tools-link-go">اقرأ الدليل <Icon name="arrow" class="icon-forward" /></span>
+      </span>
+      <Image
+        class="tools-link-image"
+        src={htmlCalculatorCover}
+        alt="حاسبة عليها شعار EntropyLab وأزرار على شكل نرد، تخرج منها شجرة مفاتيح من الكلمات إلى البصمة الرئيسية ثم العناوين، وبجانبها نردان"
+        width={800}
+        height={420}
+      />
+    </a>
   </section>
 
   {groups.map((g, i) => (
