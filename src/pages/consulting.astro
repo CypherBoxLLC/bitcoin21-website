@@ -10,13 +10,13 @@ import { SITE } from '../data/site';
 const mail = (subject: string, body?: string) =>
   `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}` + (body ? `&body=${encodeURIComponent(body)}` : '');
 // The consultation email opens already filled in, so every request arrives with the same parts.
+// It asks for no country: we never ask for one. A client names it only if the question needs it.
 // Mail apps expect CRLF line breaks in a mailto body.
 const requestTemplate = [
   'السلام عليكم،',
   '',
   'نوع الطلب: سؤال مكتوب / جلسة مباشرة',
   'موضوع سؤالي:',
-  'بلدي:',
   'طريقة الدفع التي أفضلها: بيتكوين / USDT على ترون / بطاقة بنكية',
   '',
   'سؤالي بالتفصيل:',
@@ -104,7 +104,7 @@ const prices = [
 ];
 // When the money goes back. Clear cases instead of "if you are not satisfied".
 const refunds = [
-  'إذا لم نرسل جوابك خلال 48 ساعة من الدفع',
+  'إذا لم نرسل جوابك خلال 48 ساعة من اكتمال الدفع ووصول سؤالك',
   'إذا تبيّن بعد الدفع أن سؤالك خارج ما نساعد فيه',
   'في الجلسة المباشرة: إذا أوقفتها في أول 10 دقائق لأنها ليست ما توقعته',
 ];
