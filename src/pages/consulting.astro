@@ -79,14 +79,25 @@ const weDont = [
   'لا نعطي توصيات تداول ولا توقعات للأسعار',
   'لا نقدم أي نصيحة مالية خارج القائمة الأولى',
 ];
+// Stripe payment links, for clients who want to pay by card straight away, without waiting for our first reply.
+// Bitcoin and USDT details still go out by email. The same hourly links serve the wallet setup session.
+const cardLinks = {
+  written: 'https://buy.stripe.com/14A3cv2tkb9xcH23HIdnW00',
+  hour: 'https://buy.stripe.com/14AfZh5FwelJ7mIfqqdnW01',
+  halfHour: 'https://buy.stripe.com/28EfZh9VM4L9gXi2DEdnW02',
+};
 // Prices are in US dollars and paid before we answer: bitcoin, USDT on Tron, or a bank card.
 const prices = [
   {
+    kind: 'written',
+    pay: cardLinks.written,
     name: 'سؤال مكتوب',
     price: '$50',
     text: 'سؤال واحد عن موضوع واحد. نرسل لك جواباً مكتوباً خلال 48 ساعة، ومعه رسالة متابعة واحدة للتوضيح. وإذا حجزت جلسة بعده، نخصم الـ 50 دولاراً من سعرها.',
   },
   {
+    kind: 'session',
+    pay: cardLinks.hour,
     name: 'جلسة مباشرة',
     price: '$100',
     text: 'مكالمة مع الفريق للأسئلة التي تحتاج ساعة أو أكثر من الشرح. السعر للساعة.',
@@ -162,6 +173,7 @@ const steps = [
         <p class="muted small">قبل الجلسة نرسل لك مجاناً قائمة بما تجهّزه: الأجهزة، والنرد، وورق أو لوح فولاذي للكلمات.</p>
         <p class="actions">
           <a class="button" href={mail('جلسة إعداد محافظ', setupTemplate)}>احجز جلسة إعداد <Icon name="arrow" class="icon-forward" /></a>
+          <a class="button button-outline" href={cardLinks.hour} rel="noopener">ادفع ساعة بالبطاقة</a>
         </p>
       </div>
     </div>
@@ -210,6 +222,19 @@ const steps = [
           <p class="label">{p.name}</p>
           <p class="price"><span class="latin" dir="ltr">{p.price}</span></p>
           <p class="muted">{p.text}</p>
+          <p class="actions">
+            <a class="button" href={p.pay} rel="noopener">ادفع بالبطاقة <Icon name="arrow" class="icon-forward" /></a>
+            {p.kind === 'session' && (
+              <a class="text-link" href={cardLinks.halfHour} rel="noopener">أو نصف ساعة بـ <span class="latin" dir="ltr">$50</span></a>
+            )}
+          </p>
+          {p.kind === 'written' ? (
+            <p class="muted small">
+              ادفع، ثم أرسل سؤالك إلى <span class="latin" dir="ltr">{SITE.email}</span> من البريد الذي دفعت به. نجيبك خلال 48 ساعة من وصول سؤالك.
+            </p>
+          ) : (
+            <p class="muted small">بعد الدفع نراسلك على بريدك لنتفق على الموعد.</p>
+          )}
         </div>
       ))}
     </div>
@@ -222,8 +247,8 @@ const steps = [
       </div>
       <div class="panel">
         <p class="label">طريقة الدفع</p>
-        <p class="muted">السعر بالدولار، وتدفع بإحدى ثلاث طرق: بالبيتكوين عبر شبكة البرق أو على الشبكة الرئيسية، أو بعملة USDT على شبكة ترون، أو بالبطاقة البنكية. نرسل لك تفاصيل الدفع في ردنا الأول.</p>
-        <p class="muted small">الرد الأول على طلبك مجاني دائماً، ولا تدفع إلا بعد أن نخبرك أننا نستطيع مساعدتك.</p>
+        <p class="muted">السعر بالدولار، وتدفع بإحدى ثلاث طرق: بالبيتكوين عبر شبكة البرق أو على الشبكة الرئيسية، أو بعملة USDT على شبكة ترون، أو بالبطاقة البنكية. بالبطاقة تدفع مباشرة من الأزرار في الأعلى، وللبيتكوين و USDT نرسل لك تفاصيل الدفع في ردنا الأول.</p>
+        <p class="muted small">الرد الأول على طلبك مجاني دائماً. وإذا دفعت بالبطاقة مباشرة ثم تبيّن أن طلبك خارج ما نساعد فيه، نعيد لك المبلغ كاملاً.</p>
       </div>
     </div>
   </section>
