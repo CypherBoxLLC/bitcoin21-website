@@ -57,7 +57,7 @@ const cards = [
     file: 'html-calculator',
     eyebrow: 'دليل الأكاديمية',
     title: 'تحقّق من مفاتيح البيتكوين بنفسك، بحاسبة HTML.',
-    sub: 'رميات النرد والكلمات والبصمة والعناوين في EntropyLab، ثم رأي ثانٍ من أداة إيان كولمان.',
+    sub: 'رأي ثانٍ في عمل محفظتك: الكلمات والبصمة والعناوين في EntropyLab أو أداة إيان كولمان.',
     chips: ['EntropyLab', 'رميات النرد', 'البصمة الرئيسية', 'محفظة المراقبة'],
   },
   {
@@ -65,7 +65,7 @@ const cards = [
     en: true,
     eyebrow: 'Academy guide',
     title: 'Check your Bitcoin keys yourself, with an HTML calculator.',
-    sub: "Dice rolls, words, fingerprint and addresses in EntropyLab, then a second opinion from Ian Coleman's tool.",
+    sub: "A second opinion on your wallet: words, fingerprint and addresses in EntropyLab or Ian Coleman's tool.",
     chips: ['EntropyLab', 'Dice rolls', 'Fingerprint', 'Watch-only'],
   },
   {

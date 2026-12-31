@@ -3,12 +3,12 @@ layout: ../../../layouts/Guide.astro
 lang: en
 title: "Check your Bitcoin keys yourself, with an HTML calculator | Bitcoin 21"
 h1: "Check your Bitcoin keys yourself, with an HTML calculator."
-lead: "A guide to EntropyLab, a free Bitcoin calculator in a single web page, with Ian Coleman's tool as a second check: what they do, how to use them safely, and what they can prove."
+lead: "A guide to EntropyLab, a free Bitcoin calculator in a single web page, and to Ian Coleman's tool, an older one that does the same check: what they do, how to use them safely, and what they can prove."
 authors: ["Bamskki", "Mr.Hodl"]
 credit: "Typed by Bamskki, inspired by Mr.Hodl's articles, reviewed by Claude Opus 5.5"
 written: "December 31, 2026"
 updated: "Written for EntropyLab v1.1.134"
-description: "What an offline HTML Bitcoin calculator is, how to check dice rolls, seed words, fingerprints and addresses with EntropyLab, and how to cross-check them with Ian Coleman's tool."
+description: "What an offline HTML Bitcoin calculator is, how to check dice rolls, seed words, fingerprints and addresses with EntropyLab, or with Ian Coleman's tool."
 altHref: /academy/html-calculator/
 image: /og/html-calculator-en.jpg
 imageAlt: "Bitcoin 21: Check your Bitcoin keys yourself, with an HTML calculator"
@@ -20,9 +20,9 @@ An HTML calculator is a single file you download, check and open in a web browse
 
 That is why it is useful: you can check a wallet's work instead of trusting it. First copy the file to a device that is offline and stays offline, such as a spare phone you keep only for this. On that device you can type in what you already have, such as your seed words, your passphrase, the dice rolls you made your seed from, or a multisig wallet's backup, and compare what comes out with what your wallet shows: the words, the fingerprint and the first addresses. If they match, your backup really is the key to that wallet. When you finish, press the red power button at the top and choose **End Session**: it wipes every word and key from the page and closes it. Then close the browser too, and keep the device offline for good, because the device itself may have kept a copy without telling you. On any other device, practise only with the examples in this guide.
 
-This guide covers two free calculators:
+This guide covers two free calculators. You only need one:
 - **[EntropyLab](https://github.com/OogaBoogaX/entropylab)** is the main one. It is new, it shows almost everything about a key (words, fingerprint, public keys, addresses, watch-only exports), it reads multisig wallets, and it has no button that makes up randomness for you.
-- **[Ian Coleman's BIP39 tool](https://github.com/iancoleman/bip39)** is the classic one, around for about a decade. Here it is the second opinion.
+- **[Ian Coleman's BIP39 tool](https://github.com/iancoleman/bip39)** is the classic one, around for about a decade. It shows less, but it checks words and addresses just as well.
 
 |  | EntropyLab | Ian Coleman's tool |
 |---|---|---|
@@ -33,7 +33,7 @@ This guide covers two free calculators:
 | Makes up randomness for you | Never | It has a random button; don't use it |
 | Latest release | [v1.1.134](https://github.com/OogaBoogaX/entropylab/releases/tag/v1.1.134), December 30, 2026 | [0.5.6](https://github.com/iancoleman/bip39/releases/tag/0.5.6), August 2023 |
 
-The two tools share no code. They were written by different people in different languages, so a mistake in one is very unlikely to show up as the same mistake in the other. When both give the same answer, you can trust the answer.
+Either one is a second opinion on your wallet. Neither shares code with your wallet, so a mistake in your wallet is very unlikely to show up as the same mistake in the calculator. EntropyLab shows more, and Ian Coleman's tool has been in use for longer. Pick the one you prefer.
 
 ## What you can check with it
 
@@ -53,9 +53,9 @@ A real seed typed into a phone or computer that goes online can end up in places
 
 The simplest offline device is a spare Android phone that you reset and keep offline for good. Cypher Box's [Seed-Signing guide](https://cypherbox.io/offline-seed-signing-guide/) sets one up step by step, and its step 5 uses EntropyLab on that phone to check the words. An old computer that you cut off from the internet also works.
 
-## Get the files and check them
+## Get the file and check it
 
-Download both files on your everyday computer, check them, and then copy them to the offline device:
+Download the file of the calculator you chose on your everyday computer, check it, and then copy it to the offline device:
 - **EntropyLab:** the file `entropylab.html` from the [v1.1.134 release page](https://github.com/OogaBoogaX/entropylab/releases/tag/v1.1.134). Its SHA-256 is:<br>`196c3631db359ecd183359cab478a438a8e92876aedfa0c256271ade3a4efb5c`
 - **Ian Coleman's tool:** the file <span class="nowrap">`bip39-standalone.html`</span> from the [0.5.6 release page](https://github.com/iancoleman/bip39/releases/tag/0.5.6), not from the tool's website. Its SHA-256 is:<br>`129b03505824879b8a4429576e3de6951c8599644c1afcaae80840f79237695a`
 
@@ -78,7 +78,7 @@ Every key in these pictures comes from made-up example rolls. They are public, s
 
 **2. Pick the dice method.** Every tool turns dice into words its own way, so the same rolls give the same words in two tools only when both use the same method. Under **Dice roll options**:
 - **To check a signing device,** pick the method that device uses and the same number of words it made. COLDCARD, Cypher Box Seed-Signing and SeedSigner all use **Base 10 [1-6] / Hashed rolls**.
-- **To check EntropyLab against Ian Coleman's tool,** as in this guide, pick **Base 6 [0-5] / Hashed rolls**.
+- **To follow this guide's example,** pick **Base 6 [0-5] / Hashed rolls**.
 
 Either way, type each roll as it landed, 1 to 6. In Base 6, the tool turns every 6 into a 0 on its own.
 
@@ -98,7 +98,7 @@ Either way, type each roll as it landed, 1 to 6. In Base 6, the tool turns every
 
 <figure class="shot">
 <a href="/guides/html-calculator/el-words.webp"><img src="/guides/html-calculator/el-words.webp" width="889" height="860" loading="lazy" alt="The 24 words EntropyLab derived from the example rolls, starting with catalog lazy crane and ending with snake." /></a>
-<figcaption>The 24 words EntropyLab derived from the example rolls. Later you'll compare them with Ian Coleman's tool.</figcaption>
+<figcaption>The 24 words EntropyLab derived from the example rolls.</figcaption>
 </figure>
 
 **5. Read the master fingerprint.** The master fingerprint is a short code of 8 characters that names your wallet. It is not secret. Write it next to your backup: when you restore the words one day, the same fingerprint proves you restored the right wallet. The example's fingerprint is b708d83f. Type any passphrase in the box above it and watch the fingerprint change: a passphrase makes a completely different wallet from the same words.
@@ -134,25 +134,26 @@ To see it work, paste the descriptor into a watch-only wallet. In Sparrow on a c
 <figcaption>The power button opens <strong>End Session</strong>.</figcaption>
 </figure>
 
-## A second opinion: Ian Coleman's tool
+## Or use Ian Coleman's tool
 
-Now check EntropyLab's answer with a tool that shares none of its code. This is the step that turns "the calculator said so" into "two independent calculators agree":
+Ian Coleman's tool does the same check for your words and addresses, so you can use it instead of EntropyLab. It turns dice rolls into words its own way, which most signing devices don't use, so use it to check words and addresses, not dice rolls.
+
+To check your backup:
 
 1. Open <span class="nowrap">`bip39-standalone.html`</span> in the browser.
-2. Tick **Show entropy details**, then pick **Dice [1-6]** under **Valid entropy values include**.
-3. Type the same rolls into the **Entropy** box, in the same order.
-4. In **Mnemonic Length**, pick **24 Words**, or **12 Words** if you made 12 words. Don't pick Use Raw Entropy: it turns the rolls into words a different way.
-5. Compare the words in the **BIP39 Mnemonic** box with EntropyLab's words. Every word must match, in the same order.
-6. Scroll down to **Derivation Path**, open the **BIP84** tab, and compare the first address with EntropyLab's. For the example, both show `bc1qz0rccztf4fku55043y9gj9z2ntjlw9njlzftrs`.
+2. Type your words into the **BIP39 Mnemonic** box. If you use a passphrase, type it into **BIP39 Passphrase**.
+3. Scroll down to **Derivation Path** and open the tab for your address type: **BIP84** for addresses that start with bc1q. Compare the first two addresses with the ones your wallet shows.
+
+To try it with the example rolls instead, tick **Show entropy details**, pick **Dice [1-6]** under **Valid entropy values include**, type the example rolls into the **Entropy** box, and pick **24 Words** in **Mnemonic Length**. Don't pick Use Raw Entropy: it turns the rolls into words a different way. The tool shows the same 24 words as EntropyLab, and on the **BIP84** tab the same first two addresses:<br>`bc1qz0rccztf4fku55043y9gj9z2ntjlw9njlzftrs`<br>`bc1qgcrxh23qjaqs6zlkf548wnpknzl0gc40zmlxnv`
 
 A red line under the word count will say the mnemonic will appear more secure than it really is. Don't let it worry you. Ian Coleman's tool counts dice randomness very cautiously, at about 160 to 170 bits for 100 rolls, where EntropyLab counts about 258. Even the cautious number is far above the roughly 128 bits that protect every Bitcoin key.
 
 <figure class="shot">
 <a href="/guides/html-calculator/ic-words.webp"><img src="/guides/html-calculator/ic-words.webp" width="843" height="798" loading="lazy" alt="Ian Coleman's tool after entering the example rolls: entropy type base 6 (dice), 100 events, 24 Words, and the same words EntropyLab gave." /></a>
-<figcaption>Ian Coleman's tool gives the same 24 words from the same rolls, in the same order.</figcaption>
+<figcaption>Ian Coleman's tool gives the same 24 words as EntropyLab from the same rolls, in the same order.</figcaption>
 </figure>
 
-If anything differs, stop and find out why before you send any bitcoin to that wallet. Usually it is a typo in the rolls or a different dice method.
+If anything differs, stop and find out why before you send any bitcoin to that wallet. Usually it is a typo, a forgotten passphrase, or the wrong address type tab.
 
 ## Check a multisig wallet's backup
 
