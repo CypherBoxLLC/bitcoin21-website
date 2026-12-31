@@ -5,6 +5,7 @@
 // "direct" block shows.
 import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
+import PayIcon from '../../../components/PayIcon.astro';
 import { SITE } from '../../../data/site';
 ---
 <Base
@@ -36,7 +37,7 @@ import { SITE } from '../../../data/site';
 
     <section class="container section">
       <div class="panel order-result" data-show="lightning" hidden>
-        <p class="label">ادفع عبر البرق</p>
+        <p class="label label-pay"><PayIcon name="lightning" />ادفع عبر شبكة البرق</p>
         <p class="panel-title">ادفع <span class="latin" dir="ltr" data-fill="sats"></span> ساتوشي بهذه الفاتورة.</p>
         <p class="muted">افتحها في محفظتك، أو انسخها، أو امسح رمز QR من هاتفك.</p>
         <p class="actions">
@@ -49,13 +50,13 @@ import { SITE } from '../../../data/site';
       </div>
 
       <div class="panel order-result" data-show="lightning-later" hidden>
-        <p class="label">الدفع عبر البرق</p>
+        <p class="label label-pay"><PayIcon name="lightning" />الدفع عبر شبكة البرق</p>
         <p class="panel-title">سنرسل لك الفاتورة على بريدك.</p>
         <p class="muted">لم ننجح في إصدار الفاتورة الآن. طلبك وصلنا، وسنرسل لك الفاتورة على <span class="latin" dir="ltr" data-fill="email"></span> خلال 48 ساعة.</p>
       </div>
 
       <div class="panel order-result" data-show="onchain" hidden>
-        <p class="label">ادفع بالبيتكوين على الشبكة الرئيسية</p>
+        <p class="label label-pay"><PayIcon name="onchain" />ادفع بالبيتكوين على الشبكة الرئيسية</p>
         <p class="panel-title">أرسل <span class="latin" dir="ltr" data-fill="onchain-sats"></span> ساتوشي إلى هذا العنوان.</p>
         <p class="muted">المبلغ بالبيتكوين: <span class="latin" dir="ltr"><span data-fill="onchain-btc"></span> BTC</span>. افتح العنوان في محفظتك، أو انسخه، أو امسح رمز QR من هاتفك.</p>
         <p class="actions">
@@ -69,7 +70,7 @@ import { SITE } from '../../../data/site';
       </div>
 
       <div class="panel order-result" data-show="usdt" hidden>
-        <p class="label">ادفع بعملة USDT</p>
+        <p class="label label-pay"><PayIcon name="usdt" />ادفع بعملة USDT</p>
         <p class="panel-title">أرسل <span class="latin" dir="ltr" data-fill="usdt-amount"></span> USDT على شبكة ترون.</p>
         <p class="muted">أرسل المبلغ كما هو بالضبط، فبه نعرف أن الدفعة لطلبك.</p>
         <p class="actions">
@@ -82,7 +83,7 @@ import { SITE } from '../../../data/site';
       </div>
 
       <div class="panel order-result" data-show="card" hidden>
-        <p class="label">الدفع بالبطاقة</p>
+        <p class="label label-pay"><PayIcon name="card" />الدفع بالبطاقة</p>
         <p class="panel-title">ادفع الآن بالبطاقة.</p>
         <p class="muted">اكتب في صفحة الدفع البريد نفسه: <span class="latin" dir="ltr" data-fill="email"></span>، لنعرف أن الدفعة لطلبك. وللجلسات، اختر هناك عدد الساعات نفسه.</p>
         <p class="actions">

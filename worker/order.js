@@ -17,7 +17,7 @@ export const SERVICE_NAMES = {
 };
 
 export const PAY_NAMES = {
-  lightning: 'بيتكوين عبر البرق',
+  lightning: 'بيتكوين عبر شبكة البرق',
   onchain: 'بيتكوين على الشبكة الرئيسية',
   usdt: 'USDT على ترون',
   card: 'بطاقة بنكية',

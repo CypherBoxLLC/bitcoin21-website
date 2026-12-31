@@ -2494,6 +2494,11 @@ a.pill:hover {
   font-weight: 700;
 }
 
+/* The heading of a group of choices is not a row of the group's grid, so it brings its own space. */
+legend.field-label {
+  padding-block-end: 10px;
+}
+
 .input {
   width: 100%;
   padding: 12px 16px;
@@ -2585,6 +2590,19 @@ textarea.input {
 
 .choice > span {
   display: grid;
+}
+
+/* The mark of a way of paying: beside its choice on the order form, and in the heading of its result. */
+.pay-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.label-pay {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 button.button {
