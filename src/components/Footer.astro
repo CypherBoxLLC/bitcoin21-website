@@ -1,5 +1,5 @@
 ---
-// The bottom of every page: a big sign-off, sections, channels, Cypher Box and the contact address.
+// The bottom of every page: a big sign-off, sections, channels and the contact address.
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
 import { SITE, channels, nav, type Lang } from '../data/site';
@@ -33,15 +33,6 @@ const ar = lang === 'ar';
         <p class="label">{ar ? 'قنواتنا' : 'Channels'}</p>
         {channels.map((c) => <a class="latin" href={c.href} rel="noopener">{c.name}</a>)}
       </nav>
-      <div>
-        <p class="label">{ar ? 'من فريقنا' : 'From our team'}</p>
-        <a href={SITE.cypherBoxAr} rel="noopener">{ar ? 'محفظة Cypher Box' : 'Cypher Box wallet'}</a>
-        <p class="muted small">
-          {ar
-            ? 'محفظة بيتكوين مجانية ومفتوحة المصدر، صمّمها مؤسس بيتكوين 21.'
-            : 'A free and open source Bitcoin wallet, designed by the founder of Bitcoin 21.'}
-        </p>
-      </div>
     </div>
     <div class="footer-end">
       <span class="mono" dir="ltr">© 2026 BITCOIN 21</span>
