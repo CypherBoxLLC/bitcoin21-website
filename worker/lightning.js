@@ -5,7 +5,11 @@
 // make invoices but can never spend, read the balance or touch the account. The order number travels
 // in the invoice's comment, so each payment shows in CoinOS with the order it belongs to.
 
-import { invoiceSats, satsFor } from './order.js';
+//
+// On-chain bitcoin works the same way: CoinOS gives anyone a new address for a named account
+// (makeOnchain below), and whatever arrives at it belongs to that account.
+
+import { invoiceSats, isBitcoinAddress, satsFor, satsToBtc } from './order.js';
 
 const TIMEOUT_MS = 8000;
 
@@ -55,4 +59,31 @@ export async function makeInvoice(fetcher, address, usd, ref) {
   const id = typeof made.verify === 'string' ? made.verify.split('/').pop() : '';
   const page = /^[0-9a-f-]{36}$/.test(id) ? `https://${host}/invoice/${id}` : '';
   return { pr: made.pr, sats, page };
+}
+
+/**
+ * Asks CoinOS for a new bitcoin address for our account, for one order worth `usd` dollars.
+ * The account is the one the Lightning address names. Returns { address, sats, btc, uri, page }
+ * or throws. The caller treats a failure as "send the address by hand".
+ */
+export async function makeOnchain(fetcher, lightningAddress, usd, ref) {
+  const [name, host] = lightningAddress.split('@');
+  const sats = satsFor(usd, await usdPerBtc(fetcher));
+
+  const res = await fetcher(`https://${host}/api/invoice`, {
+    method: 'POST',
+    headers: { accept: 'application/json', 'content-type': 'application/json' },
+    body: JSON.stringify({ invoice: { type: 'bitcoin', amount: sats, memo: ref }, user: { username: name } }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`${host} answered ${res.status}`);
+  const made = await res.json();
+
+  // Never show an answer that is not a bitcoin address for the amount we asked for.
+  if (made.type !== 'bitcoin' || Number(made.amount) !== sats) throw new Error('unexpected answer for a bitcoin address');
+  if (!isBitcoinAddress(made.hash)) throw new Error('no valid bitcoin address in the answer');
+
+  const btc = satsToBtc(sats);
+  const page = /^[0-9a-f-]{36}$/.test(made.id) ? `https://${host}/invoice/${made.id}` : '';
+  return { address: made.hash, sats, btc, uri: `bitcoin:${made.hash}?amount=${btc}`, page };
 }

@@ -54,6 +54,20 @@ import { SITE } from '../../../data/site';
         <p class="muted">لم ننجح في إصدار الفاتورة الآن. طلبك وصلنا، وسنرسل لك الفاتورة على <span class="latin" dir="ltr" data-fill="email"></span> خلال 48 ساعة.</p>
       </div>
 
+      <div class="panel order-result" data-show="onchain" hidden>
+        <p class="label">ادفع بالبيتكوين على الشبكة الرئيسية</p>
+        <p class="panel-title">أرسل <span class="latin" dir="ltr" data-fill="onchain-sats"></span> ساتوشي إلى هذا العنوان.</p>
+        <p class="muted">المبلغ بالبيتكوين: <span class="latin" dir="ltr"><span data-fill="onchain-btc"></span> BTC</span>. افتح العنوان في محفظتك، أو انسخه، أو امسح رمز QR من هاتفك.</p>
+        <p class="actions">
+          <a class="button" href="#" data-href="bitcoin">افتح في محفظتك <Icon name="arrow" class="icon-forward" /></a>
+          <a class="button button-outline" href="#" data-href="qr" data-show="qr" rel="noopener">اعرض رمز QR</a>
+          <button class="copy-mail" type="button" data-copy="" data-copy-fill="onchain-address" data-copied="تم نسخ العنوان" hidden><Icon name="copy" /> <span>انسخ العنوان</span></button>
+          <button class="copy-mail" type="button" data-copy="" data-copy-fill="onchain-btc" data-copied="تم نسخ المبلغ" hidden><Icon name="copy" /> <span>انسخ المبلغ</span></button>
+        </p>
+        <p class="invoice-text latin" dir="ltr" data-fill="onchain-address"></p>
+        <p class="muted small">بعد الدفع نبدأ العمل على طلبك، ونراسلك على <span class="latin" dir="ltr" data-fill="email"></span>.</p>
+      </div>
+
       <div class="panel order-result" data-show="usdt" hidden>
         <p class="label">ادفع بعملة USDT</p>
         <p class="panel-title">أرسل <span class="latin" dir="ltr" data-fill="usdt-amount"></span> USDT على شبكة ترون.</p>

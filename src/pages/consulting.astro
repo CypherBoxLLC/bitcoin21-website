@@ -52,8 +52,8 @@ const weDont = [
 ];
 // Stripe payment links, for clients who want to pay by card straight away, without waiting for our first reply.
 // No page prints a payment address, and two payments can never be mixed up: over Lightning the order form makes
-// an invoice for that one order, a USDT client gets our Tron address with an amount of their own, and an on-chain
-// client gets an address by email. The hour link lets the buyer pick 1 to 5 hours and also serves the wallet setup session.
+// an invoice for that one order, an on-chain client gets a new address, and a USDT client gets our Tron address
+// with an amount of their own. The hour link lets the buyer pick 1 to 5 hours and also serves the wallet setup session.
 const cardLinks = {
   written: 'https://buy.stripe.com/14A3cv2tkb9xcH23HIdnW00',
   hour: 'https://buy.stripe.com/14AfZh5FwelJ7mIfqqdnW01',
@@ -216,7 +216,7 @@ const steps = [
       </div>
       <div class="panel">
         <p class="label">طريقة الدفع</p>
-        <p class="muted">السعر بالدولار، وتدفع بإحدى ثلاث طرق: بالبيتكوين عبر شبكة البرق أو على الشبكة الرئيسية، أو بعملة USDT على شبكة ترون، أو بالبطاقة البنكية. بالبطاقة تدفع مباشرة من الأزرار في الأعلى. وعبر البرق أو USDT تظهر لك تفاصيل الدفع فور إرسال <a href={orderForm}>نموذج الطلب</a>. وللشبكة الرئيسية نرسل لك العنوان في ردنا الأول.</p>
+        <p class="muted">السعر بالدولار، وتدفع بإحدى ثلاث طرق: بالبيتكوين عبر شبكة البرق أو على الشبكة الرئيسية، أو بعملة USDT على شبكة ترون، أو بالبطاقة البنكية. بالبطاقة تدفع مباشرة من الأزرار في الأعلى. وبالبيتكوين أو USDT تظهر لك تفاصيل الدفع فور إرسال <a href={orderForm}>نموذج الطلب</a>.</p>
         <p class="muted small">أسعارنا بالدولار دائماً. صفحة الدفع بالبطاقة قد تعرض السعر بعملتك المحلية أيضاً، ولك أن تدفع بها أو بالدولار.</p>
         <p class="muted small">الرد الأول على طلبك مجاني دائماً. وإذا دفعت بالبطاقة مباشرة ثم تبيّن أن طلبك خارج ما نساعد فيه، نعيد لك المبلغ كاملاً.</p>
       </div>

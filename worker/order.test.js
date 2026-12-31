@@ -2,10 +2,10 @@
 // the "internet" here is a small table of canned answers.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { makeInvoice, usdPerBtc } from './lightning.js';
+import { makeInvoice, makeOnchain, usdPerBtc } from './lightning.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { clientEmail, invoiceSats, isTronAddress, newRef, parseOrder, payState, satsFor, serviceLine, teamEmail, usdtFor } from './order.js';
+import { clientEmail, invoiceSats, isBitcoinAddress, isTronAddress, newRef, parseOrder, payState, satsFor, satsToBtc, serviceLine, teamEmail, usdtFor } from './order.js';
 
 const good = { service: 'written', pay: 'lightning', email: 'someone@example.com', details: 'سؤالي عن المحافظ الباردة', hours: '3', website: '' };
 
@@ -56,11 +56,19 @@ test('the amount is read from the invoice itself', () => {
 });
 
 // A pretend internet: CoinOS answers with whatever this test tells it to.
-function fakeNet({ rate = 100_000, pr = 'lnbc500u1pfake', callbackHost = 'coinos.io', ratesDown = false } = {}) {
+function fakeNet({ rate = 100_000, pr = 'lnbc500u1pfake', callbackHost = 'coinos.io', ratesDown = false, onchain = {} } = {}) {
   const calls = [];
-  const fetcher = async (url) => {
+  const posts = [];
+  const fetcher = async (url, init = {}) => {
     calls.push(url);
     const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
+    if (url === 'https://coinos.io/api/invoice' && init.method === 'POST') {
+      const sent = JSON.parse(init.body);
+      posts.push(sent);
+      // What CoinOS answers for a bitcoin address, unless the test changes a part of it.
+      const answer = { type: 'bitcoin', amount: sent.invoice.amount, hash: goodAddress, id: '5175a854-87a4-42f3-ae6e-7c6c739a0646', ...onchain };
+      return json(answer, onchain.status ?? 200);
+    }
     if (url === 'https://coinos.io/api/rates') return ratesDown ? json({}, 500) : json({ USD: rate });
     if (url === 'https://mempool.space/api/v1/prices') return json({ USD: rate });
     if (url === 'https://coinos.io/.well-known/lnurlp/b21ar')
@@ -69,8 +77,52 @@ function fakeNet({ rate = 100_000, pr = 'lnbc500u1pfake', callbackHost = 'coinos
       return json({ pr, routes: [], verify: 'https://coinos.io/api/lnurl/verify/585b1fa2-69b8-4df8-93a3-a149c9bc5c26' });
     return json({}, 404);
   };
-  return { fetcher, calls };
+  return { fetcher, calls, posts };
 }
+
+// Two real addresses CoinOS gave out, and the first with its last letter changed.
+const goodAddress = 'bc1qyn4pusvz3ynyk6ls3dew9p7s35jkkt7ygtf2ey';
+const otherAddress = 'bc1q8mkkvhlren4awm06ku6u74s2ltx2sujcpylkp7';
+const brokenAddress = 'bc1qyn4pusvz3ynyk6ls3dew9p7s35jkkt7ygtf2ez';
+
+test('a bitcoin address is checked letter by letter', () => {
+  assert.ok(isBitcoinAddress(goodAddress));
+  assert.ok(isBitcoinAddress(otherAddress));
+  // A newer kind of address (it starts "bc1p"), from the Bitcoin documents that define it.
+  assert.ok(isBitcoinAddress('bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0'));
+  assert.ok(!isBitcoinAddress(brokenAddress));
+  assert.ok(!isBitcoinAddress(goodAddress.toUpperCase()));
+  assert.ok(!isBitcoinAddress('1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa'));
+  assert.ok(!isBitcoinAddress('tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx'));
+  assert.ok(!isBitcoinAddress(''));
+  assert.ok(!isBitcoinAddress(undefined));
+});
+
+test('an on-chain order gets a new address for the right amount', async () => {
+  const { fetcher, posts } = fakeNet();
+  const onchain = await makeOnchain(fetcher, 'b21ar@coinos.io', 50, 'B21-ABC234');
+  assert.deepEqual(onchain, {
+    address: goodAddress,
+    sats: 50_000,
+    btc: '0.00050000',
+    uri: `bitcoin:${goodAddress}?amount=0.00050000`,
+    page: 'https://coinos.io/invoice/5175a854-87a4-42f3-ae6e-7c6c739a0646',
+  });
+  assert.deepEqual(posts, [{ invoice: { type: 'bitcoin', amount: 50_000, memo: 'B21-ABC234' }, user: { username: 'b21ar' } }]);
+  assert.equal(satsToBtc(98_064), '0.00098064');
+  assert.equal(satsToBtc(150_000_000), '1.50000000');
+});
+
+test('a wrong answer for a bitcoin address is never used', async () => {
+  const make = (onchain) => makeOnchain(fakeNet({ onchain }).fetcher, 'b21ar@coinos.io', 50, 'B21-ABC234');
+  await assert.rejects(make({ hash: brokenAddress }), /no valid bitcoin address/);
+  await assert.rejects(make({ hash: 'lnbc500u1pfake' }), /no valid bitcoin address/);
+  await assert.rejects(make({ amount: 40_000 }), /unexpected answer/);
+  await assert.rejects(make({ type: 'lightning' }), /unexpected answer/);
+  await assert.rejects(make({ status: 500 }), /answered 500/);
+  // An answer with no usable page still gives the address: the page is only for the QR code.
+  assert.equal((await make({ id: 'nonsense' })).page, '');
+});
 
 test('an invoice is made for the right amount and carries the order number', async () => {
   const { fetcher, calls } = fakeNet();
@@ -98,6 +150,7 @@ test('each way of paying leads to its own message', () => {
   assert.equal(payState(order('lightning'), { pr: 'x' }), 'lightning');
   assert.equal(payState(order('lightning'), null), 'lightning-later');
   assert.equal(payState(order('onchain'), null), 'address');
+  assert.equal(payState(order('onchain'), null, null, { address: 'bc1q' }), 'onchain');
   assert.equal(payState(order('usdt'), null), 'address');
   assert.equal(payState(order('usdt'), null, { amount: '50.37', address: 'T' }), 'usdt');
   assert.equal(payState(order('card'), null), 'card');
@@ -147,6 +200,23 @@ test('a USDT order gets our address and an amount of its own', () => {
   assert.equal(usdtFor(order, 'B21-ABC234', ''), null);
   assert.equal(usdtFor(order, 'B21-ABC234', undefined), null);
   assert.equal(usdtFor(order, 'B21-ABC234', '0x52908400098527886E0F7030069857D2E4169EE7'), null);
+});
+
+test('the on-chain emails name the amount and the address', () => {
+  const order = parseOrder({ ...good, pay: 'onchain' }).order;
+  const onchain = { address: goodAddress, sats: 98_064, btc: '0.00098064', uri: `bitcoin:${goodAddress}?amount=0.00098064`, page: 'https://coinos.io/invoice/id' };
+  const team = teamEmail(order, 'B21-ABC234', null, null, onchain);
+  assert.ok(team.text.includes('98,064'));
+  assert.ok(team.text.includes(goodAddress));
+  assert.ok(team.html.includes('href="https://coinos.io/invoice/id"'));
+  const client = clientEmail(order, 'B21-ABC234', null, 'info@bitcoin21.io', null, onchain);
+  assert.ok(client.text.includes('98,064'));
+  assert.ok(client.text.includes('0.00098064 BTC'));
+  assert.ok(client.text.includes(goodAddress));
+  assert.ok(client.html.includes(goodAddress));
+  // When no address could be made, the client is told to wait for our email, and the team to send one.
+  assert.ok(clientEmail(order, 'B21-ABC234', null, 'info@bitcoin21.io', null, null).text.includes('سنرسل لك عنوان الدفع'));
+  assert.ok(teamEmail(order, 'B21-ABC234', null, null, null).text.includes('أرسل له في ردك عنواناً'));
 });
 
 test('the USDT emails name the amount and the address', () => {
