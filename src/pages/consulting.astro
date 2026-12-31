@@ -1,7 +1,7 @@
 ---
 // Consulting: what we help with, what we do not advise on, prices and refunds, how it works and how to ask.
-// The buttons open the visitor's own email app. There is no form, because the site has no server.
-// For visitors without a mail app, /js/copy-mail.js shows a button that copies the address.
+// The main buttons open the order form at /consulting/order/. The email address stays beside them
+// for anyone who prefers to write, and /js/copy-mail.js shows a button that copies it.
 import Base from '../layouts/Base.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Icon from '../components/Icon.astro';
@@ -9,35 +9,7 @@ import { SITE } from '../data/site';
 
 const mail = (subject: string, body?: string) =>
   `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}` + (body ? `&body=${encodeURIComponent(body)}` : '');
-// The consultation email opens already filled in, so every request arrives with the same parts.
-// Mail apps expect CRLF line breaks in a mailto body.
-const requestTemplate = [
-  'السلام عليكم،',
-  '',
-  'نوع الطلب: سؤال مكتوب / جلسة مباشرة',
-  'موضوع سؤالي:',
-  'طريقة الدفع التي أفضلها: بيتكوين / USDT على ترون / بطاقة بنكية',
-  '',
-  'سؤالي بالتفصيل:',
-  '',
-  '',
-  'تنبيه: لا ترسل أبداً عبارة الاسترداد أو كلمات السر.',
-].join('\r\n');
-
-// The wallet setup session opens its own email: it asks for no name, no country and no amounts.
-// A bank card is offered too, for clients who do not mind us seeing the name on the card.
-const setupTemplate = [
-  'السلام عليكم،',
-  '',
-  'أريد جلسة إعداد محافظ.',
-  'المحافظ التي أريد إعدادها (من 2 إلى 5):',
-  'الأجهزة التي عندي الآن:',
-  'الأوقات التي تناسبني (بتوقيت UTC):',
-  'طريقة الدفع التي أفضلها: بيتكوين عبر البرق / بيتكوين على الشبكة الرئيسية / USDT على ترون / بطاقة بنكية',
-  '',
-  '',
-  'تنبيه: لا تكتب اسمك ولا بلدك ولا كم تملك. ولا ترسل أبداً عبارة الاسترداد أو كلمات السر.',
-].join('\r\n');
+const orderForm = '/consulting/order/';
 
 // The main service: one private session that sets up several wallets together (two to five), never just one,
 // from the simplest to the strongest. Setting up the two simple ones (custodial and hot) is free: only the
@@ -79,7 +51,8 @@ const weDont = [
   'لا نقدم أي نصيحة مالية خارج القائمة الأولى',
 ];
 // Stripe payment links, for clients who want to pay by card straight away, without waiting for our first reply.
-// Bitcoin and USDT details still go out by email. The hour link lets the buyer pick 1 to 5 hours and also serves the wallet setup session.
+// Bitcoin and USDT are never paid to a published address, so two payments can never be mixed up: over Lightning the
+// order form makes an invoice for that one order, and on-chain and USDT clients get their own address by email. The hour link lets the buyer pick 1 to 5 hours and also serves the wallet setup session.
 const cardLinks = {
   written: 'https://buy.stripe.com/14A3cv2tkb9xcH23HIdnW00',
   hour: 'https://buy.stripe.com/14AfZh5FwelJ7mIfqqdnW01',
@@ -108,8 +81,8 @@ const refunds = [
   'في الجلسة المباشرة: إذا أوقفتها في أول 10 دقائق لأنها ليست ما توقعته',
 ];
 const steps = [
-  { title: 'اكتب لنا طلبك', text: 'أرسل لنا رسالة تشرح فيها ما تحتاجه. لا ترسل أبداً عبارة الاسترداد أو كلمات السر.' },
-  { title: 'نرد خلال 48 ساعة', text: 'هذا الرد مجاني. نخبرك هل نستطيع مساعدتك، وهل يكفي سؤال مكتوب أم تحتاج جلسة، ونرسل لك تفاصيل الدفع.' },
+  { title: 'اكتب لنا طلبك', text: 'املأ نموذج الطلب واشرح فيه ما تحتاجه. لا تكتب أبداً عبارة الاسترداد أو كلمات السر.' },
+  { title: 'نرد خلال 48 ساعة', text: 'هذا الرد مجاني. نخبرك هل نستطيع مساعدتك، وهل يكفي سؤال مكتوب أم تحتاج جلسة. وإذا عرفت ما تريد، تدفع من النموذج مباشرة ولا تنتظر.' },
   { title: 'ادفع ونبدأ', text: 'بعد الدفع نرسل لك الجواب المكتوب، أو نتفق معك على موعد الجلسة.' },
 ];
 ---
@@ -129,7 +102,7 @@ const steps = [
         دروسنا مجانية للجميع. وإذا احتجت إجابة تخص حالتك أنت، نجلس معك في جلسة خاصة ونعطيك خطة واضحة.
       </p>
       <p class="actions">
-        <a class="button" href={mail('طلب استشارة', requestTemplate)}>اطلب استشارة بالبريد <Icon name="arrow" class="icon-forward" /></a>
+        <a class="button" href={orderForm}>اطلب استشارة <Icon name="arrow" class="icon-forward" /></a>
         <a class="text-link latin" dir="ltr" href={`mailto:${SITE.email}`}>{SITE.email}</a>
         <button class="copy-mail" type="button" data-copy={SITE.email} hidden><Icon name="copy" /> <span>انسخ البريد</span></button>
       </p>
@@ -162,7 +135,7 @@ const steps = [
         <ul class="scope-list scope-no">
           {neverAsk.map((t) => <li>{t}</li>)}
         </ul>
-        <p class="muted small">راسلنا من بريد لا يحمل اسمك، وادفع بالبيتكوين عبر البرق، فلا نعرف عنك إلا ما تختار أن تقوله. وإذا لم يهمك ذلك، ادفع بالبطاقة البنكية، وعندها نرى الاسم الذي على بطاقتك.</p>
+        <p class="muted small">اكتب لنا من بريد لا يحمل اسمك، وادفع بالبيتكوين عبر البرق، فلا نعرف عنك إلا ما تختار أن تقوله. وإذا لم يهمك ذلك، ادفع بالبطاقة البنكية، وعندها نرى الاسم الذي على بطاقتك.</p>
       </div>
       <div class="panel">
         <p class="label">السعر بالساعة</p>
@@ -170,7 +143,7 @@ const steps = [
         <p class="muted">100 دولار للساعة. تدفع عن الوقت، لا عن عدد المحافظ. الحساب الوصائي والمحفظة الساخنة نُعدّهما معك مجاناً مع أي محفظة مدفوعة، فلا نحسب وقتهما. تتوقف متى شئت، وتكمل الباقي وحدك أو في جلسة أخرى.</p>
         <p class="muted small">قبل الجلسة نرسل لك مجاناً قائمة بما تجهّزه: الأجهزة، والنرد، وورق أو لوح فولاذي للكلمات.</p>
         <p class="actions">
-          <a class="button" href={mail('جلسة إعداد محافظ', setupTemplate)}>احجز جلسة إعداد <Icon name="arrow" class="icon-forward" /></a>
+          <a class="button" href={orderForm}>احجز جلسة إعداد <Icon name="arrow" class="icon-forward" /></a>
           <a class="button button-outline" href={cardLinks.hour} rel="noopener">ادفع بالبطاقة</a>
         </p>
       </div>
@@ -242,7 +215,7 @@ const steps = [
       </div>
       <div class="panel">
         <p class="label">طريقة الدفع</p>
-        <p class="muted">السعر بالدولار، وتدفع بإحدى ثلاث طرق: بالبيتكوين عبر شبكة البرق أو على الشبكة الرئيسية، أو بعملة USDT على شبكة ترون، أو بالبطاقة البنكية. بالبطاقة تدفع مباشرة من الأزرار في الأعلى، وللبيتكوين و USDT نرسل لك تفاصيل الدفع في ردنا الأول.</p>
+        <p class="muted">السعر بالدولار، وتدفع بإحدى ثلاث طرق: بالبيتكوين عبر شبكة البرق أو على الشبكة الرئيسية، أو بعملة USDT على شبكة ترون، أو بالبطاقة البنكية. بالبطاقة تدفع مباشرة من الأزرار في الأعلى. وعبر البرق تصلك الفاتورة فور إرسال <a href={orderForm}>نموذج الطلب</a>. وللشبكة الرئيسية و USDT نرسل لك العنوان في ردنا الأول.</p>
         <p class="muted small">أسعارنا بالدولار دائماً. صفحة الدفع بالبطاقة قد تعرض السعر بعملتك المحلية أيضاً، ولك أن تدفع بها أو بالدولار.</p>
         <p class="muted small">الرد الأول على طلبك مجاني دائماً. وإذا دفعت بالبطاقة مباشرة ثم تبيّن أن طلبك خارج ما نساعد فيه، نعيد لك المبلغ كاملاً.</p>
       </div>

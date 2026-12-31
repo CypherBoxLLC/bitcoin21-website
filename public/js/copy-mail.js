@@ -1,6 +1,7 @@
-// Consulting page: a button that copies our email address, for visitors whose
-// computer has no mail app, so the email button opens nothing. The button stays
-// hidden when the browser cannot copy.
+// Consulting pages: a button that copies its data-copy text. It copies our email
+// address for visitors whose computer has no mail app, and the Lightning invoice on
+// the order result page. The button stays hidden when the browser cannot copy.
+// data-copied holds the words shown after copying, when they are not about the email.
 (function () {
   if (!navigator.clipboard || !navigator.clipboard.writeText) return;
   document.addEventListener('DOMContentLoaded', function () {
@@ -12,7 +13,7 @@
       button.addEventListener('click', function () {
         navigator.clipboard.writeText(button.getAttribute('data-copy')).then(
           function () {
-            label.textContent = 'تم نسخ البريد';
+            label.textContent = button.getAttribute('data-copied') || 'تم نسخ البريد';
           },
           function () {
             label.textContent = 'لم ننجح في النسخ، انسخه يدوياً';

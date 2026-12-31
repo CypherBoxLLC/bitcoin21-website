@@ -2,7 +2,8 @@
 
 The website of Bitcoin 21 (B21 Media): the academy, consulting, the sponsor kit and the team.
 
-It is a static Astro site. Arabic is the main language. The sponsors page also exists in English.
+It is a static Astro site, with one small piece of server code for the consulting order form.
+Arabic is the main language. The sponsors page also exists in English.
 
 ## Working on it
 
@@ -11,6 +12,7 @@ npm ci
 npm run dev      # local preview
 npm run build    # builds dist/
 npm run check    # checks the built pages and the house style
+npm test         # checks the order form's rules
 ```
 
 Page copy lives in `src/data/`. Styles live in `src/styles/global.css`.
@@ -23,9 +25,36 @@ its own) and saves the prices to `src/data/markets.json`. If the price source is
 keeps the last saved file. In the browser, `public/js/markets.js` refreshes the Bitcoin price every
 minute from mempool.space; everything else changes only when the site is rebuilt.
 
+## The consulting order form
+
+`/consulting/order/` is a plain HTML form that posts to `/api/order`. That address is answered by
+`worker/index.js`, the only code that runs per request: every other address is a static file. For
+each order it:
+
+1. checks the form (`worker/order.js`), and allows about 5 orders a minute from one network address;
+2. for a Lightning payment, asks our Lightning address for an invoice worth the order's price in
+   dollars, with the order number in the invoice's comment (`worker/lightning.js`);
+3. emails the order to the team, with the client's address as the reply address;
+4. emails the client a copy;
+5. answers with `/consulting/order/result/`, filled in with the order number and how to pay.
+
+It holds no key, token or password, and keeps no data. A Lightning address gives invoices to anyone
+and pays only its owner, so this code can ask for invoices but can never spend or see the balance.
+If the team's email cannot be sent, the order is refused and the client is sent to
+`/consulting/order/problem/`, so no one pays for an order we did not receive.
+
+Email goes through Cloudflare Email Sending. Set it up once in the Cloudflare dashboard, under
+Compute, Email Service, Email Sending: onboard `bitcoin21.io`, and add `info@bitcoin21.io` as a
+verified destination address. The client's copy (step 4) needs the Workers Paid plan. Without it
+the order still works, the result page shows everything, and only that copy is skipped.
+
+To try it on your machine, run `npm run build` and then `npx wrangler dev`. Emails are not sent
+there: Wrangler writes them to `.wrangler/tmp/email/`. A Lightning order does ask CoinOS for a
+real invoice, which simply expires if no one pays it.
+
 ## Hosting and the daily rebuild
 
-The site runs on Cloudflare Workers as static files. Cloudflare's Workers Builds watches this
+The site runs on Cloudflare Workers, as static files plus the order form's code. Cloudflare's Workers Builds watches this
 repository, runs `npm run build` and then `npx wrangler deploy` (settings in `wrangler.jsonc`).
 
 So that the prices stay fresh, a second, tiny Worker in `daily-rebuild/` starts a new build every

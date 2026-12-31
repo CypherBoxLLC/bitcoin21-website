@@ -2,13 +2,20 @@
 //
 // The site is static: Cloudflare runs `npm run build`, then `npx wrangler deploy`
 // uploads dist/ and serves it as static assets, with public/_headers applied.
-// There is no Worker script, so nothing runs on Cloudflare per request.
+// One thing runs per request: the consulting order form posts to /api/order,
+// which worker/index.js answers. Every other address is served as a file,
+// without starting any code.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "bitcoin21-website",
   "compatibility_date": "2026-12-18",
+  "main": "./worker/index.js",
   "assets": {
     "directory": "./dist",
+    // The order handler reads the result page from the static files through this.
+    "binding": "ASSETS",
+    // Only /api/* starts the Worker. Pages, pictures and scripts never do.
+    "run_worker_first": ["/api/*"],
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
@@ -17,5 +24,25 @@
   // Pull requests run `npx wrangler preview`, which needs this block (it may stay empty).
   // Each PR gets its own preview copy; public/_headers keeps workers.dev out of search results.
   "previews": {},
-  "send_metrics": false
+  "send_metrics": false,
+  // Nothing here is secret. The order form holds no key, token or password:
+  // a Lightning address hands out invoices to anyone and pays only its owner.
+  "vars": {
+    "LIGHTNING_ADDRESS": "b21ar@coinos.io",
+    "TEAM_EMAIL": "info@bitcoin21.io",
+    "ORDER_FROM": "orders@bitcoin21.io"
+  },
+  // Cloudflare Email Sending. The domain must be onboarded once in the dashboard
+  // (Compute, Email Service, Email Sending), and info@bitcoin21.io added there as a
+  // verified destination address. TEAM_MAIL can only ever write to the team.
+  // CLIENT_MAIL sends each client a copy of their order: that needs the Workers
+  // Paid plan, and without it the order still works and the copy is skipped.
+  "send_email": [
+    { "name": "TEAM_MAIL", "destination_address": "info@bitcoin21.io" },
+    { "name": "CLIENT_MAIL", "allowed_sender_addresses": ["orders@bitcoin21.io"] }
+  ],
+  // At most 5 orders a minute from one network address.
+  "ratelimits": [
+    { "name": "ORDER_LIMIT", "namespace_id": "2101", "simple": { "limit": 5, "period": 60 } }
+  ]
 }
