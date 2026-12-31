@@ -2,6 +2,8 @@
 // The ten best-known Bitcoin company stocks, shown on the home page after the regulation summary.
 // Prices come from src/data/markets.json (saved by scripts/fetch-markets.mjs before each build);
 // the markets section above names the source and date.
+// On a phone each company becomes a block (see global.css): the period names then come from data-label,
+// and the roles keep it a table for screen readers once the CSS changes how it is laid out.
 import data from '../data/markets.json';
 
 type Change = number | null;
@@ -25,26 +27,26 @@ const dir = (n: Change) => (n === null ? '' : n >= 0 ? 'up' : 'down');
   <div class="panel stocks-panel">
     <p class="label">أسهم شركات البيتكوين</p>
     <div class="table-scroll">
-      <table class="market-table stocks-table">
-        <thead>
-          <tr>
-            <th scope="col">الشركة</th>
-            <th scope="col">السعر</th>
-            {periods.map((p) => <th scope="col">{p.label}</th>)}
+      <table class="market-table stocks-table" role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">الشركة</th>
+            <th scope="col" role="columnheader">السعر</th>
+            {periods.map((p) => <th scope="col" role="columnheader">{p.label}</th>)}
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {data.stocks.map((s) => (
-            <tr>
-              <th scope="row">
+            <tr role="row">
+              <th scope="row" role="rowheader">
                 <span class="stock-name latin">{s.name}</span>
                 <span class="stock-meta"><span class="mono" dir="ltr">{s.symbol}</span> · {s.ar}</span>
               </th>
-              <td class="latin strong" dir="ltr">{money(s.price, s.currency)}</td>
+              <td class="latin strong stock-price" dir="ltr" role="cell">{money(s.price, s.currency)}</td>
               {periods.map((p) => {
                 const v = s.change[p.key] as Change;
                 return (
-                  <td>
+                  <td role="cell" data-label={p.label}>
                     {v === null ? <span class="muted small">غير متاح</span> : <span class={`change ${dir(v)}`} dir="ltr">{pct(v)}</span>}
                   </td>
                 );

@@ -1418,6 +1418,17 @@ a.pill:hover {
   .card {
     padding: 22px;
   }
+
+  /* Two numbers share a row on a phone: smaller type and padding keep the longest one,
+     "13.5 مليون", inside its box. If one still does not fit, it wraps instead of being cut. */
+  .stat {
+    padding: 22px 16px;
+  }
+
+  .stat-value {
+    font-size: clamp(20px, 6.2vw, 28px);
+    white-space: normal;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1683,6 +1694,74 @@ a.pill:hover {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  /* Stocks on a phone: six columns do not fit, so each company becomes a block.
+     Name and price on the first line, then the four changes side by side, each under its period name. */
+  .stocks-table,
+  .stocks-table tbody {
+    display: block;
+  }
+
+  .stocks-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .stocks-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 6px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .stocks-table tbody tr:first-child {
+    padding-top: 4px;
+  }
+
+  .stocks-table tbody tr:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .stocks-table tbody th,
+  .stocks-table tbody td {
+    padding: 0;
+    border-bottom: 0;
+    white-space: normal;
+  }
+
+  .stocks-table tbody th {
+    grid-column: 1 / span 3;
+  }
+
+  .stocks-table .stock-price {
+    justify-self: end;
+  }
+
+  /* The type follows the screen width, so a three-digit change such as +776.5% still fits its quarter. */
+  .stocks-table td[data-label] {
+    display: grid;
+    gap: 3px;
+    font-size: clamp(11px, 3.1vw, 13px);
+  }
+
+  .stocks-table td[data-label]::before {
+    content: attr(data-label);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .stocks-table .change {
+    gap: 3px;
+  }
+
+  .stocks-table .change::before {
+    border-inline-width: 4px;
+  }
+
   .logo-item {
     margin-inline-end: 28px;
     font-size: 14px;
@@ -1692,6 +1771,14 @@ a.pill:hover {
     width: 34px;
     height: 34px;
     border-radius: 9px;
+  }
+}
+
+/* Narrower than 375px there is no room for four changes side by side: two rows of two. */
+@media (max-width: 374px) {
+  .stocks-table td[data-label] {
+    grid-column: span 2;
+    font-size: 13px;
   }
 }
 
