@@ -3,7 +3,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { makeInvoice, usdPerBtc } from './lightning.js';
-import { clientEmail, invoiceSats, newRef, parseOrder, payState, satsFor, serviceLine, teamEmail } from './order.js';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { clientEmail, invoiceSats, isTronAddress, newRef, parseOrder, payState, satsFor, serviceLine, teamEmail, usdtFor } from './order.js';
 
 const good = { service: 'written', pay: 'lightning', email: 'someone@example.com', details: 'سؤالي عن المحافظ الباردة', hours: '3', website: '' };
 
@@ -97,8 +99,68 @@ test('each way of paying leads to its own message', () => {
   assert.equal(payState(order('lightning'), null), 'lightning-later');
   assert.equal(payState(order('onchain'), null), 'address');
   assert.equal(payState(order('usdt'), null), 'address');
+  assert.equal(payState(order('usdt'), null, { amount: '50.37', address: 'T' }), 'usdt');
   assert.equal(payState(order('card'), null), 'card');
   assert.equal(payState(order('ask'), null), 'ask');
+});
+
+// The Tron address the site gives out, read from the settings file that goes live.
+const tronAddress = /"USDT_TRON_ADDRESS":\s*"([^"]+)"/.exec(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'))[1];
+
+test('the Tron address in the settings is a real one', () => {
+  // A Tron address is 21 bytes (the first is 0x41) and 4 check bytes, written in base58.
+  const alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  let n = 0n;
+  for (const c of tronAddress) {
+    assert.ok(alphabet.includes(c));
+    n = n * 58n + BigInt(alphabet.indexOf(c));
+  }
+  const bytes = Buffer.from(n.toString(16).padStart(50, '0'), 'hex');
+  assert.equal(bytes.length, 25);
+  assert.equal(bytes[0], 0x41);
+  const sha = (b) => createHash('sha256').update(b).digest();
+  assert.deepEqual(bytes.subarray(21), sha(sha(bytes.subarray(0, 21))).subarray(0, 4));
+  assert.ok(isTronAddress(tronAddress));
+});
+
+test('a USDT order gets our address and an amount of its own', () => {
+  const order = parseOrder({ ...good, service: 'session', hours: '2', pay: 'usdt' }).order;
+  const usdt = usdtFor(order, 'B21-ABC234', tronAddress);
+  assert.equal(usdt.address, tronAddress);
+  // A 200 dollar order asks for 199.01 to 199.99: never more than the price.
+  assert.match(usdt.amount, /^199\.\d\d$/);
+  assert.notEqual(usdt.amount, '199.00');
+  assert.ok(Number(usdt.amount) < order.usd && Number(usdt.amount) > order.usd - 1);
+  assert.deepEqual(usdtFor(order, 'B21-ABC234', tronAddress), usdt);
+
+  // Every order number takes 1 to 99 cents off, and the numbers spread over many amounts.
+  const seen = new Set();
+  for (let i = 0; i < 500; i++) {
+    const cents = Number(usdtFor(order, newRef(), tronAddress).amount.split('.')[1]);
+    assert.ok(cents >= 1 && cents <= 99);
+    seen.add(cents);
+  }
+  assert.ok(seen.size > 80);
+
+  // Only USDT orders, and only with a valid address: otherwise the team sends one by email.
+  assert.equal(usdtFor(parseOrder({ ...good, pay: 'onchain' }).order, 'B21-ABC234', tronAddress), null);
+  assert.equal(usdtFor(order, 'B21-ABC234', ''), null);
+  assert.equal(usdtFor(order, 'B21-ABC234', undefined), null);
+  assert.equal(usdtFor(order, 'B21-ABC234', '0x52908400098527886E0F7030069857D2E4169EE7'), null);
+});
+
+test('the USDT emails name the amount and the address', () => {
+  const order = parseOrder({ ...good, pay: 'usdt' }).order;
+  const usdt = usdtFor(order, 'B21-ABC234', tronAddress);
+  const team = teamEmail(order, 'B21-ABC234', null, usdt);
+  assert.ok(team.text.includes(`${usdt.amount} USDT`));
+  assert.ok(team.html.includes(`href="https://tronscan.org/#/address/${tronAddress}"`));
+  const client = clientEmail(order, 'B21-ABC234', null, 'info@bitcoin21.io', usdt);
+  assert.ok(client.text.includes(`${usdt.amount} USDT`));
+  assert.ok(client.text.includes(tronAddress));
+  assert.ok(client.html.includes(tronAddress));
+  // With no address set, the client is told to wait for our email.
+  assert.ok(clientEmail(order, 'B21-ABC234', null, 'info@bitcoin21.io', null).text.includes('سنرسل لك عنوان الدفع'));
 });
 
 test('the team gets the whole order, the client never gets their own text back', () => {

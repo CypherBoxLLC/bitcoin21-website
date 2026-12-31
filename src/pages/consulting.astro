@@ -51,8 +51,9 @@ const weDont = [
   'لا نقدم أي نصيحة مالية خارج القائمة الأولى',
 ];
 // Stripe payment links, for clients who want to pay by card straight away, without waiting for our first reply.
-// Bitcoin and USDT are never paid to a published address, so two payments can never be mixed up: over Lightning the
-// order form makes an invoice for that one order, and on-chain and USDT clients get their own address by email. The hour link lets the buyer pick 1 to 5 hours and also serves the wallet setup session.
+// No page prints a payment address, and two payments can never be mixed up: over Lightning the order form makes
+// an invoice for that one order, a USDT client gets our Tron address with an amount of their own, and an on-chain
+// client gets an address by email. The hour link lets the buyer pick 1 to 5 hours and also serves the wallet setup session.
 const cardLinks = {
   written: 'https://buy.stripe.com/14A3cv2tkb9xcH23HIdnW00',
   hour: 'https://buy.stripe.com/14AfZh5FwelJ7mIfqqdnW01',
@@ -215,7 +216,7 @@ const steps = [
       </div>
       <div class="panel">
         <p class="label">طريقة الدفع</p>
-        <p class="muted">السعر بالدولار، وتدفع بإحدى ثلاث طرق: بالبيتكوين عبر شبكة البرق أو على الشبكة الرئيسية، أو بعملة USDT على شبكة ترون، أو بالبطاقة البنكية. بالبطاقة تدفع مباشرة من الأزرار في الأعلى. وعبر البرق تصلك الفاتورة فور إرسال <a href={orderForm}>نموذج الطلب</a>. وللشبكة الرئيسية و USDT نرسل لك العنوان في ردنا الأول.</p>
+        <p class="muted">السعر بالدولار، وتدفع بإحدى ثلاث طرق: بالبيتكوين عبر شبكة البرق أو على الشبكة الرئيسية، أو بعملة USDT على شبكة ترون، أو بالبطاقة البنكية. بالبطاقة تدفع مباشرة من الأزرار في الأعلى. وعبر البرق أو USDT تظهر لك تفاصيل الدفع فور إرسال <a href={orderForm}>نموذج الطلب</a>. وللشبكة الرئيسية نرسل لك العنوان في ردنا الأول.</p>
         <p class="muted small">أسعارنا بالدولار دائماً. صفحة الدفع بالبطاقة قد تعرض السعر بعملتك المحلية أيضاً، ولك أن تدفع بها أو بالدولار.</p>
         <p class="muted small">الرد الأول على طلبك مجاني دائماً. وإذا دفعت بالبطاقة مباشرة ثم تبيّن أن طلبك خارج ما نساعد فيه، نعيد لك المبلغ كاملاً.</p>
       </div>

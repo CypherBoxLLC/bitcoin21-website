@@ -102,12 +102,32 @@ export function serviceLine(order) {
 
 export const cardLinkFor = (order) => (order.service === 'written' ? CARD_LINKS.written : CARD_LINKS.hour);
 
+/** The shape of a Tron address. The test file checks the real one's checksum too. */
+export const isTronAddress = (s) => /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(String(s ?? ''));
+
+/**
+ * How a USDT order is paid: our one Tron address, and an amount that belongs to this order.
+ * Payments on Tron are public and all arrive at the same address, so the order number picks
+ * 1 to 99 cents to take off the price. That amount tells the team which order a payment is for,
+ * and no one can point at a stranger's payment and call it theirs.
+ * Null when the order is not paid in USDT or no valid address is set: then the team sends one by email.
+ */
+export function usdtFor(order, ref, address) {
+  if (order.pay !== 'usdt' || !isTronAddress(address)) return null;
+  let n = 0;
+  for (const c of ref) n = (n * 31 + c.charCodeAt(0)) % 99;
+  // A 50 dollar order asks for 49.01 to 49.99.
+  return { amount: `${order.usd - 1}.${String(n + 1).padStart(2, '0')}`, address };
+}
+
 /**
  * What the client is told about paying, by state:
- * lightning (invoice made), lightning-later (invoice could not be made now), card, address, ask.
+ * lightning (invoice made), lightning-later (invoice could not be made now), usdt (address and
+ * amount shown), card, address (the team sends one by email), ask.
  */
-export function payState(order, invoice) {
+export function payState(order, invoice, usdt) {
   if (order.pay === 'lightning') return invoice ? 'lightning' : 'lightning-later';
+  if (order.pay === 'usdt' && usdt) return 'usdt';
   if (order.pay === 'card') return 'card';
   if (order.pay === 'ask') return 'ask';
   return 'address';
@@ -117,7 +137,7 @@ export function payState(order, invoice) {
 export const amountWords = (usd) => (usd === 50 ? '50 دولاراً' : `${usd} دولار`);
 
 /** The message to the team, with the client's own words. */
-export function teamEmail(order, ref, invoice) {
+export function teamEmail(order, ref, invoice, usdt) {
   const parts = [
     { h: 'طلب جديد' },
     {
@@ -135,6 +155,11 @@ export function teamEmail(order, ref, invoice) {
     if (invoice.page) parts.push({ button: ['حالة الفاتورة', invoice.page] });
   } else if (order.pay === 'lightning') {
     parts.push({ p: 'لم ننجح في إصدار فاتورة البرق تلقائياً. أرسل له فاتورة في ردك.' });
+  } else if (usdt) {
+    parts.push(
+      { p: `عرضنا عليه عنواننا على ترون، وطلبنا منه هذا المبلغ بالضبط: ${usdt.amount} USDT. إذا وصلت دفعة بهذا المبلغ فهي لهذا الطلب.` },
+      { button: ['افتح العنوان في Tronscan', `https://tronscan.org/#/address/${usdt.address}`] },
+    );
   } else if (order.pay === 'onchain' || order.pay === 'usdt') {
     parts.push({ p: 'أرسل له في ردك عنواناً جديداً لهذا الطلب.' });
   } else if (order.pay === 'card') {
@@ -151,7 +176,7 @@ export function teamEmail(order, ref, invoice) {
  * The copy for the client. It never repeats the client's own text: anyone can type any address into
  * the form, so this message must not be usable to send a stranger words of someone's choosing.
  */
-export function clientEmail(order, ref, invoice, teamAddress) {
+export function clientEmail(order, ref, invoice, teamAddress, usdt) {
   const pay = {
     lightning: () => [
       { p: `ادفع ${formatSats(invoice.sats)} ساتوشي بهذه الفاتورة من أي محفظة برق:` },
@@ -160,10 +185,17 @@ export function clientEmail(order, ref, invoice, teamAddress) {
       { p: 'بعد الدفع نبدأ العمل على طلبك ونراسلك على هذا البريد.' },
     ],
     'lightning-later': () => [{ p: 'سنرسل لك فاتورة البرق في ردنا على هذا البريد خلال 48 ساعة.' }],
+    usdt: () => [
+      { p: `أرسل ${usdt.amount} USDT على شبكة ترون (TRC-20) إلى هذا العنوان:` },
+      { code: usdt.address },
+      { p: 'أرسل المبلغ كما هو بالضبط، فبه نعرف أن الدفعة لطلبك.' },
+      { small: 'الشبكة ترون فقط: إذا أرسلت على شبكة أخرى ضاع المبلغ. وإذا كانت منصتك تخصم رسوم السحب من المبلغ، زدها عليه ليصلنا كاملاً.' },
+      { p: 'بعد الدفع نبدأ العمل على طلبك ونراسلك على هذا البريد.' },
+    ],
     card: () => [{ p: 'ادفع بالبطاقة من هذا الزر، واكتب في صفحة الدفع هذا البريد نفسه.' }, { button: ['ادفع بالبطاقة', cardLinkFor(order)] }],
     address: () => [{ p: 'سنرسل لك عنوان الدفع على هذا البريد خلال 48 ساعة.' }],
     ask: () => [{ p: 'سنرد عليك خلال 48 ساعة. هذا الرد مجاني، ولا تدفع شيئاً قبله.' }],
-  }[payState(order, invoice)]();
+  }[payState(order, invoice, usdt)]();
   const parts = [
     { h: 'وصلنا طلبك' },
     {
