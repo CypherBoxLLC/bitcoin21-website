@@ -71,7 +71,8 @@ export function renderEmail(parts) {
   const body = parts.map((part) => html[kindOf(part)](part[kindOf(part)])).join('');
   return {
     html:
-      `<div dir="rtl" lang="ar" style="max-width:560px;margin:0;padding:8px 4px;text-align:right;font-family:${FONT};font-size:15px;line-height:26px;color:#1f2937;">` +
+      // The left margin pushes the block to the right edge, also in a mail app set to English.
+      `<div dir="rtl" lang="ar" style="max-width:560px;margin:0 0 0 auto;padding:8px 4px;text-align:right;font-family:${FONT};font-size:15px;line-height:26px;color:#1f2937;">` +
       body +
       '<div style="margin:10px 0 18px;border-top:1px solid #e5e7eb;font-size:0;line-height:0;">&nbsp;</div>' +
       SIGNATURE +
