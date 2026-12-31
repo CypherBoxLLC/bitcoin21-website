@@ -80,7 +80,8 @@ const weDont = [
   'لا نقدم أي نصيحة مالية خارج القائمة الأولى',
 ];
 // Stripe payment links, for clients who want to pay by card straight away, without waiting for our first reply.
-// Bitcoin and USDT details still go out by email. The hour link lets the buyer pick 1 to 5 hours and also serves the wallet setup session.
+// Bitcoin and USDT are never paid to a published address: each client gets their own invoice or address by email,
+// so two payments can never be mixed up. The hour link lets the buyer pick 1 to 5 hours and also serves the wallet setup session.
 const cardLinks = {
   written: 'https://buy.stripe.com/14A3cv2tkb9xcH23HIdnW00',
   hour: 'https://buy.stripe.com/14AfZh5FwelJ7mIfqqdnW01',
@@ -243,7 +244,7 @@ const steps = [
       </div>
       <div class="panel">
         <p class="label">طريقة الدفع</p>
-        <p class="muted">السعر بالدولار، وتدفع بإحدى ثلاث طرق: بالبيتكوين عبر شبكة البرق أو على الشبكة الرئيسية، أو بعملة USDT على شبكة ترون، أو بالبطاقة البنكية. بالبطاقة تدفع مباشرة من الأزرار في الأعلى، وللبيتكوين و USDT نرسل لك تفاصيل الدفع في ردنا الأول.</p>
+        <p class="muted">السعر بالدولار، وتدفع بإحدى ثلاث طرق: بالبيتكوين عبر شبكة البرق أو على الشبكة الرئيسية، أو بعملة USDT على شبكة ترون، أو بالبطاقة البنكية. بالبطاقة تدفع مباشرة من الأزرار في الأعلى، وللبيتكوين و USDT نرسل لك في ردنا الأول فاتورة أو عنواناً خاصاً بطلبك أنت.</p>
         <p class="muted small">أسعارنا بالدولار دائماً. صفحة الدفع بالبطاقة قد تعرض السعر بعملتك المحلية أيضاً، ولك أن تدفع بها أو بالدولار.</p>
         <p class="muted small">الرد الأول على طلبك مجاني دائماً. وإذا دفعت بالبطاقة مباشرة ثم تبيّن أن طلبك خارج ما نساعد فيه، نعيد لك المبلغ كاملاً.</p>
       </div>
