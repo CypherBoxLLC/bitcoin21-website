@@ -57,6 +57,27 @@ const reading = [
     </div>
   </section>
 
+  {/* The newest written guide sits at the very top, marked new. */}
+  <section class="container section promo-cards new-guide">
+    <a class="tools-link guide-link with-picture" href="/academy/html-calculator/">
+      <span class="tools-link-text">
+        <span class="label"><span class="new-tag">جديد</span> دليل مكتوب</span>
+        <span class="tools-link-title">حاسبة HTML: كيف تستخدم أداة مستقلة لتتحقّق مما تُظهره لك محفظتك</span>
+        <span class="muted">
+          تعلّم EntropyLab، حاسبة البيتكوين المجانية التي تعمل دون اتصال: تأكد أن رميات نردك صارت الكلمات الصحيحة، واقرأ البصمة والعناوين. وفي الدليل أيضًا أداة إيان كولمان، وتصلح للتحقق نفسه. بكيبورد <bdi>Bamskki</bdi>، مستوحى من مقالات <bdi>Mr.Hodl</bdi>، ومراجعة <bdi>Claude Opus 5.5</bdi>. بالعربية والإنجليزية.
+        </span>
+        <span class="button tools-link-go">اقرأ الدليل <Icon name="arrow" class="icon-forward" /></span>
+      </span>
+      <Image
+        class="tools-link-image"
+        src={htmlCalculatorCover}
+        alt="حاسبة عليها شعار EntropyLab وأزرار على شكل نرد، تخرج منها شجرة مفاتيح من الكلمات إلى البصمة الرئيسية ثم العناوين، وبجانبها نردان"
+        width={800}
+        height={420}
+      />
+    </a>
+  </section>
+
   {groups.map((g, i) => (
     <Fragment>
       <section class="container section" id={ids[i]}>
@@ -64,28 +85,6 @@ const reading = [
         <div class="cards tracks">
           {g.tracks.map((t) => <TrackCard track={t} />)}
         </div>
-        {/* The EntropyLab calculator guide sits inside the tool tutorials track (03). */}
-        {i === 2 && (
-          <div class="promo-cards track-guide">
-            <a class="tools-link guide-link with-picture" href="/academy/html-calculator/">
-              <span class="tools-link-text">
-                <span class="label">دليل مكتوب</span>
-                <span class="tools-link-title">تحقّق من مفاتيح البيتكوين بنفسك، بحاسبة HTML</span>
-                <span class="muted">
-                  تعلّم EntropyLab، حاسبة البيتكوين المجانية التي تعمل دون اتصال: تأكد أن رميات نردك صارت الكلمات الصحيحة، واقرأ البصمة والعناوين. وفي الدليل أيضًا أداة إيان كولمان، وتصلح للتحقق نفسه. بكيبورد <bdi>Bamskki</bdi>، مستوحى من مقالات <bdi>Mr.Hodl</bdi>، ومراجعة <bdi>Claude Opus 5.5</bdi>. بالعربية والإنجليزية.
-                </span>
-                <span class="button tools-link-go">اقرأ الدليل <Icon name="arrow" class="icon-forward" /></span>
-              </span>
-              <Image
-                class="tools-link-image"
-                src={htmlCalculatorCover}
-                alt="حاسبة عليها شعار EntropyLab وأزرار على شكل نرد، تخرج منها شجرة مفاتيح من الكلمات إلى البصمة الرئيسية ثم العناوين، وبجانبها نردان"
-                width={800}
-                height={420}
-              />
-            </a>
-          </div>
-        )}
       </section>
       {/* The tools page and the written guide sit after the storage track (02). */}
       {i === 1 && (

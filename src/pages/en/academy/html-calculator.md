@@ -1,8 +1,8 @@
 ---
 layout: ../../../layouts/Guide.astro
 lang: en
-title: "Check your Bitcoin keys yourself, with an HTML calculator | Bitcoin 21"
-h1: "Check your Bitcoin keys yourself, with an HTML calculator."
+title: "HTML calculator: how to use an independent tool to check what your wallet shows you | Bitcoin 21"
+h1: "HTML calculator: how to use an independent tool to check what your wallet shows you"
 lead: "A guide to EntropyLab, a free Bitcoin calculator in a single web page, and to Ian Coleman's tool, an older one that does the same check: what they do, how to use them safely, and what they can prove."
 authors: ["Bamskki", "Mr.Hodl"]
 credit: "Typed by Bamskki, inspired by Mr.Hodl's articles, reviewed by Claude Opus 5.5"
@@ -11,7 +11,7 @@ updated: "Written for EntropyLab v1.1.134"
 description: "What an offline HTML Bitcoin calculator is, how to check dice rolls, seed words, fingerprints and addresses with EntropyLab, or with Ian Coleman's tool."
 altHref: /academy/html-calculator/
 image: /og/html-calculator-en.jpg
-imageAlt: "Bitcoin 21: Check your Bitcoin keys yourself, with an HTML calculator"
+imageAlt: "Bitcoin 21: HTML calculator: how to use an independent tool to check what your wallet shows you"
 ---
 
 ## What an HTML calculator is

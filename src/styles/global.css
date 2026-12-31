@@ -2735,9 +2735,15 @@ a.pill:hover {
   margin-top: 0;
 }
 
-/* A written guide inside a track section sits under that track's cards, with the same gap as the cards. */
-.track-guide {
-  margin-top: 16px;
+/* The newest written guide at the top of the Academy page, with an outlined "new" tag. */
+.new-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border: 1px solid var(--btc);
+  border-radius: 999px;
+  color: var(--btc);
+  font-weight: 600;
 }
 
 .tools-link:hover {
