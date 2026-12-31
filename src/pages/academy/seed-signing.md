@@ -11,11 +11,18 @@ image: /og/seed-signing.jpg
 imageAlt: "التوقيع المعزول: تخزين بارد على هاتف Android احتياطي"
 ---
 
+<figure class="guide-video">
+<video controls preload="none" playsinline poster="/guides/seed-signing/video-poster.webp" width="1920" height="1080" aria-label="شرح التوقيع المعزول بالفيديو">
+<source src="https://cypherbox.io/media/seed-signing-tutorial-ar.mp4" type="video/mp4" />
+</video>
+<figcaption>شرح بالفيديو في 6 دقائق. الكتابة على الشاشة بالعربية، والصوت بالإنجليزية.</figcaption>
+</figure>
+
 المحفظة العتادية (hardware wallet) تطلب منك أن تثق بما لا تراه في داخلها. إن كان مولّد الأرقام العشوائية فيها ضعيفًا، فقد يخمّن أحدهم عبارة الاسترداد (seed). وإن عبث بها أحد قبل أن تصلك، فقد يرسل جهاز لاسلكي مخفي كلماتك إلى الخارج والمحفظة ما زالت تبدو أصلية.
 
 وضع التوقيع المعزول (Seed-Signing) في Cypher Box طريقة أخرى للتخزين البارد: هاتف Android احتياطي يبقى دون اتصال إلى الأبد، ويوقّع لمحفظة للمراقبة فقط على هاتفك اليومي، وتستطيع أن تتحقق من عمله في كل مرحلة. يأخذك هذا الدليل من هاتف أعدت ضبطه على إعدادات المصنع إلى أول دفعة توقّعها، ويذكر لك كل زر تضغطه، بالترتيب نفسه الذي في الفيديو. تطبيق Cypher Box مجاني ومفتوح المصدر.
 
-هذا الدليل من فريق Cypher Box، وتجده مع الشرح بالفيديو على [cypherbox.io](https://cypherbox.io/ar/offline-seed-signing-guide/).
+هذا الدليل من فريق Cypher Box، وتجده أيضًا على [cypherbox.io](https://cypherbox.io/ar/offline-seed-signing-guide/).
 
 <figure class="shot">
 <a href="/guides/seed-signing/how-it-works.webp"><img src="/guides/seed-signing/how-it-works.webp" width="1760" height="1220" loading="lazy" alt="كيف يعمل وضع التوقيع المعزول: الهاتف المتصل يعرض الدفعة المطلوب توقيعها برمز QR، وهاتف التوقيع غير المتصل يمسحها ويمسح رمز SeedQR، ثم يمسح الهاتف المتصل الدفعة الموقّعة" /></a>
