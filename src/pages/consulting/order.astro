@@ -47,17 +47,21 @@ const payments = [
 
       <div class="field hours-field hours-session">
         <label class="field-label" for="order-hours">عدد ساعات الجلسة المباشرة</label>
-        <select class="input input-short" id="order-hours" name="hours">
-          {[1, 2, 3, 4, 5].map((n) => <option value={n}>{n}</option>)}
-        </select>
+        <span class="select-short">
+          <select class="input" id="order-hours" name="hours">
+            {[1, 2, 3, 4, 5].map((n) => <option value={n}>{n}</option>)}
+          </select>
+        </span>
         <p class="muted small">تدفع عن الساعات التي تختارها. وإذا احتجت وقتاً أكثر، نتفق عليه في الجلسة.</p>
       </div>
 
       <div class="field hours-field hours-setup">
         <label class="field-label" for="order-setup-hours">عدد ساعات جلسة الإعداد</label>
-        <select class="input input-short" id="order-setup-hours" name="setup_hours">
-          {[2, 3, 4, 5].map((n) => <option value={n}>{n}</option>)}
-        </select>
+        <span class="select-short">
+          <select class="input" id="order-setup-hours" name="setup_hours">
+            {[2, 3, 4, 5].map((n) => <option value={n}>{n}</option>)}
+          </select>
+        </span>
         <p class="muted small">أقل مدة ساعتان. تدفع عن الساعات التي تختارها، وإذا احتجت وقتاً أكثر، نتفق عليه في الجلسة.</p>
       </div>
 

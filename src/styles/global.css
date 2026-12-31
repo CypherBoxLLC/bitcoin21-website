@@ -2509,10 +2509,30 @@ a.pill:hover {
   font-family: var(--font-latin);
 }
 
-.input-short {
-  width: auto;
-  min-width: 96px;
+/* A short dropdown, with its own arrow: the browser's arrow sits against the edge of the box. */
+.select-short {
+  position: relative;
   justify-self: start;
+  min-width: 112px;
+}
+
+.select-short select {
+  padding-inline-end: 44px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.select-short::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 18px;
+  width: 8px;
+  height: 8px;
+  border-right: 1.6px solid var(--muted);
+  border-bottom: 1.6px solid var(--muted);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
 }
 
 /* Each kind of session has its own hours field, shown only while that kind is picked.
