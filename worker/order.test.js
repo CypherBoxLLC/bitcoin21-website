@@ -106,8 +106,13 @@ test('the team gets the whole order, the client never gets their own text back',
   const invoice = { pr: 'lnbc2m1pfake', sats: 200_000, page: 'https://coinos.io/invoice/id' };
   const team = teamEmail(order, 'B21-ABC234', invoice);
   assert.match(team.subject, /B21-ABC234/);
-  assert.match(team.subject, /\$200/);
+  assert.ok(team.subject.includes('200 دولار'));
+  assert.ok(!team.subject.includes('$'));
   assert.ok(team.text.includes('علامة <b>MARK77</b> من العميل'));
+  assert.ok(team.html.includes('علامة &lt;b&gt;MARK77&lt;/b&gt; من العميل'));
+  assert.ok(!team.html.includes('<b>MARK77'));
+  assert.ok(team.html.includes('<span dir="ltr" style="unicode-bidi:isolate;">$200</span>'));
+  assert.ok(team.html.includes('https://bitcoin21.io/icon-512.png'));
   assert.ok(team.text.includes('someone@example.com'));
   assert.ok(team.text.includes('200,000'));
 
@@ -118,6 +123,8 @@ test('the team gets the whole order, the client never gets their own text back',
   assert.ok(!client.html.includes('MARK77'));
   assert.ok(!client.html.includes('<b>'));
   assert.ok(client.html.startsWith('<div dir="rtl"'));
+  assert.ok(client.html.includes('https://bitcoin21.io/icon-512.png'));
+  assert.ok(client.html.includes('href="https://coinos.io/invoice/id"'));
 });
 
 test('no text in the emails breaks the house style', () => {

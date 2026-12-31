@@ -1,6 +1,8 @@
 // The rules of an order, with nothing that needs Cloudflare to run, so `npm test` can check them:
 // what a valid request is, what it costs, how dollars become satoshis, and what the two emails say.
 
+import { renderEmail } from './email.js';
+
 /** Dollars. A written question is one price; the two kinds of session are charged by the hour. */
 export const PRICES = { written: 50, session: 100, setup: 100 };
 
@@ -111,74 +113,69 @@ export function payState(order, invoice) {
   return 'address';
 }
 
-/** The message to the team. Plain text: it carries the client's own words, which we never trust as HTML. */
+/** "50 دولاراً" or "300 دولار": the amount in words, for places where "$50" would display backwards. */
+export const amountWords = (usd) => (usd === 50 ? '50 دولاراً' : `${usd} دولار`);
+
+/** The message to the team, with the client's own words. */
 export function teamEmail(order, ref, invoice) {
-  const lines = [
-    `رقم الطلب: ${ref}`,
-    `الخدمة: ${serviceLine(order)}`,
-    `المبلغ: $${order.usd}`,
-    `طريقة الدفع: ${PAY_NAMES[order.pay]}`,
-    `بريد العميل: ${order.email}`,
+  const parts = [
+    { h: 'طلب جديد' },
+    {
+      rows: [
+        ['رقم الطلب', ref, 'ltr'],
+        ['الخدمة', serviceLine(order)],
+        ['المبلغ', `$${order.usd}`, 'ltr'],
+        ['طريقة الدفع', PAY_NAMES[order.pay]],
+        ['بريد العميل', order.email, 'ltr'],
+      ],
+    },
   ];
   if (invoice) {
-    lines.push(
-      `فاتورة البرق: ${formatSats(invoice.sats)} ساتوشي، وصلت إلى العميل في صفحة الطلب.`,
-      `حالة الفاتورة: ${invoice.page}`,
-      `الدفعة تظهر في CoinOS وعليها رقم الطلب ${ref}.`,
-    );
+    parts.push({ p: `فاتورة البرق: ${formatSats(invoice.sats)} ساتوشي. تظهر الدفعة في CoinOS وعليها رقم الطلب.` });
+    if (invoice.page) parts.push({ button: ['حالة الفاتورة', invoice.page] });
   } else if (order.pay === 'lightning') {
-    lines.push('لم ننجح في إصدار فاتورة البرق تلقائياً. أرسل له فاتورة في ردك.');
+    parts.push({ p: 'لم ننجح في إصدار فاتورة البرق تلقائياً. أرسل له فاتورة في ردك.' });
   } else if (order.pay === 'onchain' || order.pay === 'usdt') {
-    lines.push('أرسل له في ردك عنواناً جديداً خاصاً بهذا الطلب.');
+    parts.push({ p: 'أرسل له في ردك عنواناً جديداً لهذا الطلب.' });
   } else if (order.pay === 'card') {
-    lines.push(`عرضنا عليه رابط الدفع بالبطاقة: ${cardLinkFor(order)}`);
-  } else {
-    lines.push('لم يدفع. ينتظر ردنا المجاني أولاً.');
+    parts.push({ p: 'عرضنا عليه رابط الدفع بالبطاقة في صفحة الطلب.' });
   }
-  lines.push('', 'نص الطلب:', order.details, '', 'للرد على العميل: اضغط "رد" على هذه الرسالة.');
+  parts.push({ label: 'نص الطلب' }, { quote: order.details }, { small: 'للرد على العميل، اضغط "رد" على هذه الرسالة.' });
   return {
-    subject: `طلب جديد ${ref}: ${serviceLine(order)}، $${order.usd}، ${PAY_NAMES[order.pay]}`,
-    text: lines.join('\n'),
+    subject: `طلب جديد ${ref}: ${serviceLine(order)}، ${amountWords(order.usd)}، ${PAY_NAMES[order.pay]}`,
+    ...renderEmail(parts),
   };
 }
-
-const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /**
  * The copy for the client. It never repeats the client's own text: anyone can type any address into
  * the form, so this message must not be usable to send a stranger words of someone's choosing.
  */
 export function clientEmail(order, ref, invoice, teamAddress) {
-  const state = payState(order, invoice);
-  const intro = [`وصلنا طلبك، ورقمه ${ref}.`, `الخدمة: ${serviceLine(order)}`, `المبلغ: $${order.usd}`];
   const pay = {
     lightning: () => [
-      `ادفع ${formatSats(invoice.sats)} ساتوشي بهذه الفاتورة من أي محفظة برق:`,
+      { p: `ادفع ${formatSats(invoice.sats)} ساتوشي بهذه الفاتورة من أي محفظة برق:` },
       { code: invoice.pr },
-      `أو افتحها مع رمز QR: ${invoice.page}`,
-      'بعد الدفع نبدأ العمل على طلبك ونراسلك على هذا البريد.',
+      ...(invoice.page ? [{ button: ['افتح الفاتورة مع رمز QR', invoice.page] }] : []),
+      { p: 'بعد الدفع نبدأ العمل على طلبك ونراسلك على هذا البريد.' },
     ],
-    'lightning-later': () => ['سنرسل لك فاتورة البرق في ردنا على هذا البريد خلال 48 ساعة.'],
-    card: () => [`ادفع بالبطاقة من هذا الرابط، واكتب فيه هذا البريد نفسه: ${cardLinkFor(order)}`],
-    address: () => ['سنرسل لك عنوان الدفع على هذا البريد خلال 48 ساعة.'],
-    ask: () => ['سنرد عليك خلال 48 ساعة. هذا الرد مجاني، ولا تدفع شيئاً قبله.'],
-  }[state]();
-  const outro = [
-    'لا ترسل لنا أبداً عبارة الاسترداد أو كلمات السر، ولن نطلبها منك.',
-    `إذا لم تكن أنت من أرسل هذا الطلب، تجاهل الرسالة أو أخبرنا على ${teamAddress}.`,
-    'فريق بيتكوين 21',
+    'lightning-later': () => [{ p: 'سنرسل لك فاتورة البرق في ردنا على هذا البريد خلال 48 ساعة.' }],
+    card: () => [{ p: 'ادفع بالبطاقة من هذا الزر، واكتب في صفحة الدفع هذا البريد نفسه.' }, { button: ['ادفع بالبطاقة', cardLinkFor(order)] }],
+    address: () => [{ p: 'سنرسل لك عنوان الدفع على هذا البريد خلال 48 ساعة.' }],
+    ask: () => [{ p: 'سنرد عليك خلال 48 ساعة. هذا الرد مجاني، ولا تدفع شيئاً قبله.' }],
+  }[payState(order, invoice)]();
+  const parts = [
+    { h: 'وصلنا طلبك' },
+    {
+      rows: [
+        ['رقم الطلب', ref, 'ltr'],
+        ['الخدمة', serviceLine(order)],
+        ['المبلغ', `$${order.usd}`, 'ltr'],
+      ],
+    },
+    ...pay,
+    { small: 'لا ترسل لنا أبداً عبارة الاسترداد أو كلمات السر، ولن نطلبها منك.' },
+    { small: `إذا لم تكن أنت من أرسل هذا الطلب، تجاهل الرسالة أو أخبرنا على ${teamAddress}` },
   ];
-  const parts = ['السلام عليكم،', ...intro, ...pay, ...outro];
-  const text = parts.map((p) => (typeof p === 'string' ? p : p.code)).join('\n\n');
-  const html =
-    '<div dir="rtl" lang="ar">' +
-    parts
-      .map((p) =>
-        typeof p === 'string'
-          ? `<p>${escapeHtml(p)}</p>`
-          : `<p dir="ltr" style="font-family:monospace;word-break:break-all">${escapeHtml(p.code)}</p>`,
-      )
-      .join('') +
-    '</div>';
-  return { subject: `طلبك عند بيتكوين 21: ${ref}`, text, html };
+  return { subject: `طلبك عند بيتكوين 21: ${ref}`, ...renderEmail(parts) };
 }
