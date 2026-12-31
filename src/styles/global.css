@@ -2471,6 +2471,128 @@ a.pill:hover {
   gap: 10px;
 }
 
+/* Consulting order form (/consulting/order/). One column, wide enough to read, narrow enough to fill in. */
+.order-form {
+  display: grid;
+  gap: 28px;
+  max-width: 720px;
+}
+
+.field,
+.choices {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field-label {
+  padding: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.6;
+}
+
+.input.latin {
+  font-family: var(--font-latin);
+}
+
+.input-short {
+  width: auto;
+  min-width: 96px;
+  justify-self: start;
+}
+
+textarea.input {
+  resize: vertical;
+  min-height: 160px;
+}
+
+.input:focus-visible,
+.choice input:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+/* One choice: the round button, then its name and a line about it. The whole row is the click target. */
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--line-strong);
+  background: var(--surface);
+}
+
+.choice input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 6px 0 0;
+  accent-color: var(--green);
+}
+
+.choice > span {
+  display: grid;
+}
+
+button.button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* A field people never see and bots fill in: an order that has it filled is dropped. */
+.order-extra {
+  position: absolute;
+  inset-inline-start: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* The order result page: the invoice itself, in full, selectable with one tap. */
+.order-result {
+  max-width: 720px;
+}
+
+.order-result[hidden] {
+  display: none;
+}
+
+.invoice-text {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.order-note {
+  max-width: 720px;
+  margin-top: 16px;
+}
+
 /* Consulting page: copy the email address (shown only when the browser can copy). */
 .copy-mail {
   display: inline-flex;

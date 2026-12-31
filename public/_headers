@@ -2,10 +2,11 @@
 # The policy only allows files from this site. Videos open on YouTube in a new tab.
 # One exception: the Seed-Signing guide plays Cypher Box's own video from cypherbox.io (media-src).
 # Trusted Types: no script may write HTML strings into the page (innerHTML and the like),
-# so even a bug in our scripts cannot become script injection. The site has no forms,
-# so form-action is 'none'. HSTS covers every subdomain: all of them must serve HTTPS.
+# so even a bug in our scripts cannot become script injection. The only form is the
+# consulting order form, which posts to this site, so form-action is 'self'.
+# HSTS covers every subdomain: all of them must serve HTTPS.
 /*
-  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self' https://mempool.space; media-src 'self' https://cypherbox.io; manifest-src 'self'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self' https://mempool.space; media-src 'self' https://cypherbox.io; manifest-src 'self'; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin

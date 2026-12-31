@@ -35,6 +35,8 @@ jobs:
           node-version-file: .node-version
       - name: Install dependencies (lockfile only, no install scripts)
         run: npm ci --ignore-scripts
+      - name: Test the order form's rules
+        run: npm test
       - name: Build
         run: npm run build
       - name: Check the built site

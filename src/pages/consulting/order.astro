@@ -1,0 +1,98 @@
+---
+// The consulting order form. It posts to /api/order, the site's only server code (worker/index.js),
+// and works without any script: the browser sends the form and shows the page that comes back.
+// It asks for an email address and the request, nothing else: no name, no country, no amounts.
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { SITE } from '../../data/site';
+
+const services = [
+  { value: 'written', name: 'سؤال مكتوب', note: '50 دولاراً. جواب مكتوب خلال 48 ساعة.' },
+  { value: 'session', name: 'جلسة مباشرة', note: '100 دولار للساعة. مكالمة مع الفريق.' },
+  { value: 'setup', name: 'جلسة إعداد محافظ', note: '100 دولار للساعة. نبني معك من محفظتين إلى 5.' },
+];
+const payments = [
+  { value: 'lightning', name: 'بيتكوين عبر البرق', note: 'تصلك فاتورة خاصة بطلبك فور إرساله.' },
+  { value: 'onchain', name: 'بيتكوين على الشبكة الرئيسية', note: 'نرسل لك عنواناً خاصاً بطلبك في ردنا.' },
+  { value: 'usdt', name: 'USDT على ترون', note: 'نرسل لك عنواناً خاصاً بطلبك في ردنا.' },
+  { value: 'card', name: 'بطاقة بنكية', note: 'يظهر لك رابط الدفع فور إرسال الطلب.' },
+  { value: 'ask', name: 'لا أدفع الآن', note: 'أريد ردكم المجاني أولاً: هل تستطيعون مساعدتي؟' },
+];
+---
+<Base
+  title="اطلب استشارة | بيتكوين 21"
+  description="نموذج طلب استشارة خاصة من فريق بيتكوين 21: سؤال مكتوب، جلسة مباشرة، أو جلسة إعداد محافظ. ادفع بالبيتكوين عبر البرق بفاتورة خاصة بطلبك."
+  image="/og/consulting.jpg"
+  imageAlt="استشارة خاصة من فريق بيتكوين 21"
+>
+  <section class="page-head">
+    <div class="container page-head-inner">
+      <p class="eyebrow"><a href="/consulting/">الاستشارات</a></p>
+      <h1 class="page-title">اطلب استشارتك.</h1>
+      <p class="lead">اكتب طلبك واختر كيف تدفع. إذا اخترت البرق، تصلك فوراً فاتورة خاصة بطلبك أنت.</p>
+    </div>
+  </section>
+
+  <section class="container section">
+    <form class="order-form" method="post" action="/api/order">
+      <fieldset class="choices">
+        <legend class="field-label">ماذا تحتاج؟</legend>
+        {services.map((s, i) => (
+          <label class="choice">
+            <input type="radio" name="service" value={s.value} required checked={i === 0} />
+            <span><strong>{s.name}</strong><span class="muted small">{s.note}</span></span>
+          </label>
+        ))}
+      </fieldset>
+
+      <div class="field">
+        <label class="field-label" for="order-hours">عدد الساعات، للجلسات فقط</label>
+        <select class="input input-short" id="order-hours" name="hours">
+          {[1, 2, 3, 4, 5].map((n) => <option value={n}>{n}</option>)}
+        </select>
+        <p class="muted small">تدفع عن الساعات التي تختارها. وإذا احتجت وقتاً أكثر، نتفق عليه في الجلسة.</p>
+      </div>
+
+      <fieldset class="choices">
+        <legend class="field-label">كيف تدفع؟</legend>
+        {payments.map((p, i) => (
+          <label class="choice">
+            <input type="radio" name="pay" value={p.value} required checked={i === 0} />
+            <span><strong>{p.name}</strong><span class="muted small">{p.note}</span></span>
+          </label>
+        ))}
+        <p class="muted small">الأسعار بالدولار. وإذا تبيّن بعد الدفع أن طلبك خارج ما نساعد فيه، نعيد لك المبلغ كاملاً.</p>
+      </fieldset>
+
+      <div class="field">
+        <label class="field-label" for="order-email">بريدك الإلكتروني</label>
+        <input class="input latin" dir="ltr" id="order-email" type="email" name="email" required maxlength="254" autocomplete="email" inputmode="email" />
+        <p class="muted small">نرد عليك عليه. إذا أردت أن تبقى مجهولاً، استخدم بريداً لا يحمل اسمك.</p>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="order-details">طلبك بالتفصيل</label>
+        <textarea class="input" id="order-details" name="details" rows="8" required maxlength="4000"></textarea>
+        <p class="muted small">لجلسة إعداد المحافظ: اذكر المحافظ التي تريدها، والأجهزة التي عندك الآن، والأوقات التي تناسبك بتوقيت UTC.</p>
+      </div>
+
+      <div class="panel">
+        <p class="label">قبل أن ترسل</p>
+        <ul class="scope-list scope-no">
+          <li>لا تكتب أبداً عبارة الاسترداد أو كلمات السر</li>
+          <li>لا تكتب اسمك ولا بلدك ولا كم تملك: لا نحتاجها</li>
+        </ul>
+      </div>
+
+      <p class="order-extra">
+        <label for="order-website">اترك هذا الحقل فارغاً</label>
+        <input id="order-website" type="text" name="website" tabindex="-1" autocomplete="off" />
+      </p>
+
+      <p class="actions">
+        <button class="button" type="submit">أرسل الطلب <Icon name="arrow" class="icon-forward" /></button>
+        <span class="muted small">تفضّل البريد؟ راسلنا على <a class="latin" dir="ltr" href={`mailto:${SITE.email}`}>{SITE.email}</a></span>
+      </p>
+    </form>
+  </section>
+</Base>

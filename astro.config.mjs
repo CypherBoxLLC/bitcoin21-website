@@ -5,7 +5,8 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://bitcoin21.io',
   trailingSlash: 'always',
-  integrations: [sitemap()],
+  // The two pages the order form answers with are not for search engines.
+  integrations: [sitemap({ filter: (page) => !/\/consulting\/order\/(result|problem)\/$/.test(page) })],
   devToolbar: { enabled: false },
   markdown: {
     // Highlighting writes colours inline, which the security policy blocks.
