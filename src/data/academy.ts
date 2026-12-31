@@ -32,7 +32,7 @@ export const groups: TrackGroup[] = [
         image: 'saif',
       },
       {
-        title: 'طريق البيتكوين',
+        title: 'طريق البيتكوين (أبو أحمد)',
         text: 'بودكاست من 3 أجزاء مع طريق البيتكوين عن التضخم والاقتصاد العالمي.',
         count: '3 حلقات',
         href: list('PLwUKVGBkK--1rpzQEXTVxqzZuDN75CWDQ'),
