@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { makeInvoice, makeOnchain, usdPerBtc } from './lightning.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { clientEmail, invoiceSats, isBitcoinAddress, isTronAddress, newRef, parseOrder, payState, satsFor, satsToBtc, serviceLine, teamEmail, usdtFor } from './order.js';
+import { CARD_LINKS, cardLinkFor, clientEmail, invoiceSats, isBitcoinAddress, isTronAddress, newRef, parseOrder, payState, satsFor, satsToBtc, serviceLine, teamEmail, usdtFor } from './order.js';
 
 const good = { service: 'written', pay: 'lightning', email: 'someone@example.com', details: 'سؤالي عن المحافظ الباردة', hours: '3', website: '' };
 
@@ -18,7 +18,13 @@ test('a valid written question costs 50 dollars and ignores hours', () => {
 
 test('sessions are charged by the hour, 1 to 5', () => {
   assert.equal(parseOrder({ ...good, service: 'session', hours: '3' }).order.usd, 300);
-  assert.equal(parseOrder({ ...good, service: 'setup', hours: '5' }).order.usd, 500);
+  // A wallet setup session has its own hours field and is never shorter than 2 hours.
+  assert.equal(parseOrder({ ...good, service: 'setup', setup_hours: '5' }).order.usd, 500);
+  assert.equal(parseOrder({ ...good, service: 'setup', setup_hours: '2' }).order.usd, 200);
+  assert.equal(parseOrder({ ...good, service: 'setup', setup_hours: '' }).order.usd, 200);
+  assert.equal(parseOrder({ ...good, service: 'setup', hours: '1' }).order.usd, 200);
+  for (const setup_hours of ['1', '0', '6', '2.5', 'x']) assert.equal(parseOrder({ ...good, service: 'setup', setup_hours }).error, 'hours');
+  assert.equal(parseOrder({ ...good, service: 'session', hours: '1', setup_hours: '4' }).order.usd, 100);
   assert.equal(parseOrder({ ...good, service: 'session', hours: '' }).order.usd, 100);
   for (const hours of ['0', '6', '2.5', 'x', '-1']) assert.equal(parseOrder({ ...good, service: 'session', hours }).error, 'hours');
 });
@@ -143,6 +149,15 @@ test('the price falls back to mempool.space when CoinOS has none', async () => {
   const { fetcher, calls } = fakeNet({ ratesDown: true, rate: 90_000 });
   assert.equal(await usdPerBtc(fetcher), 90_000);
   assert.equal(calls.length, 2);
+});
+
+test('each service pays by card through its own link', () => {
+  const link = (service) => cardLinkFor(parseOrder({ ...good, service, pay: 'card' }).order);
+  assert.equal(link('written'), CARD_LINKS.written);
+  assert.equal(link('session'), CARD_LINKS.hour);
+  assert.equal(link('setup'), CARD_LINKS.setup);
+  assert.equal(new Set(Object.values(CARD_LINKS)).size, 3);
+  for (const url of Object.values(CARD_LINKS)) assert.match(url, /^https:\/\/buy\.stripe\.com\/[0-9A-Za-z]+$/);
 });
 
 test('each way of paying leads to its own message', () => {
