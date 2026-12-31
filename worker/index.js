@@ -1,15 +1,15 @@
 // The one thing on bitcoin21.io that runs per request: the consulting order form.
 //
 // Every page is still a static file. Cloudflare only starts this code for /api/* (see wrangler.jsonc).
-// It takes the form from /consulting/order/, makes a Lightning invoice for that one order when the
-// client pays over Lightning (or, for USDT, gives our Tron address with an amount of the order's own),
+// It takes the form from /consulting/order/ and works out how this one order is paid: a Lightning
+// invoice, a new bitcoin address, or our Tron address with an amount of the order's own. Then it
 // emails the order to the team, emails the client a copy, and answers with
 // the page /consulting/order/result/ filled in. It keeps nothing: no database, no log of the request.
 //
 // If the team's email cannot be sent, the order is refused and the client is told to write to us,
 // so that no one pays for an order we never received.
 
-import { makeInvoice } from './lightning.js';
+import { makeInvoice, makeOnchain } from './lightning.js';
 import { cardLinkFor, clientEmail, formatSats, newRef, parseOrder, payState, serviceLine, teamEmail, usdtFor } from './order.js';
 
 const FORM_PAGE = '/consulting/order/';
@@ -55,12 +55,23 @@ async function handleOrder(request, env, fetcher) {
     }
   }
 
+  // On-chain bitcoin: a new address for this one order, from the same CoinOS account.
+  let onchain = null;
+  if (order.pay === 'onchain') {
+    try {
+      onchain = await makeOnchain(fetcher, env.LIGHTNING_ADDRESS, order.usd, ref);
+    } catch (e) {
+      // The order still goes through: the team sends an address by hand.
+      console.log(`bitcoin address not made: ${e.message}`);
+    }
+  }
+
   // A USDT order gets our Tron address and an amount of its own. Nothing to fetch, so it cannot fail.
   const usdt = usdtFor(order, ref, env.USDT_TRON_ADDRESS);
 
   const from = { email: env.ORDER_FROM, name: 'بيتكوين 21' };
   try {
-    await env.TEAM_MAIL.send({ from, to: env.TEAM_EMAIL, replyTo: order.email, ...teamEmail(order, ref, invoice, usdt) });
+    await env.TEAM_MAIL.send({ from, to: env.TEAM_EMAIL, replyTo: order.email, ...teamEmail(order, ref, invoice, usdt, onchain) });
   } catch (e) {
     return problem(`team email: ${e.code || ''} ${e.message}`);
   }
@@ -68,14 +79,14 @@ async function handleOrder(request, env, fetcher) {
   // The client's copy is a convenience: the result page already shows everything.
   let mailed = false;
   try {
-    await env.CLIENT_MAIL.send({ from, to: order.email, replyTo: env.TEAM_EMAIL, ...clientEmail(order, ref, invoice, env.TEAM_EMAIL, usdt) });
+    await env.CLIENT_MAIL.send({ from, to: order.email, replyTo: env.TEAM_EMAIL, ...clientEmail(order, ref, invoice, env.TEAM_EMAIL, usdt, onchain) });
     mailed = true;
   } catch (e) {
     // Only the error code: the message could carry the client's address.
     console.log(`client email not sent: ${e.code || 'error'}`);
   }
 
-  return resultPage(url, env, order, ref, invoice, usdt, mailed);
+  return resultPage(url, env, order, ref, { invoice, usdt, onchain }, mailed);
 }
 
 /**
@@ -83,12 +94,12 @@ async function handleOrder(request, env, fetcher) {
  * it belongs to (data-show). We keep the ones for this order and remove the rest, then put the
  * order's values into the marked places as plain text, never as HTML.
  */
-async function resultPage(url, env, order, ref, invoice, usdt, mailed) {
+async function resultPage(url, env, order, ref, { invoice, usdt, onchain }, mailed) {
   const template = await env.ASSETS.fetch(new Request(new URL(RESULT_PAGE, url)));
   if (!template.ok) return seeOther(url, PROBLEM_PAGE);
 
-  const states = new Set(['order', payState(order, invoice, usdt), mailed ? 'mailed' : 'not-mailed']);
-  if (invoice?.page) states.add('qr');
+  const states = new Set(['order', payState(order, invoice, usdt, onchain), mailed ? 'mailed' : 'not-mailed']);
+  if (invoice?.page || onchain?.page) states.add('qr');
   const text = {
     ref,
     service: serviceLine(order),
@@ -98,10 +109,14 @@ async function resultPage(url, env, order, ref, invoice, usdt, mailed) {
     invoice: invoice ? invoice.pr : '',
     'usdt-amount': usdt ? usdt.amount : '',
     'usdt-address': usdt ? usdt.address : '',
+    'onchain-sats': onchain ? formatSats(onchain.sats) : '',
+    'onchain-btc': onchain ? onchain.btc : '',
+    'onchain-address': onchain ? onchain.address : '',
   };
   const links = {
     lightning: invoice ? `lightning:${invoice.pr}` : '',
-    qr: invoice ? invoice.page : '',
+    bitcoin: onchain ? onchain.uri : '',
+    qr: invoice?.page || onchain?.page || '',
     card: cardLinkFor(order),
   };
 
