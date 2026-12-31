@@ -6,6 +6,10 @@ import { renderEmail } from './email.js';
 /** Dollars. A written question is one price; the two kinds of session are charged by the hour. */
 export const PRICES = { written: 50, session: 100, setup: 100 };
 
+/** How long a session can be booked for. A wallet setup session is never shorter than 2 hours. */
+export const MIN_HOURS = { session: 1, setup: 2 };
+export const MAX_HOURS = 5;
+
 export const SERVICE_NAMES = {
   written: 'سؤال مكتوب',
   session: 'جلسة مباشرة',
@@ -53,8 +57,10 @@ export function parseOrder(fields) {
 
   let hours = 1;
   if (service !== 'written') {
-    hours = Number(get('hours') || '1');
-    if (!Number.isInteger(hours) || hours < 1 || hours > 5) return { error: 'hours' };
+    // The form has one hours field for each kind of session, because their shortest lengths differ.
+    const min = MIN_HOURS[service];
+    hours = Number(get(service === 'setup' ? 'setup_hours' : 'hours') || String(min));
+    if (!Number.isInteger(hours) || hours < min || hours > MAX_HOURS) return { error: 'hours' };
   }
 
   return { order: { service, pay, email, details, hours, usd: PRICES[service] * hours } };

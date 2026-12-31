@@ -2515,6 +2515,19 @@ a.pill:hover {
   justify-self: start;
 }
 
+/* Each kind of session has its own hours field, shown only while that kind is picked.
+   A browser that cannot tell which one is picked shows both, and their labels say which is which. */
+@supports selector(:has(a)) {
+  .order-form .hours-field {
+    display: none;
+  }
+
+  .order-form:has(input[name='service'][value='session']:checked) .hours-session,
+  .order-form:has(input[name='service'][value='setup']:checked) .hours-setup {
+    display: grid;
+  }
+}
+
 textarea.input {
   resize: vertical;
   min-height: 160px;

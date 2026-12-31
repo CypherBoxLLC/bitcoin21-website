@@ -18,7 +18,13 @@ test('a valid written question costs 50 dollars and ignores hours', () => {
 
 test('sessions are charged by the hour, 1 to 5', () => {
   assert.equal(parseOrder({ ...good, service: 'session', hours: '3' }).order.usd, 300);
-  assert.equal(parseOrder({ ...good, service: 'setup', hours: '5' }).order.usd, 500);
+  // A wallet setup session has its own hours field and is never shorter than 2 hours.
+  assert.equal(parseOrder({ ...good, service: 'setup', setup_hours: '5' }).order.usd, 500);
+  assert.equal(parseOrder({ ...good, service: 'setup', setup_hours: '2' }).order.usd, 200);
+  assert.equal(parseOrder({ ...good, service: 'setup', setup_hours: '' }).order.usd, 200);
+  assert.equal(parseOrder({ ...good, service: 'setup', hours: '1' }).order.usd, 200);
+  for (const setup_hours of ['1', '0', '6', '2.5', 'x']) assert.equal(parseOrder({ ...good, service: 'setup', setup_hours }).error, 'hours');
+  assert.equal(parseOrder({ ...good, service: 'session', hours: '1', setup_hours: '4' }).order.usd, 100);
   assert.equal(parseOrder({ ...good, service: 'session', hours: '' }).order.usd, 100);
   for (const hours of ['0', '6', '2.5', 'x', '-1']) assert.equal(parseOrder({ ...good, service: 'session', hours }).error, 'hours');
 });
