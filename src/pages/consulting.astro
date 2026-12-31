@@ -26,6 +26,7 @@ const requestTemplate = [
 ].join('\r\n');
 
 // The wallet setup session opens its own email: it asks for no name, no country and no amounts.
+// A bank card is offered too, for clients who do not mind us seeing the name on the card.
 const setupTemplate = [
   'السلام عليكم،',
   '',
@@ -33,7 +34,7 @@ const setupTemplate = [
   'المحافظ التي أريد إعدادها (من 2 إلى 5):',
   'الأجهزة التي عندي الآن:',
   'الأوقات التي تناسبني (بتوقيت UTC):',
-  'طريقة الدفع التي أفضلها: بيتكوين عبر البرق / بيتكوين على الشبكة الرئيسية / USDT على ترون',
+  'طريقة الدفع التي أفضلها: بيتكوين عبر البرق / بيتكوين على الشبكة الرئيسية / USDT على ترون / بطاقة بنكية',
   '',
   '',
   'تنبيه: لا تكتب اسمك ولا بلدك ولا كم تملك. ولا ترسل أبداً عبارة الاسترداد أو كلمات السر.',
@@ -152,7 +153,7 @@ const steps = [
         <ul class="scope-list scope-no">
           {neverAsk.map((t) => <li>{t}</li>)}
         </ul>
-        <p class="muted small">راسلنا من بريد لا يحمل اسمك، وادفع بالبيتكوين عبر البرق، فلا نعرف عنك إلا ما تختار أن تقوله.</p>
+        <p class="muted small">راسلنا من بريد لا يحمل اسمك، وادفع بالبيتكوين عبر البرق، فلا نعرف عنك إلا ما تختار أن تقوله. وإذا لم يهمك ذلك، ادفع بالبطاقة البنكية، وعندها نرى الاسم الذي على بطاقتك.</p>
       </div>
       <div class="panel">
         <p class="label">السعر بالساعة</p>
