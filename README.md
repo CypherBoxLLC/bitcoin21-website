@@ -34,8 +34,8 @@ each order it:
 1. checks the form (`worker/order.js`), and allows about 5 orders a minute from one network address;
 2. for a Lightning payment, asks our Lightning address for an invoice worth the order's price in
    dollars, with the order number in the invoice's comment (`worker/lightning.js`); for a USDT
-   payment, gives our Tron address (`USDT_TRON_ADDRESS` in `wrangler.jsonc`) and adds 1 to 99 cents
-   to the price, picked by the order number, so the amount tells us which order a payment is for;
+   payment, gives our Tron address (`USDT_TRON_ADDRESS` in `wrangler.jsonc`) and takes 1 to 99 cents
+   off the price, picked by the order number, so the amount tells us which order a payment is for;
 3. emails the order to the team, with the client's address as the reply address;
 4. emails the client a copy;
 5. answers with `/consulting/order/result/`, filled in with the order number and how to pay.

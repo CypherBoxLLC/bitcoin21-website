@@ -108,7 +108,7 @@ export const isTronAddress = (s) => /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(String(s 
 /**
  * How a USDT order is paid: our one Tron address, and an amount that belongs to this order.
  * Payments on Tron are public and all arrive at the same address, so the order number picks
- * 1 to 99 cents to add to the price. That amount tells the team which order a payment is for,
+ * 1 to 99 cents to take off the price. That amount tells the team which order a payment is for,
  * and no one can point at a stranger's payment and call it theirs.
  * Null when the order is not paid in USDT or no valid address is set: then the team sends one by email.
  */
@@ -116,7 +116,8 @@ export function usdtFor(order, ref, address) {
   if (order.pay !== 'usdt' || !isTronAddress(address)) return null;
   let n = 0;
   for (const c of ref) n = (n * 31 + c.charCodeAt(0)) % 99;
-  return { amount: `${order.usd}.${String(n + 1).padStart(2, '0')}`, address };
+  // A 50 dollar order asks for 49.01 to 49.99.
+  return { amount: `${order.usd - 1}.${String(n + 1).padStart(2, '0')}`, address };
 }
 
 /**

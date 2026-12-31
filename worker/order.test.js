@@ -127,11 +127,13 @@ test('a USDT order gets our address and an amount of its own', () => {
   const order = parseOrder({ ...good, service: 'session', hours: '2', pay: 'usdt' }).order;
   const usdt = usdtFor(order, 'B21-ABC234', tronAddress);
   assert.equal(usdt.address, tronAddress);
-  assert.match(usdt.amount, /^200\.\d\d$/);
-  assert.notEqual(usdt.amount, '200.00');
+  // A 200 dollar order asks for 199.01 to 199.99: never more than the price.
+  assert.match(usdt.amount, /^199\.\d\d$/);
+  assert.notEqual(usdt.amount, '199.00');
+  assert.ok(Number(usdt.amount) < order.usd && Number(usdt.amount) > order.usd - 1);
   assert.deepEqual(usdtFor(order, 'B21-ABC234', tronAddress), usdt);
 
-  // Every order number gives 1 to 99 cents, and the numbers spread over many amounts.
+  // Every order number takes 1 to 99 cents off, and the numbers spread over many amounts.
   const seen = new Set();
   for (let i = 0; i < 500; i++) {
     const cents = Number(usdtFor(order, newRef(), tronAddress).amount.split('.')[1]);
