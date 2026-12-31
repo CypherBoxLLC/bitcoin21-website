@@ -123,6 +123,7 @@ test('the team gets the whole order, the client never gets their own text back',
   assert.ok(!client.html.includes('MARK77'));
   assert.ok(!client.html.includes('<b>'));
   assert.ok(client.html.startsWith('<div dir="rtl"'));
+  assert.ok(client.html.includes('max-width:560px;margin:0 0 0 auto;'));
   assert.ok(client.html.includes('https://bitcoin21.io/icon-512.png'));
   assert.ok(client.html.includes('href="https://coinos.io/invoice/id"'));
 });
