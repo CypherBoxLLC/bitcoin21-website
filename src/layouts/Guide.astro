@@ -1,6 +1,6 @@
 ---
 // Long written guides in Markdown (src/pages/**/*.md). The page sets these in its frontmatter:
-// lang, title (browser tab and share), h1, lead, authors, written, updated, description, altHref, image, imageAlt.
+// lang, title (browser tab and share), h1, lead, authors, credit, written, updated, description, altHref, image, imageAlt.
 import Base from './Base.astro';
 import type { Lang } from '../data/site';
 
@@ -12,6 +12,8 @@ interface Props {
     lead: string;
     /** Author names, shown isolated so Latin names keep their place in Arabic text. */
     authors: string[];
+    /** A full credit sentence that replaces "By <authors>" when the guide needs more than names. */
+    credit?: string;
     /** Written and updated dates, already worded in the page's language. */
     written: string;
     updated?: string;
@@ -26,6 +28,8 @@ const { frontmatter: f } = Astro.props;
 const lang = f.lang ?? 'ar';
 const ar = lang === 'ar';
 const academy = '/academy/';
+// In Arabic, each Latin run of the credit (names, "Claude Opus 5.5") is isolated so it keeps its place next to Arabic commas.
+const creditParts = f.credit ? f.credit.split(/([A-Za-z][A-Za-z0-9.' ]*[A-Za-z0-9])/) : [];
 ---
 <Base lang={lang} title={f.title} description={f.description} altHref={f.altHref} image={f.image} imageAlt={f.imageAlt}>
   <section class="page-head">
@@ -37,9 +41,13 @@ const academy = '/academy/';
       <h1 class="page-title">{f.h1}</h1>
       <p class="lead">{f.lead}</p>
       <p class="guide-byline muted">
-        <span>{ar ? 'بقلم ' : 'By '}{f.authors.map((a, i) => (
-          <>{i > 0 && (ar ? ' و' : ' and ')}<bdi>{a}</bdi></>
-        ))}</span>
+        {f.credit ? (
+          <span>{ar ? creditParts.map((part, i) => (i % 2 ? <bdi>{part}</bdi> : part)) : f.credit}</span>
+        ) : (
+          <span>{ar ? 'بقلم ' : 'By '}{f.authors.map((a, i) => (
+            <>{i > 0 && (ar ? ' و' : ' and ')}<bdi>{a}</bdi></>
+          ))}</span>
+        )}
         <span aria-hidden="true"> · </span><span>{f.written}</span>
         {f.updated && <><span aria-hidden="true"> · </span><span>{f.updated}</span></>}
       </p>

@@ -54,6 +54,21 @@ const cards = [
     chips: ['محافظ البرق', 'أجهزة التوقيع', 'التوقيع المتعدد', 'العقد'],
   },
   {
+    file: 'html-calculator',
+    eyebrow: 'دليل الأكاديمية',
+    title: 'تحقّق من مفاتيح البيتكوين بنفسك، بحاسبة HTML.',
+    sub: 'رميات النرد والكلمات والبصمة والعناوين في EntropyLab، ثم رأي ثانٍ من أداة إيان كولمان.',
+    chips: ['EntropyLab', 'رميات النرد', 'البصمة الرئيسية', 'محفظة المراقبة'],
+  },
+  {
+    file: 'html-calculator-en',
+    en: true,
+    eyebrow: 'Academy guide',
+    title: 'Check your Bitcoin keys yourself, with an HTML calculator.',
+    sub: "Dice rolls, words, fingerprint and addresses in EntropyLab, then a second opinion from Ian Coleman's tool.",
+    chips: ['EntropyLab', 'Dice rolls', 'Fingerprint', 'Watch-only'],
+  },
+  {
     file: 'regulation',
     eyebrow: 'القوانين',
     title: 'قوانين البيتكوين في بلدك.',
