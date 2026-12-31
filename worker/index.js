@@ -2,14 +2,15 @@
 //
 // Every page is still a static file. Cloudflare only starts this code for /api/* (see wrangler.jsonc).
 // It takes the form from /consulting/order/, makes a Lightning invoice for that one order when the
-// client pays over Lightning, emails the order to the team, emails the client a copy, and answers with
+// client pays over Lightning (or, for USDT, gives our Tron address with an amount of the order's own),
+// emails the order to the team, emails the client a copy, and answers with
 // the page /consulting/order/result/ filled in. It keeps nothing: no database, no log of the request.
 //
 // If the team's email cannot be sent, the order is refused and the client is told to write to us,
 // so that no one pays for an order we never received.
 
 import { makeInvoice } from './lightning.js';
-import { cardLinkFor, clientEmail, formatSats, newRef, parseOrder, payState, serviceLine, teamEmail } from './order.js';
+import { cardLinkFor, clientEmail, formatSats, newRef, parseOrder, payState, serviceLine, teamEmail, usdtFor } from './order.js';
 
 const FORM_PAGE = '/consulting/order/';
 const RESULT_PAGE = '/consulting/order/result/';
@@ -54,9 +55,12 @@ async function handleOrder(request, env, fetcher) {
     }
   }
 
+  // A USDT order gets our Tron address and an amount of its own. Nothing to fetch, so it cannot fail.
+  const usdt = usdtFor(order, ref, env.USDT_TRON_ADDRESS);
+
   const from = { email: env.ORDER_FROM, name: 'بيتكوين 21' };
   try {
-    await env.TEAM_MAIL.send({ from, to: env.TEAM_EMAIL, replyTo: order.email, ...teamEmail(order, ref, invoice) });
+    await env.TEAM_MAIL.send({ from, to: env.TEAM_EMAIL, replyTo: order.email, ...teamEmail(order, ref, invoice, usdt) });
   } catch (e) {
     return problem(`team email: ${e.code || ''} ${e.message}`);
   }
@@ -64,14 +68,14 @@ async function handleOrder(request, env, fetcher) {
   // The client's copy is a convenience: the result page already shows everything.
   let mailed = false;
   try {
-    await env.CLIENT_MAIL.send({ from, to: order.email, replyTo: env.TEAM_EMAIL, ...clientEmail(order, ref, invoice, env.TEAM_EMAIL) });
+    await env.CLIENT_MAIL.send({ from, to: order.email, replyTo: env.TEAM_EMAIL, ...clientEmail(order, ref, invoice, env.TEAM_EMAIL, usdt) });
     mailed = true;
   } catch (e) {
     // Only the error code: the message could carry the client's address.
     console.log(`client email not sent: ${e.code || 'error'}`);
   }
 
-  return resultPage(url, env, order, ref, invoice, mailed);
+  return resultPage(url, env, order, ref, invoice, usdt, mailed);
 }
 
 /**
@@ -79,11 +83,11 @@ async function handleOrder(request, env, fetcher) {
  * it belongs to (data-show). We keep the ones for this order and remove the rest, then put the
  * order's values into the marked places as plain text, never as HTML.
  */
-async function resultPage(url, env, order, ref, invoice, mailed) {
+async function resultPage(url, env, order, ref, invoice, usdt, mailed) {
   const template = await env.ASSETS.fetch(new Request(new URL(RESULT_PAGE, url)));
   if (!template.ok) return seeOther(url, PROBLEM_PAGE);
 
-  const states = new Set(['order', payState(order, invoice), mailed ? 'mailed' : 'not-mailed']);
+  const states = new Set(['order', payState(order, invoice, usdt), mailed ? 'mailed' : 'not-mailed']);
   if (invoice?.page) states.add('qr');
   const text = {
     ref,
@@ -92,6 +96,8 @@ async function resultPage(url, env, order, ref, invoice, mailed) {
     email: order.email,
     sats: invoice ? formatSats(invoice.sats) : '',
     invoice: invoice ? invoice.pr : '',
+    'usdt-amount': usdt ? usdt.amount : '',
+    'usdt-address': usdt ? usdt.address : '',
   };
   const links = {
     lightning: invoice ? `lightning:${invoice.pr}` : '',

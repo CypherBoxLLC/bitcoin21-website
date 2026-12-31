@@ -54,6 +54,19 @@ import { SITE } from '../../../data/site';
         <p class="muted">لم ننجح في إصدار الفاتورة الآن. طلبك وصلنا، وسنرسل لك الفاتورة على <span class="latin" dir="ltr" data-fill="email"></span> خلال 48 ساعة.</p>
       </div>
 
+      <div class="panel order-result" data-show="usdt" hidden>
+        <p class="label">ادفع بعملة USDT</p>
+        <p class="panel-title">أرسل <span class="latin" dir="ltr" data-fill="usdt-amount"></span> USDT على شبكة ترون.</p>
+        <p class="muted">أرسل المبلغ كما هو بالضبط، فبه نعرف أن الدفعة لطلبك.</p>
+        <p class="actions">
+          <button class="copy-mail" type="button" data-copy="" data-copy-fill="usdt-address" data-copied="تم نسخ العنوان" hidden><Icon name="copy" /> <span>انسخ العنوان</span></button>
+          <button class="copy-mail" type="button" data-copy="" data-copy-fill="usdt-amount" data-copied="تم نسخ المبلغ" hidden><Icon name="copy" /> <span>انسخ المبلغ</span></button>
+        </p>
+        <p class="invoice-text latin" dir="ltr" data-fill="usdt-address"></p>
+        <p class="muted small">الشبكة ترون (TRC-20) فقط: إذا أرسلت على شبكة أخرى ضاع المبلغ. وإذا كانت منصتك تخصم رسوم السحب من المبلغ، زدها عليه ليصلنا كاملاً.</p>
+        <p class="muted small">بعد الدفع نبدأ العمل على طلبك، ونراسلك على <span class="latin" dir="ltr" data-fill="email"></span>.</p>
+      </div>
+
       <div class="panel order-result" data-show="card" hidden>
         <p class="label">الدفع بالبطاقة</p>
         <p class="panel-title">ادفع الآن بالبطاقة.</p>

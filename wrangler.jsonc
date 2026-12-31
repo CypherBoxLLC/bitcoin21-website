@@ -26,9 +26,11 @@
   "previews": {},
   "send_metrics": false,
   // Nothing here is secret. The order form holds no key, token or password:
-  // a Lightning address hands out invoices to anyone and pays only its owner.
+  // a Lightning address hands out invoices to anyone and pays only its owner,
+  // and a Tron address can only receive. To use a new Tron address, change it here.
   "vars": {
     "LIGHTNING_ADDRESS": "b21ar@coinos.io",
+    "USDT_TRON_ADDRESS": "TD9W4kpDJjdkJCUPzv6rVd9kTbnMtbvRwF",
     "TEAM_EMAIL": "info@bitcoin21.io",
     "ORDER_FROM": "orders@bitcoin21.io"
   },
