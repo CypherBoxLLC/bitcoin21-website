@@ -28,6 +28,8 @@ export const PAY_NAMES = {
 export const CARD_LINKS = {
   written: 'https://buy.stripe.com/14A3cv2tkb9xcH23HIdnW00',
   hour: 'https://buy.stripe.com/14AfZh5FwelJ7mIfqqdnW01',
+  // The wallet setup session has its own link, which starts at 2 hours.
+  setup: 'https://buy.stripe.com/cNifZh2tk6Th9uQ1zAdnW03',
 };
 
 const MAX_DETAILS = 4000;
@@ -106,7 +108,7 @@ export function serviceLine(order) {
   return order.hours === 1 ? `${name}، ساعة واحدة` : order.hours === 2 ? `${name}، ساعتان` : `${name}، ${order.hours} ساعات`;
 }
 
-export const cardLinkFor = (order) => (order.service === 'written' ? CARD_LINKS.written : CARD_LINKS.hour);
+export const cardLinkFor = (order) => CARD_LINKS[order.service === 'session' ? 'hour' : order.service];
 
 /** The shape of a Tron address. The test file checks the real one's checksum too. */
 export const isTronAddress = (s) => /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(String(s ?? ''));
