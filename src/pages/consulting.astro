@@ -80,7 +80,7 @@ const weDont = [
   'لا نقدم أي نصيحة مالية خارج القائمة الأولى',
 ];
 // Stripe payment links, for clients who want to pay by card straight away, without waiting for our first reply.
-// Bitcoin and USDT details still go out by email. The same hourly links serve the wallet setup session.
+// Bitcoin and USDT details still go out by email. The hour link lets the buyer pick 1 to 5 hours and also serves the wallet setup session.
 const cardLinks = {
   written: 'https://buy.stripe.com/14A3cv2tkb9xcH23HIdnW00',
   hour: 'https://buy.stripe.com/14AfZh5FwelJ7mIfqqdnW01',
@@ -172,7 +172,7 @@ const steps = [
         <p class="muted small">قبل الجلسة نرسل لك مجاناً قائمة بما تجهّزه: الأجهزة، والنرد، وورق أو لوح فولاذي للكلمات.</p>
         <p class="actions">
           <a class="button" href={mail('جلسة إعداد محافظ', setupTemplate)}>احجز جلسة إعداد <Icon name="arrow" class="icon-forward" /></a>
-          <a class="button button-outline" href={cardLinks.hour} rel="noopener">ادفع ساعة بالبطاقة</a>
+          <a class="button button-outline" href={cardLinks.hour} rel="noopener">ادفع بالبطاقة</a>
         </p>
       </div>
     </div>
@@ -229,7 +229,7 @@ const steps = [
               ادفع، ثم أرسل سؤالك إلى <span class="latin" dir="ltr">{SITE.email}</span> من البريد الذي دفعت به. نجيبك خلال 48 ساعة من وصول سؤالك.
             </p>
           ) : (
-            <p class="muted small">بعد الدفع نراسلك على بريدك لنتفق على الموعد.</p>
+            <p class="muted small">تختار عدد الساعات في صفحة الدفع، وبعد الدفع نراسلك على بريدك لنتفق على الموعد.</p>
           )}
         </div>
       ))}
