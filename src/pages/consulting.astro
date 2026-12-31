@@ -26,6 +26,7 @@ const requestTemplate = [
 ].join('\r\n');
 
 // The wallet setup session opens its own email: it asks for no name, no country and no amounts.
+// A bank card is offered too, for clients who do not mind us seeing the name on the card.
 const setupTemplate = [
   'السلام عليكم،',
   '',
@@ -33,7 +34,7 @@ const setupTemplate = [
   'المحافظ التي أريد إعدادها (من 2 إلى 5):',
   'الأجهزة التي عندي الآن:',
   'الأوقات التي تناسبني (بتوقيت UTC):',
-  'طريقة الدفع التي أفضلها: بيتكوين عبر البرق / بيتكوين على الشبكة الرئيسية / USDT على ترون',
+  'طريقة الدفع التي أفضلها: بيتكوين عبر البرق / بيتكوين على الشبكة الرئيسية / USDT على ترون / بطاقة بنكية',
   '',
   '',
   'تنبيه: لا تكتب اسمك ولا بلدك ولا كم تملك. ولا ترسل أبداً عبارة الاسترداد أو كلمات السر.',
@@ -78,14 +79,24 @@ const weDont = [
   'لا نعطي توصيات تداول ولا توقعات للأسعار',
   'لا نقدم أي نصيحة مالية خارج القائمة الأولى',
 ];
+// Stripe payment links, for clients who want to pay by card straight away, without waiting for our first reply.
+// Bitcoin and USDT details still go out by email. The hour link lets the buyer pick 1 to 5 hours and also serves the wallet setup session.
+const cardLinks = {
+  written: 'https://buy.stripe.com/14A3cv2tkb9xcH23HIdnW00',
+  hour: 'https://buy.stripe.com/14AfZh5FwelJ7mIfqqdnW01',
+};
 // Prices are in US dollars and paid before we answer: bitcoin, USDT on Tron, or a bank card.
 const prices = [
   {
+    kind: 'written',
+    pay: cardLinks.written,
     name: 'سؤال مكتوب',
     price: '$50',
     text: 'سؤال واحد عن موضوع واحد. نرسل لك جواباً مكتوباً خلال 48 ساعة، ومعه رسالة متابعة واحدة للتوضيح. وإذا حجزت جلسة بعده، نخصم الـ 50 دولاراً من سعرها.',
   },
   {
+    kind: 'session',
+    pay: cardLinks.hour,
     name: 'جلسة مباشرة',
     price: '$100',
     text: 'مكالمة مع الفريق للأسئلة التي تحتاج ساعة أو أكثر من الشرح. السعر للساعة.',
@@ -152,7 +163,7 @@ const steps = [
         <ul class="scope-list scope-no">
           {neverAsk.map((t) => <li>{t}</li>)}
         </ul>
-        <p class="muted small">راسلنا من بريد لا يحمل اسمك، وادفع بالبيتكوين عبر البرق، فلا نعرف عنك إلا ما تختار أن تقوله.</p>
+        <p class="muted small">راسلنا من بريد لا يحمل اسمك، وادفع بالبيتكوين عبر البرق، فلا نعرف عنك إلا ما تختار أن تقوله. وإذا لم يهمك ذلك، ادفع بالبطاقة البنكية، وعندها نرى الاسم الذي على بطاقتك.</p>
       </div>
       <div class="panel">
         <p class="label">السعر بالساعة</p>
@@ -161,6 +172,7 @@ const steps = [
         <p class="muted small">قبل الجلسة نرسل لك مجاناً قائمة بما تجهّزه: الأجهزة، والنرد، وورق أو لوح فولاذي للكلمات.</p>
         <p class="actions">
           <a class="button" href={mail('جلسة إعداد محافظ', setupTemplate)}>احجز جلسة إعداد <Icon name="arrow" class="icon-forward" /></a>
+          <a class="button button-outline" href={cardLinks.hour} rel="noopener">ادفع بالبطاقة</a>
         </p>
       </div>
     </div>
@@ -209,6 +221,16 @@ const steps = [
           <p class="label">{p.name}</p>
           <p class="price"><span class="latin" dir="ltr">{p.price}</span></p>
           <p class="muted">{p.text}</p>
+          <p class="actions">
+            <a class="button" href={p.pay} rel="noopener">ادفع بالبطاقة <Icon name="arrow" class="icon-forward" /></a>
+          </p>
+          {p.kind === 'written' ? (
+            <p class="muted small">
+              ادفع، ثم أرسل سؤالك إلى <span class="latin" dir="ltr">{SITE.email}</span> من البريد الذي دفعت به. نجيبك خلال 48 ساعة من وصول سؤالك.
+            </p>
+          ) : (
+            <p class="muted small">تختار عدد الساعات في صفحة الدفع، وبعد الدفع نراسلك على بريدك لنتفق على الموعد.</p>
+          )}
         </div>
       ))}
     </div>
@@ -221,8 +243,9 @@ const steps = [
       </div>
       <div class="panel">
         <p class="label">طريقة الدفع</p>
-        <p class="muted">السعر بالدولار، وتدفع بإحدى ثلاث طرق: بالبيتكوين عبر شبكة البرق أو على الشبكة الرئيسية، أو بعملة USDT على شبكة ترون، أو بالبطاقة البنكية. نرسل لك تفاصيل الدفع في ردنا الأول.</p>
-        <p class="muted small">الرد الأول على طلبك مجاني دائماً، ولا تدفع إلا بعد أن نخبرك أننا نستطيع مساعدتك.</p>
+        <p class="muted">السعر بالدولار، وتدفع بإحدى ثلاث طرق: بالبيتكوين عبر شبكة البرق أو على الشبكة الرئيسية، أو بعملة USDT على شبكة ترون، أو بالبطاقة البنكية. بالبطاقة تدفع مباشرة من الأزرار في الأعلى، وللبيتكوين و USDT نرسل لك تفاصيل الدفع في ردنا الأول.</p>
+        <p class="muted small">أسعارنا بالدولار دائماً. صفحة الدفع بالبطاقة قد تعرض السعر بعملتك المحلية أيضاً، ولك أن تدفع بها أو بالدولار.</p>
+        <p class="muted small">الرد الأول على طلبك مجاني دائماً. وإذا دفعت بالبطاقة مباشرة ثم تبيّن أن طلبك خارج ما نساعد فيه، نعيد لك المبلغ كاملاً.</p>
       </div>
     </div>
   </section>
