@@ -84,7 +84,6 @@ const weDont = [
 const cardLinks = {
   written: 'https://buy.stripe.com/14A3cv2tkb9xcH23HIdnW00',
   hour: 'https://buy.stripe.com/14AfZh5FwelJ7mIfqqdnW01',
-  halfHour: 'https://buy.stripe.com/28EfZh9VM4L9gXi2DEdnW02',
 };
 // Prices are in US dollars and paid before we answer: bitcoin, USDT on Tron, or a bank card.
 const prices = [
@@ -224,9 +223,6 @@ const steps = [
           <p class="muted">{p.text}</p>
           <p class="actions">
             <a class="button" href={p.pay} rel="noopener">ادفع بالبطاقة <Icon name="arrow" class="icon-forward" /></a>
-            {p.kind === 'session' && (
-              <a class="text-link" href={cardLinks.halfHour} rel="noopener">أو نصف ساعة بـ <span class="latin" dir="ltr">$50</span></a>
-            )}
           </p>
           {p.kind === 'written' ? (
             <p class="muted small">
