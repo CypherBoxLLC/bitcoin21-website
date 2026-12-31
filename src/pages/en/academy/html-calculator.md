@@ -21,8 +21,8 @@ An HTML calculator is a single file you download, check and open in a web browse
 That is why it is useful: you can check a wallet's work instead of trusting it. First copy the file to a device that is offline and stays offline, such as a spare phone you keep only for this. On that device you can type in what you already have, such as your seed words, your passphrase, the dice rolls you made your seed from, or a multisig wallet's backup, and compare what comes out with what your wallet shows: the words, the fingerprint and the first addresses. If they match, your backup really is the key to that wallet. When you finish, press the red power button at the top and choose **End Session**: it wipes every word and key from the page and closes it. Then close the browser too, and keep the device offline for good, because the device itself may have kept a copy without telling you. On any other device, practise only with the examples in this guide.
 
 This guide covers two free calculators. You only need one:
-- **[EntropyLab](https://github.com/OogaBoogaX/entropylab)** is the main one. It is new, it shows almost everything about a key (words, fingerprint, public keys, addresses, watch-only exports), it reads multisig wallets, and it has no button that makes up randomness for you.
-- **[Ian Coleman's BIP39 tool](https://github.com/iancoleman/bip39)** is the classic one, around for about a decade. It shows less, but it checks words and addresses just as well.
+- **[EntropyLab](https://github.com/OogaBoogaX/entropylab)** is the main one. It is new, it shows almost everything about a key (words, fingerprint, public keys, addresses, watch-only exports), it reads multisig wallets, and it has no button that makes up randomness for you. It is under heavy development: AI tools write all of its code, and five AI models and a red team check every change before it goes in. At least three of its four maintainers sign each release.
+- **[Ian Coleman's BIP39 tool](https://github.com/iancoleman/bip39)** is the classic one, around for about a decade. People wrote and checked it by hand, mostly before AI coding tools were common: its last change was in August 2023. It shows less, but it checks words and addresses just as well.
 
 |  | EntropyLab | Ian Coleman's tool |
 |---|---|---|
@@ -51,7 +51,11 @@ EntropyLab says about itself that it is experimental and meant for testing and l
 
 A real seed typed into a phone or computer that goes online can end up in places you can't control: a cloud backup, a synced clipboard, a browser extension, or a file the system saved without asking. EntropyLab warns about this itself. On a device that never goes online, none of those copies can leave.
 
-The simplest offline device is a spare Android phone that you reset and keep offline for good. Cypher Box's [Seed-Signing guide](https://cypherbox.io/offline-seed-signing-guide/) sets one up step by step, and its step 5 uses EntropyLab on that phone to check the words. An old computer that you cut off from the internet also works.
+The simplest offline device is a spare Android phone that you reset and keep offline for good. Cypher Box's [Seed-Signing guide](https://cypherbox.io/offline-seed-signing-guide/) sets one up step by step, and its step 5 uses EntropyLab on that phone to check the words. An old computer that you cut off from the internet also works. The next section shows how to cut a device off.
+
+## Keep the offline device offline
+
+Airplane mode is a setting, and software can turn it back on. Where you can, take out the parts that connect: the Wi‑Fi and Bluetooth card in a laptop, or the SIM card in a phone, or pick a device that has no radios at all. Where you can't, turn off Wi‑Fi, Bluetooth and NFC, never join a network, and use a wired keyboard. Once real words have been on the device, don't connect it to anything again, and charge it only from a wall charger.
 
 ## Get the file and check it
 
