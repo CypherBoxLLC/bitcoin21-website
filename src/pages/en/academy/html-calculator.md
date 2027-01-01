@@ -37,7 +37,7 @@ Either one is a second opinion on your wallet. Neither shares code with your wal
 
 ## What you can check with it
 
-A calculator is not a wallet. It keeps nothing, and neither tool signs transactions. Your coins stay in the wallet app or signing device you already use. What a calculator gives you is a way to check that device's work:
+A calculator is not a wallet. It keeps nothing, and neither tool signs transactions. Your coins stay on the network, and their keys are in your hot wallet app, in your cold signing device's memory, or in your backup. What a calculator gives you is a way to check the device's or the app's work:
 - **Your dice rolls derived the right words.** On your offline device, type the rolls you gave your signing device and see if the calculator gives the same words.
 - **Your backup is the right one.** On your offline device, type the words from your backup and compare the master fingerprint and the first two addresses with what your wallet shows. If they match, your wallet makes its addresses from these words, so your backup can bring your coins back. Do it once when you set up the wallet, and again after any restore. You don't need the calculator each time you receive: on a hardware wallet, check the address on the device's own screen.
 - **What a passphrase changes.** The same words with a different passphrase give a different wallet, with a different fingerprint.
