@@ -10,8 +10,8 @@ written: "December 31, 2026"
 updated: "Written for EntropyLab v1.1.134"
 description: "What an offline HTML Bitcoin calculator is, how to check dice rolls, seed words, fingerprints and addresses with EntropyLab, or with Ian Coleman's tool."
 altHref: /academy/html-calculator/
-image: /og/html-calculator-en.jpg
-imageAlt: "Bitcoin 21: HTML calculator: how to use an independent tool to check what your wallet shows you"
+image: /og/html-calculator-cover.jpg
+imageAlt: "A calculator with the EntropyLab logo and dice for keys, a tree of keys growing from the words to the master fingerprint and the addresses, and two dice beside it"
 ---
 
 ## What an HTML calculator is
