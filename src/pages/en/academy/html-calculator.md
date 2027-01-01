@@ -30,7 +30,7 @@ This guide covers two free calculators. You only need one:
 | Address types | Legacy to Taproot | Legacy to native SegWit, no Taproot |
 | Master fingerprint | Yes | No |
 | Watch-only exports | xpub, zpub and the full descriptor | The account public key only |
-| Makes up randomness for you | Never | It has a random button; don't use it |
+| Makes up randomness for you | Never | It has a randomness generation button; don't use it |
 | Latest release | [v1.1.134](https://github.com/OogaBoogaX/entropylab/releases/tag/v1.1.134), December 30, 2026 | [0.5.6](https://github.com/iancoleman/bip39/releases/tag/0.5.6), August 2023 |
 
 Either one is a second opinion on your wallet. Neither shares code with your wallet, so a mistake in your wallet is very unlikely to show up as the same mistake in the calculator. EntropyLab shows more, and Ian Coleman's tool has been in use for longer. Pick the one you prefer.
