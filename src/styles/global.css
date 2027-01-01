@@ -22,6 +22,7 @@
   --header-bg: rgba(255, 255, 255, 0.82);
   --logo-filter: none;
   --up: #12a150;
+  --green-text: #0b7a3b;
   --btc: #d97706;
   --chart-grey: #8c8c8c;
   --gold: #eac30a;
@@ -48,6 +49,7 @@
   --header-bg: rgba(0, 0, 0, 0.78);
   --logo-filter: invert(1);
   --up: #2fd07a;
+  --green-text: #2fd07a;
   --btc: #f7931a;
   --chart-grey: #8a8a8a;
   --gold: #fde047;
@@ -3081,7 +3083,16 @@ button.button {
   margin-top: 18px;
 }
 
-/* The index at the top of a guide: a thin outline, no fill, links to every section. */
+/* The guide's cover picture, above the index. */
+.prose .guide-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--line);
+}
+
+/* The index at the top of a guide: a thin outline, no fill, green links to every section. */
 .prose .guide-toc {
   border: 1px solid var(--line);
   border-radius: var(--radius-small);
@@ -3114,6 +3125,7 @@ button.button {
 }
 
 .prose .guide-toc a {
+  color: var(--green-text);
   text-decoration: none;
 }
 

@@ -69,6 +69,11 @@ for (const h of headings) {
     </div>
   </section>
   <article class="container section prose">
+    {f.image && (
+      <figure class="guide-cover">
+        <img src={f.image} width="1200" height="630" alt={f.imageAlt ?? ''} decoding="async" fetchpriority="high" />
+      </figure>
+    )}
     {toc.length >= 3 && (
       <nav class="guide-toc" aria-labelledby="guide-toc-title">
         <p class="guide-toc-title" id="guide-toc-title">{ar ? 'في هذا الدليل' : 'In this guide'}</p>
