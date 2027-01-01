@@ -67,9 +67,11 @@ The SHA-256 is a fingerprint of the file: change one letter in the file and it c
 
 ## Try EntropyLab with the example
 
-Every key in these pictures comes from made-up example rolls. They are public, so never send coins to them. Use these rolls to practise on any device:
+To practise on any device, use these dice rolls. They are 100 rolls we picked as an example, and each digit is what the die showed on one roll (1 to 6), written in order:
 
 `2464634245255211354122261464541354616312611142563442261421226656115454232543345434431126641415565255`
+
+Every key in this guide's pictures comes from these rolls. They are public, so never send coins to their addresses.
 
 **1. Open the file and choose dice.** Open `entropylab.html` in the browser. It first asks you to confirm that you understand it is experimental: type the number it asks for and press **I Understand**. In the **Keys** tab, under **Key Station**, pick **Dice rolls** and turn on **Secure entry**. Secure entry puts your rolls on a keypad instead of in the page text, so fewer copies of them stay in the browser's memory.
 
