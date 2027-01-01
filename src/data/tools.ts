@@ -4,7 +4,7 @@
 
 export type Level = 'beginner' | 'intermediate' | 'advanced';
 export type Use = 'spend' | 'fast' | 'hot' | 'cold' | 'trade';
-export type Trait = 'self' | 'custodial' | 'kyc' | 'nokyc' | 'arab' | 'hard' | 'free' | 'fees' | 'oss' | 'secure' | 'l1' | 'l2';
+export type Trait = 'self' | 'shared' | 'custodial' | 'kyc' | 'nokyc' | 'arab' | 'hard' | 'free' | 'fees' | 'oss' | 'secure' | 'l1' | 'l2';
 
 export const levels: Record<Level, string> = {
   beginner: 'مبتدئ',
@@ -22,6 +22,7 @@ export const uses: Record<Use, string> = {
 
 export const traits: Record<Trait, string> = {
   self: 'لاوصائي',
+  shared: 'حفظ مشترك',
   custodial: 'وصائي',
   kyc: 'تطلب إثبات الهوية (KYC)',
   nokyc: 'بلا إثبات هوية',
@@ -39,6 +40,7 @@ export const traits: Record<Trait, string> = {
 export const glossary: { term: string; text: string }[] = [
   { term: 'لاوصائي', text: 'أنت تملك المفاتيح، ولا يستطيع أحد تجميد رصيدك.' },
   { term: 'وصائي', text: 'الشركة تملك المفاتيح وتحفظ رصيدك عندها، مثل البنك.' },
+  { term: 'حفظ مشترك', text: 'تحمل مفتاحاً واحداً من 3، والباقي عند شركتين: لا أحد يحرّك المال وحده، ولا أنت.' },
   { term: 'إثبات الهوية (KYC)', text: 'تطلب المنصة صورة هويتك ووجهك، فيرتبط اسمك بكل بيتكوين تشتريه منها.' },
   { term: 'الطبقة الأولى', text: 'شبكة البيتكوين نفسها: أعلى أمان، ورسوم أعلى للمبالغ الصغيرة.' },
   { term: 'الطبقة الثانية', text: 'البرق وما يشبهه: دفعات فورية برسوم منخفضة جداً.' },
@@ -548,7 +550,7 @@ export const groups: ToolGroup[] = [
   {
     id: 'tools-collab',
     title: 'الحفظ التعاوني',
-    text: 'للمبالغ الكبيرة لمن لا يريد أن يحمل كل المفاتيح وحده: شركة تحمل مفتاحاً واحداً في توقيعك المتعدد، وتساعدك في الإعداد والاسترجاع والتوريث، ولا تستطيع تحريك مالك وحدها. خدمات باشتراك مدفوع.',
+    text: 'للمبالغ الكبيرة لمن لا يريد أن يحمل كل المفاتيح وحده: شركة تحمل مفتاحاً واحداً في توقيعك المتعدد، وتساعدك في الإعداد والاسترجاع والتوريث، ولا تستطيع تحريك مالك وحدها. اقرأ في كل بطاقة كم مفتاحاً تحمل أنت. خدمات باشتراك مدفوع.',
     tools: [
       {
         name: 'Casa',
@@ -574,10 +576,10 @@ export const groups: ToolGroup[] = [
         name: 'The Bitcoin Adviser',
         icon: 'bitcoinadviser',
         where: 'خدمة استشارية',
-        text: 'مستشار يرافقك: خزنة من 3 مفاتيح، مفتاح معك ومفتاح مع المستشار ومفتاح مع شركة الخزنة (Unchained أو Theya)، ولا يتحرك المال إلا بمفتاحين. يكتب معك خطة توريث ويجرّبها مع عائلتك.',
+        text: 'مستشار يرافقك: مفتاح معك، ومفتاح مع المستشار، ومفتاح مع شركة الخزنة (Unchained أو Theya). لا تحرّك مالك إلا بتوقيع إحداهما، والشركتان معاً تستطيعان تحريكه بلا مفتاحك. يكتب معك خطة توريث ويجرّبها مع عائلتك.',
         level: ['intermediate', 'advanced'],
         use: ['cold'],
-        traits: ['self', 'secure', 'l1'],
+        traits: ['shared', 'secure', 'l1'],
         href: 'https://thebitcoinadviser.com/',
       },
       {

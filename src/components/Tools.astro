@@ -11,9 +11,9 @@ const iconFor = (name?: string) =>
 const featuredIcon = iconFor(featured.icon);
 const isLatin = (s: string) => /^[A-Za-z]/.test(s);
 const tagClass = (t: string) =>
-  t === 'self' || t === 'nokyc' ? 'tag tag-self' : t === 'custodial' || t === 'kyc' || t === 'hard' ? 'tag tag-custodial' : t === 'arab' ? 'tag tag-arab' : 'tag';
+  t === 'self' || t === 'nokyc' ? 'tag tag-self' : t === 'custodial' || t === 'shared' || t === 'kyc' || t === 'hard' ? 'tag tag-custodial' : t === 'arab' ? 'tag tag-arab' : 'tag';
 // Custody first, then identity checks, then who can sign up, then the rest in the order written.
-const firstTags: Tool['traits'] = ['custodial', 'self', 'kyc', 'nokyc', 'arab', 'hard'];
+const firstTags: Tool['traits'] = ['custodial', 'shared', 'self', 'kyc', 'nokyc', 'arab', 'hard'];
 const rank = (t: Tool['traits'][number]) => (firstTags.includes(t) ? firstTags.indexOf(t) : firstTags.length);
 const sortTraits = (list: Tool['traits']) => [...list].sort((a, b) => rank(a) - rank(b));
 ---
