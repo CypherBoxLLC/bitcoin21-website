@@ -1,5 +1,7 @@
 // The rules of an order, with nothing that needs Cloudflare to run, so `npm test` can check them:
 // what a valid request is, what it costs, how dollars become satoshis, and what the two emails say.
+// An order carries the language of the form it came from ('ar' or 'en'). The client hears back in
+// that language; the team's email is always in Arabic and says when the client wrote in English.
 
 import { renderEmail } from './email.js';
 
@@ -14,6 +16,12 @@ export const SERVICE_NAMES = {
   written: 'سؤال مكتوب',
   session: 'جلسة مباشرة',
   setup: 'جلسة إعداد محافظ',
+};
+
+const SERVICE_NAMES_EN = {
+  written: 'Written question',
+  session: 'Live session',
+  setup: 'Wallet setup session',
 };
 
 export const PAY_NAMES = {
@@ -39,7 +47,7 @@ const EMAIL = /^[^\s@<>"',;:\\]+@[^\s@<>"',;:\\]+\.[^\s@<>"',;:\\]{2,}$/;
  * Reads the submitted form. Returns { order } or { error }, where error is a short English word
  * for the log: the visitor only ever sees the general problem page.
  */
-export function parseOrder(fields) {
+export function parseOrder(fields, lang = 'ar') {
   const get = (name) => String(fields[name] ?? '').trim();
 
   // Bots fill every field they find. People never see this one.
@@ -65,7 +73,7 @@ export function parseOrder(fields) {
     if (!Number.isInteger(hours) || hours < min || hours > MAX_HOURS) return { error: 'hours' };
   }
 
-  return { order: { service, pay, email, details, hours, usd: PRICES[service] * hours } };
+  return { order: { service, pay, email, details, hours, usd: PRICES[service] * hours, lang: lang === 'en' ? 'en' : 'ar' } };
 }
 
 /** A short order number the client and the team can both quote, without letters that look alike. */
@@ -101,8 +109,13 @@ export function invoiceSats(invoice) {
 
 export const formatSats = (sats) => sats.toLocaleString('en-US');
 
-/** "سؤال مكتوب" or "جلسة مباشرة، 2 ساعة". */
+/** "سؤال مكتوب" or "جلسة مباشرة، ساعتان", and in English "Live session, 2 hours". */
 export function serviceLine(order) {
+  if (order.lang === 'en') {
+    const name = SERVICE_NAMES_EN[order.service];
+    if (order.service === 'written') return name;
+    return `${name}, ${order.hours} ${order.hours === 1 ? 'hour' : 'hours'}`;
+  }
   const name = SERVICE_NAMES[order.service];
   if (order.service === 'written') return name;
   return order.hours === 1 ? `${name}، ساعة واحدة` : order.hours === 2 ? `${name}، ساعتان` : `${name}، ${order.hours} ساعات`;
@@ -173,6 +186,9 @@ export const amountWords = (usd) => (usd === 50 ? '50 دولاراً' : `${usd} 
 
 /** The message to the team, with the client's own words. */
 export function teamEmail(order, ref, invoice, usdt, onchain) {
+  const en = order.lang === 'en';
+  // The team reads Arabic, whatever language the client used.
+  order = { ...order, lang: 'ar' };
   const parts = [
     { h: 'طلب جديد' },
     {
@@ -182,6 +198,7 @@ export function teamEmail(order, ref, invoice, usdt, onchain) {
         ['المبلغ', `$${order.usd}`, 'ltr'],
         ['طريقة الدفع', PAY_NAMES[order.pay]],
         ['بريد العميل', order.email, 'ltr'],
+        ...(en ? [['لغة العميل', 'الإنجليزية: كتب من الموقع الإنجليزي، فردّ عليه بالإنجليزية']] : []),
       ],
     },
   ];
@@ -218,6 +235,7 @@ export function teamEmail(order, ref, invoice, usdt, onchain) {
  * the form, so this message must not be usable to send a stranger words of someone's choosing.
  */
 export function clientEmail(order, ref, invoice, teamAddress, usdt, onchain) {
+  if (order.lang === 'en') return clientEmailEn(order, ref, invoice, teamAddress, usdt, onchain);
   const pay = {
     lightning: () => [
       { p: `ادفع ${formatSats(invoice.sats)} ساتوشي بهذه الفاتورة من أي محفظة برق:` },
@@ -257,4 +275,48 @@ export function clientEmail(order, ref, invoice, teamAddress, usdt, onchain) {
     { small: `إذا لم تكن أنت من أرسل هذا الطلب، تجاهل الرسالة أو أخبرنا على ${teamAddress}` },
   ];
   return { subject: `طلبك عند بيتكوين 21: ${ref}`, ...renderEmail(parts) };
+}
+
+/** The client's copy for an order sent from the English site. It says the same as the Arabic one. */
+function clientEmailEn(order, ref, invoice, teamAddress, usdt, onchain) {
+  const after = { p: 'Once you have paid, we start on your request and write to you at this address.' };
+  const pay = {
+    lightning: () => [
+      { p: `Pay ${formatSats(invoice.sats)} sats with this invoice from any Lightning wallet:` },
+      { code: invoice.pr },
+      ...(invoice.page ? [{ button: ['Open the invoice with a QR code', invoice.page] }] : []),
+      after,
+    ],
+    'lightning-later': () => [{ p: 'We will send you the Lightning invoice in our reply to this address within 48 hours.' }],
+    onchain: () => [
+      { p: `Send ${formatSats(onchain.sats)} sats (${onchain.btc} BTC) to this address on the main Bitcoin network:` },
+      { code: onchain.address },
+      ...(onchain.page ? [{ button: ['Open the address with a QR code', onchain.page] }] : []),
+      after,
+    ],
+    usdt: () => [
+      { p: `Send ${usdt.amount} USDT on the Tron network (TRC-20) to this address:` },
+      { code: usdt.address },
+      { p: 'Send exactly this amount: it is how we know the payment is for your order.' },
+      { small: 'Tron network only: if you send on another network, the money is lost. If your platform takes its withdrawal fee out of the amount, add the fee so the full amount reaches us.' },
+      after,
+    ],
+    card: () => [{ p: 'Pay by card with this button, and type this same email address on the payment page.' }, { button: ['Pay by card', cardLinkFor(order)] }],
+    address: () => [{ p: 'We will send you the payment address at this email address within 48 hours.' }],
+    ask: () => [{ p: 'We will reply within 48 hours. This reply is free, and you pay nothing before it.' }],
+  }[payState(order, invoice, usdt, onchain)]();
+  const parts = [
+    { h: 'We have your request' },
+    {
+      rows: [
+        ['Order number', ref, 'ltr'],
+        ['Service', serviceLine(order)],
+        ['Amount', `$${order.usd}`, 'ltr'],
+      ],
+    },
+    ...pay,
+    { small: 'Never send us your recovery phrase or any password. We will never ask for them.' },
+    { small: `If you did not send this request, ignore this message or tell us at ${teamAddress}` },
+  ];
+  return { subject: `Your request with Bitcoin 21: ${ref}`, ...renderEmail(parts, 'en') };
 }

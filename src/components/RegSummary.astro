@@ -2,23 +2,34 @@
 // The home page summary of the regulation page: every Arab country as a tile coloured by its zone.
 // Each tile opens that country on /regulation/.
 import SectionHead from './SectionHead.astro';
-import { countries, REVIEWED } from '../data/regulation';
-import { etfNote, zones } from '../data/regulation-types';
+import { countries } from '../data/regulation';
+import { countryText, regLabels, reviewed } from '../data/regulation-en';
+import { pathFor, type Lang } from '../data/site';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'ar' } = Astro.props;
+const ar = lang === 'ar';
+const { zones, etfNote } = regLabels(lang);
+const page = pathFor(lang, '/regulation/');
 
 const arab = countries.filter((c) => c.region !== 'world' && c.id !== 'ir');
-const short = { green: 'خضراء', grey: 'رمادية', red: 'حمراء' } as const;
+const short = ar ? ({ green: 'خضراء', grey: 'رمادية', red: 'حمراء' } as const) : ({ green: 'Green', grey: 'Grey', red: 'Red' } as const);
 ---
 <section class="container section" id="regulation">
   <SectionHead
     no="02"
-    label="القوانين"
-    lead={`موقف كل دولة عربية من التداول والتعدين، وكيف تتعامل البنوك، ومن يرخّص المنصات. آخر مراجعة: ${REVIEWED.ar}.`}
-    link={{ href: '/regulation/', text: 'كل الدول والمصادر' }}
+    label={ar ? 'القوانين' : 'Regulation'}
+    lead={ar
+      ? `موقف كل دولة عربية من التداول والتعدين، وكيف تتعامل البنوك، ومن يرخّص المنصات. آخر مراجعة: ${reviewed(lang)}.`
+      : `Where every Arab country stands on trading and mining, how banks deal with it, and who licenses platforms. Last reviewed: ${reviewed(lang)}.`}
+    link={{ href: page, text: ar ? 'كل الدول والمصادر' : 'All countries and sources' }}
   />
   <div class="reg-tiles">
     {arab.map((c) => (
-      <a class="reg-tile" href={`/regulation/#${c.id}`}>
-        <span>{c.ar}</span>
+      <a class="reg-tile" href={`${page}#${c.id}`}>
+        <span>{countryText(c, lang).name}</span>
         <span class={`reg-tile-zone zone-${c.zone}`}><span class="zone-dot"></span>{short[c.zone]}</span>
       </a>
     ))}
@@ -28,5 +39,5 @@ const short = { green: 'خضراء', grey: 'رمادية', red: 'حمراء' } a
       <span class={`zone-${z}`}><span class="zone-dot"></span>{zones[z].label}: {zones[z].text}</span>
     ))}
   </p>
-  <p class="reg-etf-home"><span class="strong">{etfNote.label}:</span> {etfNote.short} <a class="text-link" href="/regulation/#etf">لماذا؟</a></p>
+  <p class="reg-etf-home"><span class="strong">{etfNote.label}:</span> {etfNote.short} <a class="text-link" href={`${page}#etf`}>{ar ? 'لماذا؟' : 'Why?'}</a></p>
 </section>

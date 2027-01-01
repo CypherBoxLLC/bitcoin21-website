@@ -1,0 +1,155 @@
+---
+// Bitcoin rules by country: where you can buy through a licensed platform, where it is a grey
+// area, and where it is banned. Facts and sources are in src/data/regulation.ts, the English
+// words in src/data/regulation-en.ts. Shared by /regulation/ and /en/regulation/.
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../SectionHead.astro';
+import RegCard from '../RegCard.astro';
+import { SITE, altFor, type Lang } from '../../data/site';
+import { countries } from '../../data/regulation';
+import { regions, type Zone } from '../../data/regulation-types';
+import { regLabels, reviewed, standardsFor } from '../../data/regulation-en';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ar = lang === 'ar';
+const { zones, etfNote, regions: regionNames } = regLabels(lang);
+
+const zoneOrder: Zone[] = ['green', 'grey', 'red'];
+const byRegion = regions.map((r, i) => ({
+  ...r,
+  label: regionNames[r.id],
+  no: String(i + 2).padStart(2, '0'),
+  list: countries
+    .filter((c) => c.region === r.id)
+    .sort((a, b) => zoneOrder.indexOf(a.zone) - zoneOrder.indexOf(b.zone)),
+}));
+const nextNo = (n: number) => String(regions.length + 1 + n).padStart(2, '0');
+
+const c = {
+  ar: {
+    title: 'قوانين البيتكوين في بلدك | بيتكوين 21',
+    description: 'هل يحق لك شراء البيتكوين في بلدك؟ دليل واضح لقوانين الخليج ومصر والمشرق وشمال أفريقيا: الشراء والتعدين وتعامل البنوك، مع المصادر الرسمية.',
+    image: '/og/regulation.jpg',
+    imageAlt: 'قوانين البيتكوين في بلدك: منطقة خضراء ورمادية وحمراء',
+    reviewed: `آخر مراجعة: ${reviewed(lang)}`,
+    h1: 'قوانين البيتكوين في بلدك.',
+    lead: 'قبل أن تشتري أو تعدّن، اعرف ما يسمح به بلدك. جمعنا موقف كل دولة عربية وأهم الأسواق العالمية من التداول والتعدين، وكيف تتعامل البنوك، ومن يرخّص المنصات، مع رابط لكل مصدر.',
+    howLabel: 'كيف تقرأ الصفحة',
+    howTitle: 'ثلاث مناطق، لكل منها لون.',
+    etfTitle: 'صناديق البيتكوين مثل IBIT',
+    countries: (n: number) => `${n} دول`,
+    standardsLabel: 'المعايير الدولية',
+    standardsTitle: 'المعايير التي تبني عليها الدول قوانينها.',
+    dutyLabel: 'مسؤوليتنا',
+    dutyTitle: 'نعلّم البيتكوين ضمن القانون.',
+    commitments: [
+      'نشرح القانون كما هو في كل بلد، ولا نعلّم طرقاً للالتفاف عليه.',
+      'حين نذكر منصة، نذكر من يرخّصها وفي أي بلد.',
+      'نعلّم الحفظ الذاتي لأنه يضع مفاتيحك في يدك، لا في يد طرف آخر.',
+      'نراجع هذه الصفحة كل 3 أشهر، ونصحح أي خطأ يصلنا خلال أيام.',
+    ],
+    beforeLabel: 'قبل أي قرار',
+    beforeTitle: 'هذه الصفحة للتعليم، وليست استشارة قانونية.',
+    beforeText: 'القوانين تتغير بسرعة. راجع الجهة الرسمية في بلدك، واستشر محامياً مرخّصاً قبل أن تتخذ قراراً. وإذا وجدت خطأ أو تحديثاً، راسلنا وسنصححه.',
+    fixSubject: 'تصحيح في صفحة القوانين',
+    fixButton: 'أرسل تصحيحاً',
+  },
+  en: {
+    title: 'Bitcoin rules in your country | Bitcoin 21',
+    description: 'Are you allowed to buy Bitcoin in your country? A clear guide to the rules in the Gulf, Egypt, the Levant and North Africa: buying, mining and how banks deal with it, with the official sources.',
+    image: '/og/regulation-en.jpg',
+    imageAlt: 'Bitcoin rules in your country: green, grey and red zones',
+    reviewed: `Last reviewed: ${reviewed(lang)}`,
+    h1: 'Bitcoin rules in your country.',
+    lead: 'Before you buy or mine, know what your country allows. We gathered where every Arab country and the main world markets stand on trading and mining, how banks deal with it and who licenses platforms, with a link to every source.',
+    howLabel: 'How to read this page',
+    howTitle: 'Three zones, each with its own colour.',
+    etfTitle: 'Bitcoin funds such as IBIT',
+    countries: (n: number) => `${n} countries`,
+    standardsLabel: 'International standards',
+    standardsTitle: 'The standards countries build their laws on.',
+    dutyLabel: 'Our responsibility',
+    dutyTitle: 'We teach Bitcoin within the law.',
+    commitments: [
+      'We explain the law as it stands in each country, and we never teach ways around it.',
+      'When we name a platform, we say who licenses it and in which country.',
+      "We teach self-custody because it puts your keys in your hands, not in someone else's.",
+      'We review this page every 3 months, and fix any mistake sent to us within days.',
+    ],
+    beforeLabel: 'Before any decision',
+    beforeTitle: 'This page is for education. It is not legal advice.',
+    beforeText: 'Laws change quickly. Check with the official body in your country, and talk to a licensed lawyer before you decide. If you find a mistake or an update, write to us and we will fix it.',
+    fixSubject: 'Correction to the regulation page',
+    fixButton: 'Send a correction',
+  },
+}[lang];
+---
+<Base lang={lang} title={c.title} description={c.description} altHref={altFor(lang, '/regulation/')} image={c.image} imageAlt={c.imageAlt}>
+  <section class="page-head">
+    <div class="container page-head-inner">
+      <p class="eyebrow"><span class="live-dot"></span>{c.reviewed}</p>
+      <h1 class="page-title">{c.h1}</h1>
+      <p class="lead">{c.lead}</p>
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead no="01" label={c.howLabel} title={c.howTitle} />
+    <div class="zone-legend">
+      {zoneOrder.map((z) => (
+        <div class="card">
+          <span class={`zone-tag zone-${z}`}><span class="zone-dot"></span>{zones[z].label}</span>
+          <p class="muted">{zones[z].text}</p>
+        </div>
+      ))}
+    </div>
+    <div class="etf-note" id="etf">
+      <p class="etf-title">{c.etfTitle}</p>
+      <p class="muted">{etfNote.long}</p>
+    </div>
+  </section>
+
+  {byRegion.map((r) => (
+    <section class="container section" id={`region-${r.id}`}>
+      <SectionHead no={r.no} label={c.countries(r.list.length)} title={r.label} />
+      <div class="reg-grid">
+        {r.list.map((country) => <RegCard c={country} lang={lang} />)}
+      </div>
+    </section>
+  ))}
+
+  <section class="container section">
+    <SectionHead no={nextNo(0)} label={c.standardsLabel} title={c.standardsTitle} />
+    <div class="cards cards-3">
+      {standardsFor(lang).map((s) => (
+        <a class="card card-link" href={s.url} rel="noopener">
+          <span class="label latin">{s.body}</span>
+          <h3>{s.name}</h3>
+          <p class="muted">{s.text}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead no={nextNo(1)} label={c.dutyLabel} title={c.dutyTitle} />
+    <div class="split">
+      <div class="panel">
+        <ul class="commit-list">
+          {c.commitments.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+      <div class="panel">
+        <p class="label">{c.beforeLabel}</p>
+        <p class="panel-title">{c.beforeTitle}</p>
+        <p class="muted">{c.beforeText}</p>
+        <p class="actions">
+          <a class="button button-outline" href={`mailto:${SITE.email}?subject=${encodeURIComponent(c.fixSubject)}`}>{c.fixButton}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

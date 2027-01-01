@@ -76,6 +76,46 @@ const cards = [
     ],
   },
   {
+    file: 'home-en',
+    en: true,
+    eyebrow: 'Independent since 2022',
+    title: 'The leading Arabic source for Bitcoin news and technology',
+    sub: 'Neutral news, in-depth research and a free academy in Arabic.',
+    stats: [
+      ['13.5M', 'impressions on X'],
+      ['343', 'free lessons'],
+      ['11.4K', 'followers on X'],
+    ],
+  },
+  {
+    file: 'regulation-en',
+    en: true,
+    eyebrow: 'Regulation',
+    title: 'Bitcoin rules in your country.',
+    sub: 'The Gulf, Egypt, the Levant and North Africa: buying, mining and how banks deal with it, with the official sources.',
+    zones: [
+      ['green', 'Green zone'],
+      ['grey', 'Grey zone'],
+      ['red', 'Red zone'],
+    ],
+  },
+  {
+    file: 'consulting-en',
+    en: true,
+    eyebrow: 'Consulting',
+    title: 'Private consulting with the Bitcoin 21 team.',
+    sub: 'Mining, self-custody, inheritance planning and accepting bitcoin payments.',
+    chips: ['We reply within 48 hours', 'In Arabic or English'],
+  },
+  {
+    file: 'about-en',
+    en: true,
+    eyebrow: 'About us',
+    title: 'Teaching Bitcoin in Arabic since 2018.',
+    // Non-breaking spaces keep the name on one line.
+    sub: 'An independent team: neutral news, research, and series with Dr.\u00a0Saifedean\u00a0Ammous.',
+  },
+  {
     file: 'sponsors-en',
     en: true,
     eyebrow: 'For companies and sponsors',

@@ -1,0 +1,61 @@
+---
+// Where the order form sends the client when the order could not be taken: a field was wrong,
+// too many orders came at once, or our email could not be sent. Nothing was charged.
+// Shared by /consulting/order/problem/ and /en/consulting/order/problem/.
+import Base from '../../layouts/Base.astro';
+import Icon from '../Icon.astro';
+import { SITE, altFor, pathFor, type Lang } from '../../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const c = {
+  ar: {
+    title: 'لم يصلنا طلبك | بيتكوين 21',
+    description: 'لم ننجح في استلام طلب الاستشارة. راسلنا بالبريد.',
+    image: '/og/consulting.jpg',
+    imageAlt: 'استشارة خاصة من فريق بيتكوين 21',
+    eyebrow: 'الاستشارات',
+    h1: 'لم يصلنا طلبك.',
+    lead: 'لم ننجح في استلام الطلب هذه المرة، ولم تدفع شيئاً. جرّب مرة ثانية بعد دقيقة، أو راسلنا بالبريد مباشرة.',
+    back: 'ارجع إلى النموذج',
+    copy: 'انسخ البريد',
+  },
+  en: {
+    title: 'Your request did not reach us | Bitcoin 21',
+    description: 'We could not take your consulting request. Write to us by email.',
+    image: '/og/consulting-en.jpg',
+    imageAlt: 'Private consulting with the Bitcoin 21 team',
+    eyebrow: 'Consulting',
+    h1: 'Your request did not reach us.',
+    lead: 'We could not take your request this time, and you have not paid anything. Try again in a minute, or write to us by email.',
+    back: 'Back to the form',
+    copy: 'Copy email',
+  },
+}[lang];
+---
+<Base
+  lang={lang}
+  altHref={altFor(lang, '/consulting/order/problem/')}
+  title={c.title}
+  description={c.description}
+  image={c.image}
+  imageAlt={c.imageAlt}
+  scripts={['/js/copy-mail.js']}
+  noindex
+>
+  <section class="page-head">
+    <div class="container page-head-inner">
+      <p class="eyebrow"><a href={pathFor(lang, '/consulting/')}>{c.eyebrow}</a></p>
+      <h1 class="page-title">{c.h1}</h1>
+      <p class="lead">{c.lead}</p>
+      <p class="actions">
+        <a class="button" href={pathFor(lang, '/consulting/order/')}>{c.back} <Icon name="arrow" class="icon-forward" /></a>
+        <a class="text-link latin" dir="ltr" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <button class="copy-mail" type="button" data-copy={SITE.email} hidden><Icon name="copy" /> <span>{c.copy}</span></button>
+      </p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,42 @@
+---
+// The page shown for an address that does not exist. Cloudflare serves the nearest 404 page,
+// so a missing address under /en/ gets the English one.
+import Base from '../../layouts/Base.astro';
+import { pathFor, type Lang } from '../../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = {
+  ar: {
+    title: 'الصفحة غير موجودة | بيتكوين 21',
+    description: 'هذه الصفحة غير موجودة.',
+    h1: 'الصفحة غير موجودة.',
+    lead: 'ربما تغيّر عنوانها عندما أعدنا بناء الموقع.',
+    home: 'الصفحة الرئيسية',
+    academy: 'الأكاديمية',
+  },
+  en: {
+    title: 'Page not found | Bitcoin 21',
+    description: 'This page does not exist.',
+    h1: 'Page not found.',
+    lead: 'Its address may have changed when we rebuilt the site.',
+    home: 'Home page',
+    academy: 'Academy',
+  },
+}[lang];
+---
+<Base lang={lang} title={c.title} description={c.description} altHref={lang === 'ar' ? '/en/' : '/'} noindex>
+  <section class="page-head">
+    <div class="container page-head-inner">
+      <p class="eyebrow mono" dir="ltr">404</p>
+      <h1 class="page-title">{c.h1}</h1>
+      <p class="lead">{c.lead}</p>
+      <p class="actions">
+        <a class="button" href={pathFor(lang, '/')}>{c.home}</a>
+        <a class="button button-outline" href={pathFor(lang, '/academy/')}>{c.academy}</a>
+      </p>
+    </div>
+  </section>
+</Base>

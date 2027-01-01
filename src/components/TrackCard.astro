@@ -7,8 +7,9 @@ import type { Track } from '../data/academy';
 
 interface Props {
   track: Track;
+  lang?: 'ar' | 'en';
 }
-const { track } = Astro.props;
+const { track, lang = 'ar' } = Astro.props;
 const pictures = import.meta.glob<{ default: ImageMetadata }>('../assets/*.jpg', { eager: true });
 const picture = track.image ? pictures[`../assets/${track.image}.jpg`]?.default : undefined;
 ---
@@ -22,6 +23,6 @@ const picture = track.image ? pictures[`../assets/${track.image}.jpg`]?.default 
   <span class="track-body">
     <span class="track-title">{track.title}</span>
     <span class="track-text muted">{track.text}</span>
-    <span class="track-count">{track.count} · يوتيوب</span>
+    <span class="track-count">{lang === 'ar' ? `${track.count} · يوتيوب` : `${track.count} · YouTube, in Arabic`}</span>
   </span>
 </a>

@@ -32,12 +32,18 @@ export const nav = {
     { label: 'من نحن', href: '/about/' },
   ],
   en: [
-    { label: 'Academy', href: '/academy/' },
-    { label: 'Consulting', href: '/consulting/' },
+    { label: 'Academy', href: '/en/academy/' },
+    { label: 'Consulting', href: '/en/consulting/' },
+    { label: 'Regulation', href: '/en/regulation/' },
     { label: 'Sponsors', href: '/en/sponsors/' },
-    { label: 'About', href: '/about/' },
+    { label: 'About', href: '/en/about/' },
   ],
 };
+
+/** The same page in the given language: the English site is the Arabic one with /en in front. */
+export const pathFor = (lang: Lang, path: string) => (lang === 'en' ? `/en${path}` : path);
+/** The other language's copy of an Arabic path, for the language switch. */
+export const altFor = (lang: Lang, path: string) => (lang === 'en' ? path : `/en${path}`);
 
 /** What we cover, the same four rows as the sponsor kit. */
 export const coverage = {
@@ -80,6 +86,32 @@ export const team = {
       name: 'الدكتور مجد',
       role: 'التسويق والتواصل',
       text: 'طبيب، ويدير قسم التسويق والتواصل الاجتماعي في بيتكوين 21.',
+    },
+  ],
+  en: [
+    {
+      id: 'basem',
+      name: 'Basem',
+      role: 'Founder',
+      text: 'A power systems engineer and the designer of the Cypher Box wallet app. He works in network engineering, digital security, education and open-source development.',
+    },
+    {
+      id: 'nasser',
+      name: 'Nasser',
+      role: 'Co-founder',
+      text: 'More than 4 years of experience in Bitcoin: self-custody, managing transactions and making educational content.',
+    },
+    {
+      id: 'sooly',
+      name: 'Sooly',
+      role: 'Business adviser',
+      text: 'Founder of NeoWealth, which helps high-net-worth individuals, family offices and companies in the Middle East and Africa use Bitcoin.',
+    },
+    {
+      id: 'majd',
+      name: 'Dr. Majd',
+      role: 'Marketing and communications',
+      text: 'A medical doctor who runs marketing and social media at Bitcoin 21.',
     },
   ],
 };

@@ -1,0 +1,49 @@
+---
+// The tools we recommend: a page of its own under the academy, so the academy page stays about lessons.
+// Shared by /academy/tools/ and /en/academy/tools/.
+import Base from '../../layouts/Base.astro';
+import Tools from '../Tools.astro';
+import { altFor, pathFor, type Lang } from '../../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = {
+  ar: {
+    title: 'أدوات ومنصات ومنتجات ننصحك بالبحث فيها: محافظ وأجهزة توقيع | بيتكوين 21',
+    description: 'من أول بيتكوين تشتريه إلى مدخرات عائلتك: منصات ومحافظ برق ومحافظ ساخنة وأجهزة توقيع وتوقيع متعدد وعقد، مصنّفة حسب المستوى والاستخدام. لا نأخذ أي عمولة.',
+    imageAlt: 'حاسوب وهاتف عليه تطبيقات المحافظ، وجهاز توقيع ولوح فولاذي للكلمات ونرد',
+    eyebrow: 'الأكاديمية',
+    h1: 'أدوات ومنصات ومنتجات ننصحك بالبحث فيها.',
+    lead: 'من أول بيتكوين تشتريه إلى مدخرات عائلتك. صنّفنا كل أداة حسب المستوى والاستخدام، ولا نأخذ أي عمولة من هذه الشركات.',
+  },
+  en: {
+    title: 'Tools, platforms and products we suggest you look into: wallets and signing devices | Bitcoin 21',
+    description: "From the first bitcoin you buy to your family's savings: platforms, Lightning wallets, hot wallets, signing devices, multisig and nodes, sorted by level and use. We take no commission.",
+    imageAlt: 'A computer and a phone with wallet apps, a signing device, a steel plate for the words, and dice',
+    eyebrow: 'Academy',
+    h1: 'Tools, platforms and products we suggest you look into.',
+    lead: "From the first bitcoin you buy to your family's savings. We sorted every tool by level and use, and we take no commission from these companies.",
+  },
+}[lang];
+---
+<Base
+  lang={lang}
+  title={c.title}
+  description={c.description}
+  altHref={altFor(lang, '/academy/tools/')}
+  image="/og/tools-cover.jpg"
+  imageAlt={c.imageAlt}
+  scripts={['/js/tools.js']}
+>
+  <section class="page-head">
+    <div class="container page-head-inner">
+      <p class="eyebrow"><span class="live-dot"></span><a href={pathFor(lang, '/academy/')}>{c.eyebrow}</a></p>
+      <h1 class="page-title">{c.h1}</h1>
+      <p class="lead">{c.lead}</p>
+    </div>
+  </section>
+
+  <Tools lang={lang} />
+</Base>

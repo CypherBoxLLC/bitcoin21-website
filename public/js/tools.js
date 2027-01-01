@@ -10,6 +10,7 @@
   var count = box.querySelector('[data-tool-count]');
   var empty = box.querySelector('[data-tool-empty]');
   var state = { level: '', use: '' };
+  var en = document.documentElement.lang === 'en';
 
   function has(list, value) {
     return !value || (' ' + list + ' ').indexOf(' ' + value + ' ') !== -1;
@@ -30,7 +31,7 @@
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     var filtered = state.level || state.use;
-    count.textContent = filtered ? 'تظهر ' + shown + ' من ' + cards.length + ' أداة.' : '';
+    count.textContent = !filtered ? '' : en ? 'Showing ' + shown + ' of ' + cards.length + ' tools.' : 'تظهر ' + shown + ' من ' + cards.length + ' أداة.';
     empty.hidden = shown > 0;
   }
 

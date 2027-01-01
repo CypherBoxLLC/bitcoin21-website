@@ -8,13 +8,19 @@
 //
 // If the team's email cannot be sent, the order is refused and the client is told to write to us,
 // so that no one pays for an order we never received.
+//
+// The English form posts to /api/order?lang=en. Its client then sees the English pages under /en/
+// and gets the English email; anything else is treated as the Arabic form.
 
 import { makeInvoice, makeOnchain } from './lightning.js';
 import { cardLinkFor, clientEmail, formatSats, newRef, parseOrder, payState, serviceLine, teamEmail, usdtFor } from './order.js';
 
-const FORM_PAGE = '/consulting/order/';
-const RESULT_PAGE = '/consulting/order/result/';
-const PROBLEM_PAGE = '/consulting/order/problem/';
+const PAGES = {
+  ar: { form: '/consulting/order/', result: '/consulting/order/result/', problem: '/consulting/order/problem/' },
+  en: { form: '/en/consulting/order/', result: '/en/consulting/order/result/', problem: '/en/consulting/order/problem/' },
+};
+/** The language of the form that posted, from the address it posted to. */
+export const langOf = (url) => (url.searchParams.get('lang') === 'en' ? 'en' : 'ar');
 const MAX_BODY = 20_000;
 
 const seeOther = (url, path) =>
@@ -22,10 +28,12 @@ const seeOther = (url, path) =>
 
 async function handleOrder(request, env, fetcher) {
   const url = new URL(request.url);
-  if (request.method !== 'POST') return seeOther(url, FORM_PAGE);
+  const lang = langOf(url);
+  const pages = PAGES[lang];
+  if (request.method !== 'POST') return seeOther(url, pages.form);
   const problem = (why) => {
     console.log(`order refused: ${why}`);
-    return seeOther(url, PROBLEM_PAGE);
+    return seeOther(url, pages.problem);
   };
 
   // Only our own form may post here, and only a small form.
@@ -41,7 +49,7 @@ async function handleOrder(request, env, fetcher) {
 
   const body = await request.text();
   if (body.length > MAX_BODY) return problem('size');
-  const { order, error } = parseOrder(Object.fromEntries(new URLSearchParams(body)));
+  const { order, error } = parseOrder(Object.fromEntries(new URLSearchParams(body)), lang);
   if (error) return problem(error);
 
   const ref = newRef();
@@ -79,7 +87,8 @@ async function handleOrder(request, env, fetcher) {
   // The client's copy is a convenience: the result page already shows everything.
   let mailed = false;
   try {
-    await env.CLIENT_MAIL.send({ from, to: order.email, replyTo: env.TEAM_EMAIL, ...clientEmail(order, ref, invoice, env.TEAM_EMAIL, usdt, onchain) });
+    const clientFrom = { ...from, name: order.lang === 'en' ? 'Bitcoin 21' : from.name };
+    await env.CLIENT_MAIL.send({ from: clientFrom, to: order.email, replyTo: env.TEAM_EMAIL, ...clientEmail(order, ref, invoice, env.TEAM_EMAIL, usdt, onchain) });
     mailed = true;
   } catch (e) {
     // Only the error code: the message could carry the client's address.
@@ -95,8 +104,9 @@ async function handleOrder(request, env, fetcher) {
  * order's values into the marked places as plain text, never as HTML.
  */
 async function resultPage(url, env, order, ref, { invoice, usdt, onchain }, mailed) {
-  const template = await env.ASSETS.fetch(new Request(new URL(RESULT_PAGE, url)));
-  if (!template.ok) return seeOther(url, PROBLEM_PAGE);
+  const pages = PAGES[order.lang];
+  const template = await env.ASSETS.fetch(new Request(new URL(pages.result, url)));
+  if (!template.ok) return seeOther(url, pages.problem);
 
   const states = new Set(['order', payState(order, invoice, usdt, onchain), mailed ? 'mailed' : 'not-mailed']);
   if (invoice?.page || onchain?.page) states.add('qr');
@@ -121,6 +131,13 @@ async function resultPage(url, env, order, ref, { invoice, usdt, onchain }, mail
   };
 
   const page = new HTMLRewriter()
+    // The language switch in the header leads to the other language's empty result page, which
+    // would hide this order's payment details. The order was made in one language: drop the switch.
+    .on('header a.pill-ghost[lang]', {
+      element(el) {
+        el.remove();
+      },
+    })
     .on('[data-show]', {
       element(el) {
         if (el.getAttribute('data-show').split(' ').some((s) => states.has(s))) el.removeAttribute('hidden');
@@ -161,7 +178,8 @@ export default {
         return await handleOrder(request, env, fetch);
       } catch (e) {
         console.log(`order failed: ${e.message}`);
-        return seeOther(new URL(request.url), PROBLEM_PAGE);
+        const url = new URL(request.url);
+        return seeOther(url, PAGES[langOf(url)].problem);
       }
     }
     // Anything else under /api/ does not exist: let the static site answer with its 404 page.

@@ -1,0 +1,107 @@
+---
+// Who we are: the mission, the team and where to find us. Shared by /about/ and /en/about/.
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../SectionHead.astro';
+import Icon from '../Icon.astro';
+import { SITE, altFor, channels, pathFor, team, type Lang } from '../../data/site';
+import basem from '../../assets/team-basem.jpg';
+import nasser from '../../assets/team-nasser.jpg';
+import sooly from '../../assets/team-sooly.jpg';
+import majd from '../../assets/team-majd.jpg';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ar = lang === 'ar';
+const photos: Record<string, ImageMetadata | undefined> = { basem, nasser, sooly, majd };
+
+const c = {
+  ar: {
+    title: 'من نحن | بيتكوين 21',
+    description: 'فريق عربي مستقل يعلّم البيتكوين منذ 2018: أخبار بحياد، وأبحاث عميقة، وسلاسل مع د. سيف الدين عمّوص، وكتاب معيار البيتكوين بالعربي.',
+    image: '/og/about.jpg',
+    imageAlt: 'بيتكوين 21: نعلّم البيتكوين باللغة العربية منذ 2018',
+    eyebrow: 'من نحن',
+    h1: 'نعلّم البيتكوين باللغة العربية منذ 2018.',
+    lead: 'بيتكوين 21 مبادرة تطوعية وشركة تعليمية وإعلامية واستشارية في كل ما يخص البيتكوين. نتحقق من كل خبر من أكثر من مصدر قبل أن ننشره، ونترجم بلغة عربية واضحة تناسب القارئ العربي وثقافته.',
+    photo: (name: string) => `صورة ${name}`,
+    channelsLabel: 'قنواتنا وتواصل معنا',
+    channelsTitle: 'تجدنا حيث تتابع.',
+    writeLabel: 'راسلنا',
+    writeTitle: 'للاستشارات والرعاية وكل ما عدا ذلك.',
+    consulting: 'الاستشارات',
+    sponsors: 'الرعاية',
+  },
+  en: {
+    title: 'About us | Bitcoin 21',
+    description: 'An independent Arab team teaching Bitcoin since 2018: neutral news, in-depth research, series with Dr. Saifedean Ammous, and The Bitcoin Standard in Arabic.',
+    image: '/og/about-en.jpg',
+    imageAlt: 'Bitcoin 21: teaching Bitcoin in Arabic since 2018',
+    eyebrow: 'About us',
+    h1: 'Teaching Bitcoin in Arabic since 2018.',
+    lead: 'Bitcoin 21 is a volunteer initiative and a Bitcoin education, media and consulting company. We check every story against more than one source before we publish it, and we translate into clear Arabic that suits Arab readers and their culture.',
+    photo: (name: string) => `Photo of ${name}`,
+    channelsLabel: 'Our channels and contact',
+    channelsTitle: 'Find us wherever you follow.',
+    writeLabel: 'Write to us',
+    writeTitle: 'For consulting, sponsorship and everything else.',
+    consulting: 'Consulting',
+    sponsors: 'Sponsors',
+  },
+}[lang];
+---
+<Base lang={lang} title={c.title} description={c.description} altHref={altFor(lang, '/about/')} image={c.image} imageAlt={c.imageAlt}>
+  <section class="page-head">
+    <div class="container page-head-inner">
+      <p class="eyebrow"><span class="live-dot"></span>{c.eyebrow}</p>
+      <h1 class="page-title">{c.h1}</h1>
+      <p class="lead">{c.lead}</p>
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="cards cards-2">
+      {team[lang].map((m) => (
+        <div class="member">
+          {photos[m.id] ? (
+            <Image class={`member-photo photo-${m.id}`} src={photos[m.id]} alt={c.photo(m.name)} width={240} height={300} />
+          ) : (
+            <span class="member-photo member-initial" aria-hidden="true">{m.name.replace(ar ? 'الدكتور ' : 'Dr. ', '').charAt(0)}</span>
+          )}
+          <div class="member-head">
+            <h3 class="member-name">{m.name}</h3>
+            <span class="member-role">{m.role}</span>
+          </div>
+          <p class="muted">{m.text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead no="01" label={c.channelsLabel} title={c.channelsTitle} />
+    <div class="split">
+      <div class="panel">
+        <div class="channel-grid">
+          {channels.map((ch) => (
+            <a href={ch.href} rel="noopener">
+              <span class="latin">{ch.name}</span>
+              <Icon name="arrow" class="icon-forward" />
+            </a>
+          ))}
+        </div>
+      </div>
+      <div class="panel panel-invert">
+        <p class="label">{c.writeLabel}</p>
+        <p class="panel-title">{c.writeTitle}</p>
+        <p><a class="latin strong" dir="ltr" href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+        <p class="actions">
+          <a class="button" href={pathFor(lang, '/consulting/')}>{c.consulting}</a>
+          <a class="button button-outline" href={pathFor(lang, '/sponsors/')}>{c.sponsors}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

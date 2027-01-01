@@ -27,7 +27,7 @@ interface Props {
 const { frontmatter: f } = Astro.props;
 const lang = f.lang ?? 'ar';
 const ar = lang === 'ar';
-const academy = '/academy/';
+const academy = ar ? '/academy/' : '/en/academy/';
 // In Arabic, each Latin run of the credit (names, "Claude Opus 5.5") is isolated so it keeps its place next to Arabic commas.
 const creditParts = f.credit ? f.credit.split(/([A-Za-z][A-Za-z0-9.' ]*[A-Za-z0-9])/) : [];
 ---
@@ -36,7 +36,7 @@ const creditParts = f.credit ? f.credit.split(/([A-Za-z][A-Za-z0-9.' ]*[A-Za-z0-
     <div class="container page-head-inner">
       <p class="eyebrow">
         <span class="live-dot"></span>
-        {ar ? <a href={academy}>{f.eyebrow ?? 'الأكاديمية'}</a> : <span>{f.eyebrow ?? 'Bitcoin 21 Academy'}</span>}
+        <a href={academy}>{f.eyebrow ?? (ar ? 'الأكاديمية' : 'Bitcoin 21 Academy')}</a>
       </p>
       <h1 class="page-title">{f.h1}</h1>
       <p class="lead">{f.lead}</p>

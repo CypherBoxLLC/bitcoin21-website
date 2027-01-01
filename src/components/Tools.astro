@@ -3,7 +3,17 @@
 // savings. Filters by level and use run in public/js/tools.js; without it, every tool shows.
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
-import { featured, glossary, groups, ladder, levels, traits, uses, type Tool } from '../data/tools';
+import type { Tool } from '../data/tools';
+import { toolsFor } from '../data/tools-en';
+import type { Lang } from '../data/site';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'ar' } = Astro.props;
+const ar = lang === 'ar';
+const { featured, glossary, groups, ladder, levels, traits, uses, comma } = toolsFor(lang);
+const suits = ar ? 'يناسب: ' : 'Good for: ';
 
 const icons = import.meta.glob<{ default: ImageMetadata }>('../assets/apps/*.{jpg,png}', { eager: true });
 const iconFor = (name?: string) =>
@@ -43,7 +53,7 @@ const sortTraits = (list: Tool['traits']) => [...list].sort((a, b) => rank(a) - 
       {featured.level.map((l) => <span class="tag tag-level">{levels[l]}</span>)}
       {sortTraits(featured.traits).map((t) => <span class={tagClass(t)}>{traits[t]}</span>)}
     </p>
-    <p class="tool-uses small muted">يناسب: {featured.use.map((u) => uses[u]).join('، ')}</p>
+    <p class="tool-uses small muted">{suits}{featured.use.map((u) => uses[u]).join(comma)}</p>
     <p class="actions">
       {featured.links.map((l, i) => (
         <a class:list={['button', i > 0 && 'button-outline']} href={l.href} target="_blank" rel="noopener">{l.label}</a>
@@ -54,15 +64,15 @@ const sortTraits = (list: Tool['traits']) => [...list].sort((a, b) => rank(a) - 
 
   <div class="tool-filters" data-tool-filters hidden>
     <div class="tool-filter-row">
-      <span class="label">المستوى</span>
-      <button class="pill filter" type="button" data-filter="level" data-value="" aria-pressed="true">الكل</button>
+      <span class="label">{ar ? 'المستوى' : 'Level'}</span>
+      <button class="pill filter" type="button" data-filter="level" data-value="" aria-pressed="true">{ar ? 'الكل' : 'All'}</button>
       {Object.entries(levels).map(([k, v]) => (
         <button class="pill filter" type="button" data-filter="level" data-value={k} aria-pressed="false">{v}</button>
       ))}
     </div>
     <div class="tool-filter-row">
-      <span class="label">الاستخدام</span>
-      <button class="pill filter" type="button" data-filter="use" data-value="" aria-pressed="true">الكل</button>
+      <span class="label">{ar ? 'الاستخدام' : 'Use'}</span>
+      <button class="pill filter" type="button" data-filter="use" data-value="" aria-pressed="true">{ar ? 'الكل' : 'All'}</button>
       {Object.entries(uses).map(([k, v]) => (
         <button class="pill filter" type="button" data-filter="use" data-value={k} aria-pressed="false">{v}</button>
       ))}
@@ -122,7 +132,7 @@ const sortTraits = (list: Tool['traits']) => [...list].sort((a, b) => rank(a) - 
                     )}
                   </h4>
                   {t.mode && <p class="tool-mode small">{t.mode}</p>}
-                  <p class="small muted">{t.level.map((l) => levels[l]).join('، ')} · {t.where}</p>
+                  <p class="small muted">{t.level.map((l) => levels[l]).join(comma)} · {t.where}</p>
                 </div>
               </div>
               <p class="tool-text">{t.text}</p>
@@ -131,9 +141,9 @@ const sortTraits = (list: Tool['traits']) => [...list].sort((a, b) => rank(a) - 
                   {sortTraits(t.traits).map((x) => <span class={tagClass(x)}>{traits[x]}</span>)}
                 </p>
               )}
-              {t.use.length > 0 && <p class="tool-uses small muted">يناسب: {t.use.map((u) => uses[u]).join('، ')}</p>}
+              {t.use.length > 0 && <p class="tool-uses small muted">{suits}{t.use.map((u) => uses[u]).join(comma)}</p>}
               {t.video && (
-                <a class="tool-video small" href={t.video} target="_blank" rel="noopener"><Icon name="play" /> شاهد شرحنا على يوتيوب</a>
+                <a class="tool-video small" href={t.video} target="_blank" rel="noopener"><Icon name="play" /> {ar ? 'شاهد شرحنا على يوتيوب' : 'Watch our tutorial on YouTube (in Arabic)'}</a>
               )}
             </article>
           );
@@ -141,5 +151,5 @@ const sortTraits = (list: Tool['traits']) => [...list].sort((a, b) => rank(a) - 
       </div>
     </div>
   ))}
-  <p class="small muted" data-tool-empty hidden>لا توجد أداة بهذا المستوى وهذا الاستخدام معاً. جرّب اختياراً آخر.</p>
+  <p class="small muted" data-tool-empty hidden>{ar ? 'لا توجد أداة بهذا المستوى وهذا الاستخدام معاً. جرّب اختياراً آخر.' : 'No tool matches both this level and this use. Try another choice.'}</p>
 </section>

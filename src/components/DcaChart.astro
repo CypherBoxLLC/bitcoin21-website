@@ -4,13 +4,20 @@
 // The lines are drawn here, so the chart shows without JavaScript; public/js/markets.js adds the
 // crosshair, which updates the legend with the values for the month under the pointer.
 import data from '../data/markets.json';
+import type { Lang } from '../data/site';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'ar' } = Astro.props;
+const ar = lang === 'ar';
 
 const d = data.dca;
 const keys = [
-  { key: 'btc', name: 'البيتكوين' },
-  { key: 'gold', name: 'الذهب' },
+  { key: 'btc', name: ar ? 'البيتكوين' : 'Bitcoin' },
+  { key: 'gold', name: ar ? 'الذهب' : 'Gold' },
   { key: 'spx', name: 'S&P 500' },
-  { key: 'cash', name: `حساب توفير بفائدة ${d.rate * 100}%` },
+  { key: 'cash', name: ar ? `حساب توفير بفائدة ${d.rate * 100}%` : `Savings account at ${d.rate * 100}%` },
 ] as const;
 
 // One point per month (value just after that month's purchase), then today.
@@ -45,8 +52,8 @@ const paidArea = `${invested.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} $
 
 const usd = (v: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(v);
 const pct = (v: number) => `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(1)}%`;
-const monthName = new Intl.DateTimeFormat('ar-u-nu-latn', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-const labelFor = (i: number) => (i === n - 1 ? 'اليوم' : monthName.format(new Date(`${d.months[i]}-01T00:00:00Z`)));
+const monthName = new Intl.DateTimeFormat(ar ? 'ar-u-nu-latn' : 'en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const labelFor = (i: number) => (i === n - 1 ? (ar ? 'اليوم' : 'Today') : monthName.format(new Date(`${d.months[i]}-01T00:00:00Z`)));
 const years = d.months.map((m, i) => [m, i] as const).filter(([m]) => m.endsWith('-01'));
 
 // What the crosshair needs: a label per point, and each series' value and return.
@@ -60,9 +67,15 @@ const hover = {
 const tableRows = [...years.map(([, i]) => i), n - 1];
 ---
 <div class="panel dca" data-dca={JSON.stringify(hover)}>
-  <p class="panel-title">
-    لو ادّخرت {usd(d.amount)} كل شهر لمدة 5 سنوات ({usd(d.total)} على {d.months.length} شهراً)
-  </p>
+  {ar ? (
+    <p class="panel-title">
+      لو ادّخرت {usd(d.amount)} كل شهر لمدة 5 سنوات ({usd(d.total)} على {d.months.length} شهراً)
+    </p>
+  ) : (
+    <p class="panel-title">
+      If you had saved {usd(d.amount)} every month for 5 years ({usd(d.total)} over {d.months.length} months)
+    </p>
+  )}
 
   <ul class="dca-legend">
     {keys.map(({ key, name }) => {
@@ -79,7 +92,11 @@ const tableRows = [...years.map(([, i]) => i), n - 1];
   </ul>
   <p class="dca-when muted small">
     <span class="dca-paid-key" aria-hidden="true"></span>
-    <span><span data-dca-when>اليوم</span>، بعد دفع <span class="latin" dir="ltr" data-dca-invested>{usd(d.total)}</span> (المساحة الرمادية)</span>
+    {ar ? (
+      <span><span data-dca-when>اليوم</span>، بعد دفع <span class="latin" dir="ltr" data-dca-invested>{usd(d.total)}</span> (المساحة الرمادية)</span>
+    ) : (
+      <span><span data-dca-when>Today</span>, after paying in <span data-dca-invested>{usd(d.total)}</span> (the grey area)</span>
+    )}
   </p>
 
   <figure class="dca-chart" dir="ltr">
@@ -88,7 +105,9 @@ const tableRows = [...years.map(([, i]) => i), n - 1];
         <span class="dca-tick" data-top={yPct(t)}>{tickLabel(t)}</span>
       ))}
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img"
-        aria-label={`قيمة ادخار ${usd(d.amount)} شهرياً لمدة 5 سنوات، بعد دفع ${usd(d.total)}: البيتكوين ${usd(series.btc[n - 1].value)}، الذهب ${usd(series.gold[n - 1].value)}، S&P 500 ${usd(series.spx[n - 1].value)}، التوفير ${usd(series.cash[n - 1].value)}`}>
+        aria-label={ar
+          ? `قيمة ادخار ${usd(d.amount)} شهرياً لمدة 5 سنوات، بعد دفع ${usd(d.total)}: البيتكوين ${usd(series.btc[n - 1].value)}، الذهب ${usd(series.gold[n - 1].value)}، S&P 500 ${usd(series.spx[n - 1].value)}، التوفير ${usd(series.cash[n - 1].value)}`
+          : `What saving ${usd(d.amount)} a month for 5 years is worth, after paying in ${usd(d.total)}: Bitcoin ${usd(series.btc[n - 1].value)}, gold ${usd(series.gold[n - 1].value)}, S&P 500 ${usd(series.spx[n - 1].value)}, savings ${usd(series.cash[n - 1].value)}`}>
         {ticks.map((t) => (
           <line class="dca-grid" x1="0" x2={W} y1={y(t)} y2={y(t)} vector-effect="non-scaling-stroke" />
         ))}
@@ -107,13 +126,13 @@ const tableRows = [...years.map(([, i]) => i), n - 1];
   </figure>
 
   <details class="dca-table">
-    <summary>عرض الأرقام</summary>
+    <summary>{ar ? 'عرض الأرقام' : 'Show the numbers'}</summary>
     <div class="table-scroll">
       <table class="market-table">
         <thead>
           <tr>
-            <th scope="col">التاريخ</th>
-            <th scope="col">ما دفعته</th>
+            <th scope="col">{ar ? 'التاريخ' : 'Date'}</th>
+            <th scope="col">{ar ? 'ما دفعته' : 'Paid in'}</th>
             {keys.map(({ name }) => <th scope="col">{name}</th>)}
           </tr>
         </thead>
@@ -133,6 +152,8 @@ const tableRows = [...years.map(([, i]) => i), n - 1];
   </details>
 
   <p class="muted small dca-note">
-    {`الشراء في أول يوم تداول من كل شهر. الذهب بسعر العقود الآجلة، وS&P 500 من دون أرباح الأسهم، والتوفير بفائدة ${d.rate * 100}% في السنة نحسبها كل شهر. ليست نصيحة استثمارية.`}
+    {ar
+      ? `الشراء في أول يوم تداول من كل شهر. الذهب بسعر العقود الآجلة، وS&P 500 من دون أرباح الأسهم، والتوفير بفائدة ${d.rate * 100}% في السنة نحسبها كل شهر. ليست نصيحة استثمارية.`
+      : `Bought on the first trading day of each month. Gold at the futures price, the S&P 500 without dividends, and savings at ${d.rate * 100}% a year, added monthly. Not investment advice.`}
   </p>
 </div>

@@ -1,0 +1,202 @@
+---
+// The home page, shared by / (Arabic) and /en/ (English).
+import Base from '../../layouts/Base.astro';
+import TrackCard from '../TrackCard.astro';
+import SectionHead from '../SectionHead.astro';
+import Orbit from '../Orbit.astro';
+import Icon from '../Icon.astro';
+import LogoBand from '../LogoBand.astro';
+import Markets from '../Markets.astro';
+import RegSummary from '../RegSummary.astro';
+import Stocks from '../Stocks.astro';
+import { featuredFor } from '../../data/academy-en';
+import { SITE, altFor, coverage, pathFor, type Lang } from '../../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ar = lang === 'ar';
+const to = (path: string) => pathFor(lang, path);
+
+const c = {
+  ar: {
+    title: 'بيتكوين 21 | المصدر العربي الأول لأخبار البيتكوين وتقنياته',
+    description: 'أخبار البيتكوين كل يوم بحياد ومن دون تهويل، وتحليل للاقتصاد الكلي، وأبحاث عميقة، وأكاديمية مجانية بالعربي. منصة مستقلة منذ 2022.',
+    stats: [
+      { value: '343', label: 'فيديو مجاني على يوتيوب' },
+      { value: '479 ألف', label: 'مشاهدة على يوتيوب' },
+      { value: '11.4 ألف', label: 'متابع على X' },
+      { value: '13.5 مليون', label: 'ظهور على X في آخر 12 شهر' },
+    ],
+    consulting: ['التعدين', 'الوصاية الذاتية والمحاسبة', 'قبول البيتكوين كوسيلة دفع', 'البيتكوين للشركات والمكاتب العائلية', 'تحويل عالق'],
+    eyebrow: 'مستقلون منذ 2022',
+    h1: 'المصدر العربي الأول لأخبار البيتكوين وتقنياته',
+    lead: 'أخبار يومية ننقلها بحياد، وتحليل للاقتصاد الكلي، وأبحاث عميقة، ومراجعات للشركات والتطبيقات والمنتجات. بلغة عربية واضحة، وكل دروسنا مجانية.',
+    enterAcademy: 'ادخل الأكاديمية',
+    askConsult: 'اطلب استشارة',
+    followOn: 'تابعنا على',
+    academyLabel: 'الأكاديمية',
+    academyLead: 'مكتبة مجانية مرتبة في مسارات. كل مسار قائمة تشغيل على يوتيوب تشاهدها بالترتيب.',
+    allTracks: 'كل المسارات',
+    coverLabel: 'ماذا نغطي',
+    coverTitle: 'البيتكوين من جانبه التقني وجانبه المالي.',
+    dailyLabel: 'تابعنا كل يوم',
+    dailyTitle: 'ننشر الخبر على X أولاً، بعد أن نتحقق منه من أكثر من مصدر.',
+    dailyText: 'ومعه ما يعنيه للقارئ العربي: تحليل قصير، ومصادر، ورأي واضح.',
+    community: 'مجتمع برق نت',
+    consultLabel: 'الاستشارات',
+    consultTitle: 'سؤالك لا يجيب عنه فيديو؟',
+    consultPanel: 'اطلب جلسة خاصة مع فريقنا.',
+    consultText: 'نقرأ طلبك ونرد عليك خلال 48 ساعة، ونخبرك من في الفريق يناسبه.',
+    consultLimit: 'نساعدك في الادخار والحفظ والتوريث، ولا نعطي توصيات شراء أو بيع.',
+    statsNote: `الأرقام من X ويوتيوب، ${SITE.statsDate.ar}.`,
+    sponsorLabel: 'للشركات والرعاة',
+    sponsorTitle: 'وصول إلى جمهور عربي يدّخر بالبيتكوين للمدى الطويل.',
+    sponsorText: 'رعاية معلنة وبمبلغ ثابت. لا روابط أفلييت، ولا ترويج للتداول.',
+    sponsorButton: 'أرقامنا وأشكال الرعاية',
+  },
+  en: {
+    title: 'Bitcoin 21 | The leading Arabic source for Bitcoin news and technology',
+    description: 'Daily Bitcoin news reported neutrally and without hype, macroeconomic analysis, in-depth research and a free academy in Arabic. Independent since 2022.',
+    stats: [
+      { value: '343', label: 'free videos on YouTube' },
+      { value: '479K', label: 'views on YouTube' },
+      { value: '11.4K', label: 'followers on X' },
+      { value: '13.5M', label: 'impressions on X in the last 12 months' },
+    ],
+    consulting: ['Mining', 'Self-custody and accounting', 'Accepting Bitcoin as payment', 'Bitcoin for companies and family offices', 'A stuck transaction'],
+    eyebrow: 'Independent since 2022',
+    h1: 'The leading Arabic source for Bitcoin news and technology',
+    lead: 'Daily news reported neutrally, macroeconomic analysis, in-depth research, and reviews of companies, apps and products. In clear Arabic, and all our lessons are free.',
+    enterAcademy: 'Enter the Academy',
+    askConsult: 'Book a consultation',
+    followOn: 'Follow us on',
+    academyLabel: 'Academy',
+    academyLead: 'A free library sorted into tracks. Each track is a YouTube playlist you watch in order. The videos are in Arabic.',
+    allTracks: 'All tracks',
+    coverLabel: 'What we cover',
+    coverTitle: 'Bitcoin from the technical side and the financial side.',
+    dailyLabel: 'Follow us every day',
+    dailyTitle: 'We post the news on X first, after checking it against more than one source.',
+    dailyText: 'With it comes what it means for Arab readers: a short analysis, the sources and a clear opinion.',
+    community: 'BarqNet community',
+    consultLabel: 'Consulting',
+    consultTitle: 'Is your question one a video cannot answer?',
+    consultPanel: 'Book a private session with our team.',
+    consultText: 'We read your request and reply within 48 hours, and tell you who on the team fits it. Sessions are in Arabic or English.',
+    consultLimit: 'We help with saving, safekeeping and inheritance, and we never tell you what to buy or sell.',
+    statsNote: `Figures from X and YouTube, ${SITE.statsDate.en}.`,
+    sponsorLabel: 'For companies and sponsors',
+    sponsorTitle: 'Reach an Arab audience that saves in Bitcoin for the long term.',
+    sponsorText: 'Disclosed sponsorship at a fixed price. No affiliate links, and no promotion of trading.',
+    sponsorButton: 'Our numbers and sponsorship formats',
+  },
+}[lang];
+---
+<Base
+  lang={lang}
+  title={c.title}
+  description={c.description}
+  altHref={altFor(lang, '/')}
+  scripts={['/js/hero.js', '/js/space.js', '/js/markets.js']}
+>
+  <section class="hero">
+    <canvas class="streaks" data-streaks aria-hidden="true"></canvas>
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow"><span class="live-dot"></span>{c.eyebrow}</p>
+        <h1 class="display">{c.h1}</h1>
+        <p class="hero-lead">{c.lead}</p>
+        <p class="actions">
+          <a class="button" href={to('/academy/')}>{c.enterAcademy} <Icon name="arrow" class="icon-forward" /></a>
+          <a class="button button-outline" href={to('/consulting/')}>{c.askConsult}</a>
+          <a class="button button-outline" href={SITE.x} target="_blank" rel="noopener">{c.followOn} <Icon name="xlogo" /></a>
+        </p>
+      </div>
+      <Orbit />
+    </div>
+  </section>
+
+  <LogoBand lang={lang} />
+
+  <Markets lang={lang} />
+
+  <RegSummary lang={lang} />
+
+  <Stocks lang={lang} />
+
+  <section class="container section">
+    <SectionHead no="03" label={c.academyLabel} lead={c.academyLead} link={{ href: to('/academy/'), text: c.allTracks }} />
+    <div class="cards tracks">
+      {featuredFor(lang).map((t) => <TrackCard track={t} lang={lang} />)}
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead no="04" label={c.coverLabel} title={c.coverTitle} />
+    <div class="split">
+      <div class="panel">
+        <div class="rows">
+          {coverage[lang].map((r, i) => (
+            <div class="row">
+              <span class="row-no mono" dir="ltr">0{i + 1}</span>
+              <span class="row-title">{r.title}</span>
+              <span class="muted">{r.text}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="panel panel-invert">
+        <p class="label">{c.dailyLabel}</p>
+        <p class="panel-title">{c.dailyTitle}</p>
+        <p class="muted">{c.dailyText}</p>
+        <p class="actions">
+          <a class="button" href={SITE.x} rel="noopener"><Icon name="xlogo" /> <span class="latin" dir="ltr">{SITE.handle}</span></a>
+          <a class="button button-outline" href={SITE.telegram} rel="noopener"><Icon name="telegram" /> {c.community}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead no="05" label={c.consultLabel} title={c.consultTitle} />
+    <div class="panel">
+        <p class="panel-title">{c.consultPanel}</p>
+        <p class="muted">{c.consultText}</p>
+        <p class="muted small">{c.consultLimit}</p>
+        <p class="chips">
+          {c.consulting.map((x) => <span class="pill">{x}</span>)}
+        </p>
+        <p class="actions">
+          <a class="button" href={to('/consulting/')}>{c.askConsult} <Icon name="arrow" class="icon-forward" /></a>
+        </p>
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="stats">
+      {c.stats.map((s) => (
+        <div class="stat">
+          <span class="stat-value">{s.value}</span>
+          <span class="stat-label">{s.label}</span>
+        </div>
+      ))}
+    </div>
+    <p class="note">{c.statsNote}</p>
+  </section>
+
+  <section class="container section">
+    <div class="band panel-invert">
+      <div>
+        <p class="label">{c.sponsorLabel}</p>
+        <p class="band-title">{c.sponsorTitle}</p>
+        <p class="muted">{c.sponsorText}</p>
+      </div>
+      <p class="actions">
+        <a class="button" href={to('/sponsors/')}>{c.sponsorButton}</a>
+        {ar && <a class="button button-outline latin" href="/en/sponsors/" lang="en">In English</a>}
+      </p>
+    </div>
+  </section>
+</Base>

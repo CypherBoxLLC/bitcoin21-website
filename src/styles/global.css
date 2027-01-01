@@ -1393,9 +1393,17 @@ a.pill:hover {
   }
 }
 
+/* Phones: the header has no room for both the extra B21 Media label and the language switch
+   beside the Arabic name, so the label gives way. The English header shows B21 Media as its name. */
+@media (max-width: 430px) {
+  .header-media {
+    display: none;
+  }
+}
+
 @media (max-width: 560px) {
-  .header-cta,
-  .header-tools .pill {
+  /* The language switch stays on phones: it is the only way to the other language there. */
+  .header-cta {
     display: none;
   }
 
