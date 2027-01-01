@@ -3081,6 +3081,46 @@ button.button {
   margin-top: 18px;
 }
 
+/* The index at the top of a guide: a thin outline, no fill, links to every section. */
+.prose .guide-toc {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  padding: 18px 22px;
+}
+
+.prose .guide-toc-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.prose .guide-toc ol {
+  margin-top: 10px;
+  padding-inline-start: 22px;
+}
+
+.prose .guide-toc ul {
+  margin-top: 6px;
+  padding-inline-start: 20px;
+}
+
+.prose .guide-toc li {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.prose .guide-toc li + li {
+  margin-top: 6px;
+}
+
+.prose .guide-toc a {
+  text-decoration: none;
+}
+
+.prose .guide-toc a:hover {
+  text-decoration: underline;
+}
+
 .prose h2 {
   margin-top: 56px;
   font-size: clamp(24px, 3.2vw, 32px);

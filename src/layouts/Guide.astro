@@ -23,13 +23,21 @@ interface Props {
     imageAlt?: string;
     eyebrow?: string;
   };
+  /** Astro passes the page's headings to Markdown layouts; h2 and h3 become the index at the top. */
+  headings?: { depth: number; slug: string; text: string }[];
 }
-const { frontmatter: f } = Astro.props;
+const { frontmatter: f, headings = [] } = Astro.props;
 const lang = f.lang ?? 'ar';
 const ar = lang === 'ar';
 const academy = '/academy/';
 // In Arabic, each Latin run of the credit (names, "Claude Opus 5.5") is isolated so it keeps its place next to Arabic commas.
 const creditParts = f.credit ? f.credit.split(/([A-Za-z][A-Za-z0-9.' ]*[A-Za-z0-9])/) : [];
+// The index: each h2 with the h3s under it, so a reader who came for one section can jump straight to it.
+const toc: { slug: string; text: string; subs: { slug: string; text: string }[] }[] = [];
+for (const h of headings) {
+  if (h.depth === 2) toc.push({ slug: h.slug, text: h.text, subs: [] });
+  else if (h.depth === 3 && toc.length) toc[toc.length - 1].subs.push({ slug: h.slug, text: h.text });
+}
 ---
 <Base lang={lang} title={f.title} description={f.description} altHref={f.altHref} image={f.image} imageAlt={f.imageAlt}>
   <section class="page-head">
@@ -61,6 +69,23 @@ const creditParts = f.credit ? f.credit.split(/([A-Za-z][A-Za-z0-9.' ]*[A-Za-z0-
     </div>
   </section>
   <article class="container section prose">
+    {toc.length >= 3 && (
+      <nav class="guide-toc" aria-labelledby="guide-toc-title">
+        <p class="guide-toc-title" id="guide-toc-title">{ar ? 'في هذا الدليل' : 'In this guide'}</p>
+        <ol>
+          {toc.map((s) => (
+            <li>
+              <a href={`#${s.slug}`}>{s.text}</a>
+              {s.subs.length > 0 && (
+                <ul>
+                  {s.subs.map((sub) => <li><a href={`#${sub.slug}`}>{sub.text}</a></li>)}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
     <slot />
   </article>
 </Base>
