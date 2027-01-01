@@ -10,7 +10,8 @@
   const liveEl = section.querySelector('[data-btc-live]');
   const changeEls = section.querySelectorAll('[data-btc-change]');
   const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-  const clock = new Intl.DateTimeFormat('ar-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
+  const en = document.documentElement.lang === 'en';
+  const clock = new Intl.DateTimeFormat(en ? 'en-US' : 'ar-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
   const day = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
   const pct = (n) => `${n > 0 ? '+' : n < 0 ? '\u2212' : ''}${Math.abs(n).toFixed(1)}%`;
 
@@ -21,7 +22,7 @@
       const price = (await res.json()).USD;
       if (typeof price !== 'number' || price <= 0) return;
       priceEl.textContent = usd.format(price);
-      timeEl.textContent = `آخر تحديث ${clock.format(new Date())}`;
+      timeEl.textContent = en ? `Updated ${clock.format(new Date())}` : `آخر تحديث ${clock.format(new Date())}`;
       liveEl.hidden = false;
       changeEls.forEach((el) => {
         const base = Number(el.dataset.base);

@@ -1,0 +1,186 @@
+---
+// The consulting order form, shared by /consulting/order/ and /en/consulting/order/. It posts to
+// /api/order, the site's only server code (worker/index.js), and works without any script: the browser
+// sends the form and shows the page that comes back. The English form adds ?lang=en, so its client
+// sees the English pages and gets the English email.
+// It asks for an email address and the request, nothing else: no name, no country, no amounts.
+import Base from '../../layouts/Base.astro';
+import Icon from '../Icon.astro';
+import PayIcon from '../PayIcon.astro';
+import { SITE, altFor, pathFor, type Lang } from '../../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ar = lang === 'ar';
+
+type Pay = 'lightning' | 'onchain' | 'usdt' | 'card' | 'ask';
+const c = {
+  ar: {
+    title: 'اطلب استشارة | بيتكوين 21',
+    description: 'نموذج طلب استشارة خاصة من فريق بيتكوين 21: سؤال مكتوب، جلسة مباشرة، أو جلسة إعداد محافظ. ادفع بالبيتكوين، أو USDT، أو بالبطاقة.',
+    image: '/og/consulting.jpg',
+    imageAlt: 'استشارة خاصة من فريق بيتكوين 21',
+    eyebrow: 'الاستشارات',
+    h1: 'اطلب استشارتك.',
+    lead: 'اكتب طلبك واختر كيف تدفع. إذا اخترت شبكة البرق، تصلك الفاتورة فوراً.',
+    need: 'ماذا تحتاج؟',
+    services: [
+      { value: 'written', name: 'سؤال مكتوب', note: '50 دولاراً. جواب مكتوب خلال 48 ساعة.' },
+      { value: 'session', name: 'جلسة مباشرة', note: '100 دولار للساعة. مكالمة مع الفريق.' },
+      { value: 'setup', name: 'جلسة إعداد محافظ', note: '100 دولار للساعة، وأقل مدة ساعتان. نبني معك من محفظتين إلى 5 بحسب عدد الجلسات.' },
+    ],
+    hours: 'عدد ساعات الجلسة المباشرة',
+    hoursNote: 'تدفع عن الساعات التي تختارها. وإذا احتجت وقتاً أكثر، نتفق عليه في الجلسة.',
+    setupHours: 'عدد ساعات جلسة الإعداد',
+    setupHoursNote: 'أقل مدة ساعتان. تدفع عن الساعات التي تختارها، وإذا احتجت وقتاً أكثر، نتفق عليه في الجلسة.',
+    how: 'كيف تدفع؟',
+    payments: [
+      { value: 'lightning', name: 'بيتكوين عبر شبكة البرق', note: 'تصلك الفاتورة فور إرسال الطلب.' },
+      { value: 'onchain', name: 'بيتكوين على الشبكة الرئيسية', note: 'يظهر لك العنوان فور إرسال الطلب.' },
+      { value: 'usdt', name: 'USDT على ترون', note: 'يظهر لك العنوان والمبلغ فور إرسال الطلب.' },
+      { value: 'card', name: 'بطاقة بنكية', note: 'يظهر لك رابط الدفع فور إرسال الطلب.' },
+      { value: 'ask', name: 'لا أدفع الآن', note: 'أريد ردكم المجاني أولاً: هل تستطيعون مساعدتي؟' },
+    ] as { value: Pay; name: string; note: string }[],
+    payNote: 'الأسعار بالدولار. وإذا تبيّن بعد الدفع أن طلبك خارج ما نساعد فيه، نعيد لك المبلغ كاملاً.',
+    email: 'بريدك الإلكتروني',
+    emailNote: 'نرد عليك عليه. إذا أردت أن تبقى مجهولاً، استخدم بريداً لا يحمل اسمك.',
+    details: 'طلبك بالتفصيل',
+    detailsNote: 'لجلسة إعداد المحافظ: اذكر المحافظ التي تريدها، والأجهزة التي عندك الآن، والأوقات التي تناسبك بتوقيت UTC.',
+    before: 'قبل أن ترسل',
+    beforeList: ['لا تكتب أبداً عبارة الاسترداد أو كلمات السر', 'لا تكتب اسمك ولا بلدك ولا كم تملك: لا نحتاجها'],
+    leaveEmpty: 'اترك هذا الحقل فارغاً',
+    send: 'أرسل الطلب',
+    preferMail: 'تفضّل البريد؟ راسلنا على',
+  },
+  en: {
+    title: 'Ask for a consultation | Bitcoin 21',
+    description: 'The order form for private consulting with the Bitcoin 21 team: a written question, a live session or a wallet setup session. Pay in bitcoin, USDT or by card.',
+    image: '/og/consulting-en.jpg',
+    imageAlt: 'Private consulting with the Bitcoin 21 team',
+    eyebrow: 'Consulting',
+    h1: 'Ask for your consultation.',
+    lead: 'Write your request and choose how to pay. If you choose Lightning, the invoice reaches you straight away.',
+    need: 'What do you need?',
+    services: [
+      { value: 'written', name: 'Written question', note: '$50. A written answer within 48 hours.' },
+      { value: 'session', name: 'Live session', note: '$100 an hour. A call with the team.' },
+      { value: 'setup', name: 'Wallet setup session', note: '$100 an hour, and 2 hours at least. We build 2 to 5 wallets with you, depending on how many sessions you book.' },
+    ],
+    hours: 'Hours for the live session',
+    hoursNote: 'You pay for the hours you choose. If you need more time, we agree on it in the session.',
+    setupHours: 'Hours for the setup session',
+    setupHoursNote: '2 hours at least. You pay for the hours you choose, and if you need more time, we agree on it in the session.',
+    how: 'How do you want to pay?',
+    payments: [
+      { value: 'lightning', name: 'Bitcoin over Lightning', note: 'The invoice reaches you as soon as you send the form.' },
+      { value: 'onchain', name: 'Bitcoin on the main network', note: 'The address shows as soon as you send the form.' },
+      { value: 'usdt', name: 'USDT on Tron', note: 'The address and the amount show as soon as you send the form.' },
+      { value: 'card', name: 'Bank card', note: 'The payment link shows as soon as you send the form.' },
+      { value: 'ask', name: 'Not paying yet', note: 'I want your free reply first: can you help me?' },
+    ] as { value: Pay; name: string; note: string }[],
+    payNote: 'Prices are in dollars. If it turns out after you pay that your request is outside what we help with, we refund the full amount.',
+    email: 'Your email address',
+    emailNote: 'We reply to you there. If you want to stay anonymous, use an email address that does not carry your name.',
+    details: 'Your request in detail',
+    detailsNote: 'For a wallet setup session: list the wallets you want, the devices you have now, and the times that suit you in UTC. Tell us if you prefer the session in Arabic or English.',
+    before: 'Before you send',
+    beforeList: ['Never write your recovery phrase or any password', 'Do not write your name, your country or how much you own: we do not need them'],
+    leaveEmpty: 'Leave this field empty',
+    send: 'Send the request',
+    preferMail: 'Prefer email? Write to us at',
+  },
+}[lang];
+---
+<Base
+  lang={lang}
+  altHref={altFor(lang, '/consulting/order/')}
+  title={c.title}
+  description={c.description}
+  image={c.image}
+  imageAlt={c.imageAlt}
+>
+  <section class="page-head">
+    <div class="container page-head-inner">
+      <p class="eyebrow"><a href={pathFor(lang, '/consulting/')}>{c.eyebrow}</a></p>
+      <h1 class="page-title">{c.h1}</h1>
+      <p class="lead">{c.lead}</p>
+    </div>
+  </section>
+
+  <section class="container section">
+    <form class="order-form" method="post" action={ar ? '/api/order' : '/api/order?lang=en'}>
+      <fieldset class="choices">
+        <legend class="field-label">{c.need}</legend>
+        {c.services.map((s, i) => (
+          <label class="choice">
+            <input type="radio" name="service" value={s.value} required checked={i === 0} />
+            <span><strong>{s.name}</strong><span class="muted small">{s.note}</span></span>
+          </label>
+        ))}
+      </fieldset>
+
+      <div class="field hours-field hours-session">
+        <label class="field-label" for="order-hours">{c.hours}</label>
+        <span class="select-short">
+          <select class="input" id="order-hours" name="hours">
+            {[1, 2, 3, 4, 5].map((n) => <option value={n}>{n}</option>)}
+          </select>
+        </span>
+        <p class="muted small">{c.hoursNote}</p>
+      </div>
+
+      <div class="field hours-field hours-setup">
+        <label class="field-label" for="order-setup-hours">{c.setupHours}</label>
+        <span class="select-short">
+          <select class="input" id="order-setup-hours" name="setup_hours">
+            {[2, 3, 4, 5].map((n) => <option value={n}>{n}</option>)}
+          </select>
+        </span>
+        <p class="muted small">{c.setupHoursNote}</p>
+      </div>
+
+      <fieldset class="choices">
+        <legend class="field-label">{c.how}</legend>
+        {c.payments.map((p, i) => (
+          <label class="choice">
+            <input type="radio" name="pay" value={p.value} required checked={i === 0} />
+            <PayIcon name={p.value} />
+            <span><strong>{p.name}</strong><span class="muted small">{p.note}</span></span>
+          </label>
+        ))}
+        <p class="muted small">{c.payNote}</p>
+      </fieldset>
+
+      <div class="field">
+        <label class="field-label" for="order-email">{c.email}</label>
+        <input class="input latin" dir="ltr" id="order-email" type="email" name="email" required maxlength="254" autocomplete="email" inputmode="email" />
+        <p class="muted small">{c.emailNote}</p>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="order-details">{c.details}</label>
+        <textarea class="input" id="order-details" name="details" rows="8" required maxlength="4000"></textarea>
+        <p class="muted small">{c.detailsNote}</p>
+      </div>
+
+      <div class="panel">
+        <p class="label">{c.before}</p>
+        <ul class="scope-list scope-no">
+          {c.beforeList.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+
+      <p class="order-extra">
+        <label for="order-website">{c.leaveEmpty}</label>
+        <input id="order-website" type="text" name="website" tabindex="-1" autocomplete="off" />
+      </p>
+
+      <p class="actions">
+        <button class="button" type="submit">{c.send} <Icon name="arrow" class="icon-forward" /></button>
+        <span class="muted small">{c.preferMail} <a class="latin" dir="ltr" href={`mailto:${SITE.email}`}>{SITE.email}</a></span>
+      </p>
+    </form>
+  </section>
+</Base>

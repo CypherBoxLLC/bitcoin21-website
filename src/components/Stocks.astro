@@ -5,13 +5,21 @@
 // On a phone each company becomes a block (see global.css): the period names then come from data-label,
 // and the roles keep it a table for screen readers once the CSS changes how it is laid out.
 import data from '../data/markets.json';
+import { stockNote } from '../data/markets-en';
+import type { Lang } from '../data/site';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'ar' } = Astro.props;
+const ar = lang === 'ar';
 
 type Change = number | null;
 const periods = [
-  { key: 'm3', label: '3 أشهر' },
-  { key: 'y1', label: 'سنة' },
-  { key: 'y3', label: '3 سنوات' },
-  { key: 'y5', label: '5 سنوات' },
+  { key: 'm3', label: ar ? '3 أشهر' : '3 months' },
+  { key: 'y1', label: ar ? 'سنة' : '1 year' },
+  { key: 'y3', label: ar ? '3 سنوات' : '3 years' },
+  { key: 'y5', label: ar ? '5 سنوات' : '5 years' },
 ] as const;
 
 const money = (n: number, currency = 'USD') =>
@@ -25,13 +33,13 @@ const dir = (n: Change) => (n === null ? '' : n >= 0 ? 'up' : 'down');
 ---
 <section class="container section" id="stocks">
   <div class="panel stocks-panel">
-    <p class="label">أسهم شركات البيتكوين</p>
+    <p class="label">{ar ? 'أسهم شركات البيتكوين' : 'Bitcoin company stocks'}</p>
     <div class="table-scroll">
       <table class="market-table stocks-table" role="table">
         <thead role="rowgroup">
           <tr role="row">
-            <th scope="col" role="columnheader">الشركة</th>
-            <th scope="col" role="columnheader">السعر</th>
+            <th scope="col" role="columnheader">{ar ? 'الشركة' : 'Company'}</th>
+            <th scope="col" role="columnheader">{ar ? 'السعر' : 'Price'}</th>
             {periods.map((p) => <th scope="col" role="columnheader">{p.label}</th>)}
           </tr>
         </thead>
@@ -40,14 +48,14 @@ const dir = (n: Change) => (n === null ? '' : n >= 0 ? 'up' : 'down');
             <tr role="row">
               <th scope="row" role="rowheader">
                 <span class="stock-name latin">{s.name}</span>
-                <span class="stock-meta"><span class="mono" dir="ltr">{s.symbol}</span> · {s.ar}</span>
+                <span class="stock-meta"><span class="mono" dir="ltr">{s.symbol}</span> · {ar ? s.ar : stockNote(s.symbol)}</span>
               </th>
               <td class="latin strong stock-price" dir="ltr" role="cell">{money(s.price, s.currency)}</td>
               {periods.map((p) => {
                 const v = s.change[p.key] as Change;
                 return (
                   <td role="cell" data-label={p.label}>
-                    {v === null ? <span class="muted small">غير متاح</span> : <span class={`change ${dir(v)}`} dir="ltr">{pct(v)}</span>}
+                    {v === null ? <span class="muted small">{ar ? 'غير متاح' : 'Not available'}</span> : <span class={`change ${dir(v)}`} dir="ltr">{pct(v)}</span>}
                   </td>
                 );
               })}

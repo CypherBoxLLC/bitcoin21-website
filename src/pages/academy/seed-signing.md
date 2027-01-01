@@ -8,6 +8,7 @@ authors: ["فريق Cypher Box"]
 written: "28 ديسمبر 2026"
 updated: "حدّثناه في 31 ديسمبر 2026"
 description: "حوّل هاتف Android احتياطيًا إلى جهاز توقيع لا يتصل بالإنترنت: عبارة استرداد من نردك أنت، ولا سر يبقى على الهاتف، وتحقق مستقل في EntropyLab."
+altHref: /en/academy/seed-signing/
 image: /og/seed-signing-cover.jpg
 imageAlt: "التوقيع المعزول: تخزين بارد على هاتف Android احتياطي"
 ---

@@ -42,10 +42,11 @@ const apps = [
 // Three rows, the middle one moving the other way. Each row repeats its apps so one half of the
 // track is wider than any screen; the track then slides by half its width and loops without a gap.
 const rows = [apps.slice(0, 6), apps.slice(6, 11), apps.slice(11)];
+const { lang = 'ar' } = Astro.props as { lang?: 'ar' | 'en' };
 ---
 <div class="logo-band">
   <div class="container">
-    <p class="label">تطبيقات وشركات شرحناها في دروسنا</p>
+    <p class="label">{lang === 'ar' ? 'تطبيقات وشركات شرحناها في دروسنا' : 'Apps and companies our lessons explain'}</p>
   </div>
   <ul class="sr-only">
     {apps.map((a) => <li>{a.name}</li>)}

@@ -1,0 +1,231 @@
+---
+// The academy: every free track, grouped by subject. Shared by /academy/ and /en/academy/.
+// The videos are in Arabic; the English page says so and names the tracks in English.
+import Base from '../../layouts/Base.astro';
+import TrackCard from '../TrackCard.astro';
+import Icon from '../Icon.astro';
+import { Image } from 'astro:assets';
+import toolsPicture from '../../assets/tools.jpg';
+import seedSigningCover from '../../assets/seed-signing-cover.jpg';
+import seedSigningCoverEn from '../../assets/seed-signing-cover-en.jpg';
+import htmlCalculatorCover from '../../assets/html-calculator-cover.jpg';
+import htmlCalculatorCoverEn from '../../assets/html-calculator-cover-en.jpg';
+import SectionHead from '../SectionHead.astro';
+import { groupsFor } from '../../data/academy-en';
+import { SITE, altFor, pathFor, type Lang } from '../../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ar = lang === 'ar';
+const to = (path: string) => pathFor(lang, path);
+const groups = groupsFor(lang);
+const ids = ['start', 'storage', 'tutorials', 'tech', 'listen'];
+
+const c = {
+  ar: {
+    title: 'الأكاديمية: 343 درساً مجانياً عن البيتكوين بالعربي | بيتكوين 21',
+    description: 'تعلّم البيتكوين من الصفر في مسارات فيديو مرتبة بالعربي: الأساسيات، والوصاية الذاتية، والتعدين، وشبكة البرق. كل الدروس مجانية.',
+    toolsAlt: 'حاسوب وهاتف عليه تطبيقات المحافظ، وجهاز توقيع ولوح فولاذي للكلمات ونرد',
+    eyebrow: 'الأكاديمية',
+    h1: '343 فيديو. كلها مجانية.',
+    lead: 'رتّبنا مكتبتنا في مسارات. كل مسار قائمة تشغيل على يوتيوب تشاهدها بالترتيب، من الدرس الأول إلى الأخير.',
+    videoNote: '',
+    paperChip: 'الورقة البيضاء',
+    newTag: 'جديد',
+    written: 'دليل مكتوب',
+    calcTitle: 'حاسبة البيتكوين: كيف تستخدم أداة مستقلة لتتحقّق مما تُظهره لك محفظتك',
+    readGuide: 'اقرأ الدليل',
+    calcAlt: 'حاسبة عليها شعار EntropyLab وأزرار على شكل نرد، تخرج منها شجرة مفاتيح من الكلمات إلى البصمة الرئيسية ثم العناوين، وبجانبها نردان',
+    track: 'مسار',
+    toolsTitle: 'أدوات ومنصات ومنتجات ننصحك بالبحث فيها',
+    toolsText: 'من أول بيتكوين تشتريه إلى مدخرات عائلتك: منصات ومحافظ برق وتطبيقات، وأجهزة توقيع وألواح فولاذية للكلمات، وتوقيع متعدد وعقد. مصنّفة حسب المستوى والاستخدام.',
+    toolsButton: 'افتح صفحة الأدوات',
+    seedTitle: 'لا تثق بأجهزة المحافظ الباردة؟ لا تحتاج بالأساس لشرائها!',
+    seedText: 'تطبيقنا المفتوح المصدر Cypher Box يحوّل هاتف Android تخصّصه لهذا إلى جهاز توقيع بارد لا يتصل بالإنترنت. دليل خطوة بخطوة وبالصور.',
+    seedAlt: 'هاتفان عليهما Cypher Box في وضع التوقيع المعزول، وبجانبهما نرد ورمز SeedQR',
+    readLabel: 'للقراءة',
+    readTitle: 'اقرأ الورقة التي بدأ بها البيتكوين.',
+    readLead: '9 صفحات نشرها ساتوشي ناكاموتو سنة 2008، ومعها موقع للمقالات ومجموعة للنقاش.',
+    reading: [
+      {
+        title: 'الورقة البيضاء للبيتكوين بالعربية',
+        text: 'الورقة التي شرح فيها ساتوشي ناكاموتو كيف يعمل البيتكوين، مترجمة إلى العربية.',
+        note: '9 صفحات · PDF',
+        href: '/papers/bitcoin-white-paper-ar.pdf',
+      },
+      {
+        title: 'البيتكوين بالعربي',
+        text: 'موقع مقالات عربية عن البيتكوين: الاقتصاد والاستثمار والتقنية والمجتمع.',
+        note: 'bitcoinarabic.org',
+        latin: true,
+        href: 'https://bitcoinarabic.org/',
+      },
+      {
+        title: 'مجتمع برق نت',
+        text: 'مجموعتنا على تيليغرام. اسأل وناقش مع من يستخدمون البيتكوين كل يوم.',
+        note: 'تيليغرام',
+        href: SITE.telegram,
+      },
+    ],
+    askLabel: 'عندك سؤال؟',
+    askTitle: 'اسأل مجتمعنا مجاناً، أو اطلب جلسة خاصة.',
+    askTelegram: 'مجتمع برق نت على تيليغرام',
+    askConsult: 'اطلب استشارة',
+  },
+  en: {
+    title: 'Academy: 343 free Bitcoin lessons in Arabic | Bitcoin 21',
+    description: 'Learn Bitcoin from scratch in ordered video tracks in Arabic: the basics, self-custody, mining and Lightning. Every lesson is free.',
+    toolsAlt: 'A computer and a phone with wallet apps, a signing device, a steel plate for the words, and dice',
+    eyebrow: 'Academy',
+    h1: '343 videos. All free.',
+    lead: 'We sorted our library into tracks. Each track is a YouTube playlist you watch in order, from the first lesson to the last.',
+    videoNote:
+      'The videos are in Arabic. Where YouTube offers English, switch it on in the video settings (the gear icon): Audio track for English audio, or Subtitles, then Auto-translate, then English for English subtitles. The written guides and the tools page are in English.',
+    paperChip: 'The white paper',
+    newTag: 'New',
+    written: 'Written guide',
+    calcTitle: 'Bitcoin calculator: how to use an independent tool to check what your wallet shows you',
+    readGuide: 'Read the guide',
+    calcAlt: 'The EntropyLab calculator on an offline device: dice rolls become the words, then the master fingerprint and the addresses',
+    track: 'Track',
+    toolsTitle: 'Tools, platforms and products we suggest you look into',
+    toolsText: "From the first bitcoin you buy to your family's savings: platforms, Lightning wallets and apps, signing devices and steel plates for your words, multisig and nodes. Sorted by level and use.",
+    toolsButton: 'Open the tools page',
+    seedTitle: "Don't trust cold wallet devices? You don't need to buy one at all!",
+    seedText: 'Our open-source app Cypher Box turns an Android phone you set aside for this into a cold signing device that never connects to the internet. A step-by-step guide with pictures.',
+    seedAlt: 'Two phones running Cypher Box in Offline Seed-Signing mode, with dice and a SeedQR code beside them',
+    readLabel: 'Reading',
+    readTitle: 'Read the paper Bitcoin started with.',
+    readLead: 'The 9 pages Satoshi Nakamoto published in 2008, with an Arabic translation, a site of articles and a group for discussion.',
+    reading: [
+      {
+        title: 'The Bitcoin white paper',
+        text: 'The paper in which Satoshi Nakamoto explained how Bitcoin works, in the original English.',
+        note: '9 pages · PDF · bitcoin.org',
+        href: 'https://bitcoin.org/bitcoin.pdf',
+      },
+      {
+        title: 'The white paper in Arabic',
+        text: 'The same paper, translated into Arabic, on this site.',
+        note: '9 pages · PDF · Arabic translation',
+        href: '/papers/bitcoin-white-paper-ar.pdf',
+      },
+      {
+        title: 'Bitcoin in Arabic',
+        text: 'A site of Arabic articles on Bitcoin: economics, investing, technology and community. In Arabic.',
+        note: 'bitcoinarabic.org',
+        latin: true,
+        href: 'https://bitcoinarabic.org/',
+      },
+      {
+        title: 'BarqNet community',
+        text: 'Our Telegram group, in Arabic. Ask questions and talk with people who use Bitcoin every day.',
+        note: 'Telegram',
+        href: SITE.telegram,
+      },
+    ],
+    askLabel: 'Have a question?',
+    askTitle: 'Ask our community for free, or book a private session.',
+    askTelegram: 'BarqNet community on Telegram',
+    askConsult: 'Book a consultation',
+  },
+}[lang];
+---
+<Base lang={lang} title={c.title} description={c.description} altHref={altFor(lang, '/academy/')} image="/og/tools-cover.jpg" imageAlt={c.toolsAlt}>
+  <section class="page-head">
+    <div class="container page-head-inner">
+      <p class="eyebrow"><span class="live-dot"></span>{c.eyebrow}</p>
+      <h1 class="page-title">{c.h1}</h1>
+      <p class="lead">{c.lead}</p>
+      {c.videoNote && <p class="muted small video-lang">{c.videoNote}</p>}
+      <p class="chips">
+        {groups.map((g, i) => <a class="pill" href={`#${ids[i]}`}>{g.title}</a>)}
+        <a class="pill" href="#read">{c.paperChip}</a>
+      </p>
+    </div>
+  </section>
+
+  {/* The newest written guide sits at the very top, marked new. */}
+  <section class="container section promo-cards new-guide">
+    <a class="tools-link guide-link with-picture" href={to('/academy/html-calculator/')}>
+      <span class="tools-link-text">
+        <span class="label"><span class="new-tag">{c.newTag}</span> {c.written}</span>
+        <span class="tools-link-title">{c.calcTitle}</span>
+        {ar ? (
+          <span class="muted">
+            تعلّم <bdi>EntropyLab</bdi>، حاسبة البيتكوين المجانية التي تعمل على جهاز معزول: تأكد أن رميات نردك اشتقت الكلمات والعناوين الصحيحة. والدليل أيضًا يتضمن حاسبة <bdi>Ian Coleman</bdi>، وتصلح للتحقق نفسه.
+          </span>
+        ) : (
+          <span class="muted">
+            Learn EntropyLab, the free Bitcoin calculator that runs on an offline device: make sure your dice rolls derived the right words and addresses. The guide also covers Ian Coleman's calculator, which does the same check.
+          </span>
+        )}
+        <span class="button tools-link-go">{c.readGuide} <Icon name="arrow" class="icon-forward" /></span>
+      </span>
+      <Image class="tools-link-image" src={ar ? htmlCalculatorCover : htmlCalculatorCoverEn} alt={c.calcAlt} width={800} height={420} />
+    </a>
+  </section>
+
+  {groups.map((g, i) => (
+    <Fragment>
+      <section class="container section" id={ids[i]}>
+        <SectionHead no={`0${i + 1}`} label={c.track} title={g.title} lead={g.text} />
+        <div class="cards tracks">
+          {g.tracks.map((t) => <TrackCard track={t} lang={lang} />)}
+        </div>
+      </section>
+      {/* The tools page and the written guide sit after the storage track (02). */}
+      {i === 1 && (
+        <section class="container section promo-cards">
+          <a class="tools-link" href={to('/academy/tools/')}>
+            <span class="tools-link-text">
+              <span class="tools-link-title">{c.toolsTitle}</span>
+              <span class="muted">{c.toolsText}</span>
+              <span class="button tools-link-go">{c.toolsButton} <Icon name="arrow" class="icon-forward" /></span>
+            </span>
+            <Image class="tools-link-image" src={toolsPicture} alt={c.toolsAlt} width={800} height={400} />
+          </a>
+          <a class="tools-link guide-link with-picture" href={to('/academy/seed-signing/')}>
+            <span class="tools-link-text">
+              <span class="label">{c.written}</span>
+              <span class="tools-link-title">{c.seedTitle}</span>
+              <span class="muted">{c.seedText}</span>
+              <span class="button tools-link-go">{c.readGuide} <Icon name="arrow" class="icon-forward" /></span>
+            </span>
+            <Image class="tools-link-image" src={ar ? seedSigningCover : seedSigningCoverEn} alt={c.seedAlt} width={800} height={420} />
+          </a>
+        </section>
+      )}
+    </Fragment>
+  ))}
+
+  <section class="container section" id="read">
+    <SectionHead no="06" label={c.readLabel} title={c.readTitle} lead={c.readLead} />
+    <div class:list={['cards', ar ? 'cards-3' : 'cards-2']}>
+      {c.reading.map((r) => (
+        <a class="track" href={r.href} rel={r.href.startsWith('http') ? 'noopener' : undefined}>
+          <span class="track-body">
+            <span class="track-title">{r.title}</span>
+            <span class="track-text muted">{r.text}</span>
+            <span class="track-count" dir={r.latin ? 'ltr' : undefined}>{r.note}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="band panel-invert">
+      <div>
+        <p class="label">{c.askLabel}</p>
+        <p class="band-title">{c.askTitle}</p>
+      </div>
+      <p class="actions">
+        <a class="button" href={SITE.telegram} rel="noopener">{c.askTelegram}</a>
+        <a class="button button-outline" href={to('/consulting/')}>{c.askConsult}</a>
+      </p>
+    </div>
+  </section>
+</Base>

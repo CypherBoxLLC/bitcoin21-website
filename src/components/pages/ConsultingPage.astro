@@ -1,0 +1,440 @@
+---
+// Consulting: what we help with, what we do not advise on, prices and refunds, how it works and how to ask.
+// Shared by /consulting/ and /en/consulting/.
+// The main buttons open the order form. The email address stays beside them for anyone who prefers
+// to write, and /js/copy-mail.js shows a button that copies it.
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../SectionHead.astro';
+import Icon from '../Icon.astro';
+import { SITE, altFor, pathFor, type Lang } from '../../data/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ar = lang === 'ar';
+
+const mail = (subject: string, body?: string) =>
+  `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}` + (body ? `&body=${encodeURIComponent(body)}` : '');
+const orderForm = pathFor(lang, '/consulting/order/');
+
+// Stripe payment links, for clients who want to pay by card straight away, without waiting for our first reply.
+// No page prints a payment address, and two payments can never be mixed up: over Lightning the order form makes
+// an invoice for that one order, an on-chain client gets a new address, and a USDT client gets our Tron address
+// with an amount of their own. The hour link lets the buyer pick 1 to 5 hours, and the setup link 2 to 5.
+const cardLinks = {
+  written: 'https://buy.stripe.com/14A3cv2tkb9xcH23HIdnW00',
+  hour: 'https://buy.stripe.com/14AfZh5FwelJ7mIfqqdnW01',
+  setup: 'https://buy.stripe.com/cNifZh2tk6Th9uQ1zAdnW03',
+};
+
+const c = {
+  ar: {
+    title: 'استشارة خاصة في البيتكوين | بيتكوين 21',
+    description: 'سؤال مكتوب بـ 50 دولاراً أو جلسة مباشرة بـ 100 دولار مع فريق بيتكوين 21 في التعدين، والوصاية الذاتية، وخطة التوريث، وقبول الدفع بالبيتكوين، وإدارة البيتكوين للشركات. نرد خلال 48 ساعة.',
+    image: '/og/consulting.jpg',
+    imageAlt: 'استشارة خاصة من فريق بيتكوين 21',
+    eyebrow: 'نرد خلال 48 ساعة',
+    h1: 'استشارة خاصة من فريق بيتكوين 21.',
+    lead: 'دروسنا مجانية للجميع. وإذا احتجت إجابة تخص حالتك أنت، نجلس معك في جلسة خاصة ونعطيك خطة واضحة.',
+    ask: 'اطلب استشارة',
+    copy: 'انسخ البريد',
+    setupLabel: 'الخدمة الأساسية',
+    setupTitle: 'نبني معك محافظك في جلسة خاصة، خطوة بخطوة.',
+    setupLead: [
+      'جلسة مباشرة بينك وبين واحد من فريقنا فقط. لا نُعدّ معك محفظة واحدة، فمحفظة واحدة تعني أن خطأً واحداً يضيّع كل شيء.',
+      'نوزّع مدخراتك على أكثر من محفظة، من محفظتين إلى 5، من أبسطها إلى أقواها.',
+      'أنت من يمسك الأجهزة ويضغط الأزرار، ونحن نشرح ونراجع معك كل خطوة.',
+    ],
+    setupPick: 'اختر أكثر من واحدة، ومنها محفظة مدفوعة على الأقل',
+    free: 'مجاناً',
+    // The main service: one private session that sets up several wallets together (two to five), never just one,
+    // from the simplest to the strongest. Setting up the two simple ones (custodial and hot) is free: only the
+    // time spent on the cold wallet, multisig and collaborative custody is charged. A session needs at least one paid wallet.
+    wallets: [
+      { free: true, title: 'حساب وصائي للإنفاق', text: 'حساب برق لمبلغ صغير تنفق منه كل يوم. نشرح لك حدوده، ولماذا لا تترك فيه مدخراتك.' },
+      { free: true, title: 'محفظة ساخنة تملك مفاتيحها', text: 'محفظة على هاتفك بعبارة استرداد من 12 كلمة، لمدخرات متوسطة المدى. تكتب نسختك الاحتياطية وتجرّب الاسترجاع ونحن معك.' },
+      { free: false, title: 'محفظة باردة بمفتاح واحد', text: 'تصنع كلماتك بنفسك من رميات النرد أو العملة المعدنية، على جهاز لا يتصل بالإنترنت، وتتحقق منها بأداة ثانية.' },
+      { free: false, title: 'توقيع متعدد بأجهزة من شركات مختلفة', text: 'خزنة لا يتحرك مالها إلا بأكثر من مفتاح، وكل مفتاح على جهاز من شركة مختلفة، فلا يكفي خطأ شركة واحدة لضياع مالك.' },
+      { free: false, title: 'حفظ تعاوني', text: 'توقيع متعدد تحمل فيه شركة مفتاحاً واحداً، وتساعدك في الاسترجاع والتوريث. نساعدك أن تختار الشركة وأن تُعدّ مفاتيحك.' },
+    ],
+    neverLabel: 'ما لا نطلبه منك أبداً',
+    // What the session never asks for. This is the promise that makes the offer.
+    neverAsk: [
+      'لا نسألك عن اسمك، ولا بلدك، ولا أي معلومة شخصية',
+      'لا نطلب عبارة الاسترداد ولا مفاتيحك الخاصة، ولا نراها',
+      'لا نسألك كم تملك',
+      'لا نمسك أجهزتك ولا نتحكم بها عن بعد',
+    ],
+    neverNote: 'اكتب لنا من بريد لا يحمل اسمك، وادفع بالبيتكوين عبر شبكة البرق، فلا نعرف عنك إلا ما تختار أن تقوله. وإذا لم يهمك ذلك، ادفع بالبطاقة البنكية، وعندها نرى الاسم الذي على بطاقتك.',
+    hourLabel: 'السعر بالساعة',
+    hourText: '100 دولار للساعة، وأقل مدة ساعتان. تدفع عن الوقت، لا عن عدد المحافظ. الحساب الوصائي والمحفظة الساخنة نُعدّهما معك مجاناً مع أي محفظة مدفوعة، فلا نحسب وقتهما. تتوقف متى شئت، وتكمل الباقي وحدك أو في جلسة أخرى.',
+    hourNote: 'قبل الجلسة نرسل لك مجاناً قائمة بما تجهّزه: الأجهزة، والنرد، وورق أو لوح فولاذي للكلمات.',
+    book: 'احجز جلسة إعداد',
+    payCard: 'ادفع بالبطاقة',
+    topicsLabel: 'بماذا نساعدك أيضاً',
+    topicsTitle: 'من أول جهاز تعدين إلى خزنة شركة.',
+    topics: [
+      { title: 'التعدين', text: 'هل التعدين مربح لك؟ ما الأجهزة التي تشتريها، كم سعرها، من أين تحصل عليها، وكيف تركّبها.' },
+      { title: 'الوصاية الذاتية والمحاسبة', text: 'كيف تختار طريقة التخزين المناسبة لحجم ما تملك، وكيف توثّق معاملاتك.' },
+      { title: 'قبول البيتكوين كوسيلة دفع', text: 'نجهّز متجرك أو شركتك لقبول الدفع بالبيتكوين وشبكة البرق.' },
+      { title: 'البيتكوين للشركات والمكاتب العائلية', text: 'خطة لحفظ البيتكوين وإدارته داخل شركة أو مكتب عائلي، مع مستشار أعمالنا سولي.' },
+      { title: 'مشاكل وأسئلة عامة', text: 'تحويل عالق، محفظة لا تفتح، أو اختيار بين منصة وأخرى.' },
+      { title: 'تطبيقات البيتكوين', text: 'أي محفظة أو تطبيق يناسبك، وكيف تستخدمه بأمان.' },
+    ],
+    scopeLabel: 'حدود الاستشارة',
+    scopeTitle: 'نساعدك أن تدّخر وتحفظ بأمان. ولا نقول لك ماذا تشتري أو تبيع.',
+    helpLabel: 'نساعدك في',
+    // What we advise on, and what we never do. Shown as its own section so it is clear before anyone asks.
+    weHelp: [
+      'الادخار بالبيتكوين على المدى الطويل',
+      'توزيع مدخراتك على أصول أخرى، وعلى أكثر من خدمة وصائية',
+      'إعداد خزائن لاوصائية تملك أنت مفاتيحها',
+      'إعداد المحافظ الباردة وإدارتها',
+      'خطة التوريث: كيف يصل البيتكوين إلى عائلتك من بعدك',
+    ],
+    dontLabel: 'لا نقدم',
+    weDont: [
+      'لا نقول لك ماذا تشتري أو تبيع، ولا متى تدخل السوق أو تخرج منه',
+      'لا نعطي توصيات تداول ولا توقعات للأسعار',
+      'لا نقدم أي نصيحة مالية خارج القائمة الأولى',
+    ],
+    dontNote: 'القرار المالي قرارك أنت دائماً. نشرح لك الخيارات وطريقة الحفظ، وأنت تختار.',
+    pricesLabel: 'الأسعار',
+    pricesTitle: 'تدفع مقدماً، بالطريقة التي تناسبك.',
+    // Prices are in US dollars and paid before we answer: bitcoin, USDT on Tron, or a bank card.
+    prices: [
+      {
+        kind: 'written',
+        pay: cardLinks.written,
+        name: 'سؤال مكتوب',
+        price: '$50',
+        text: 'سؤال واحد عن موضوع واحد. نرسل لك جواباً مكتوباً خلال 48 ساعة، ومعه رسالة متابعة واحدة للتوضيح. وإذا حجزت جلسة بعده، نخصم الـ 50 دولاراً من سعرها.',
+      },
+      {
+        kind: 'session',
+        pay: cardLinks.hour,
+        name: 'جلسة مباشرة',
+        price: '$100',
+        text: 'مكالمة مع الفريق للأسئلة التي تحتاج ساعة أو أكثر من الشرح. السعر للساعة.',
+      },
+    ],
+    sessionNote: 'تختار عدد الساعات في صفحة الدفع، وبعد الدفع نراسلك على بريدك لنتفق على الموعد.',
+    refundLabel: 'نعيد لك المبلغ كاملاً',
+    // When the money goes back. Clear cases instead of "if you are not satisfied".
+    refunds: [
+      'إذا لم نرسل جوابك خلال 48 ساعة من اكتمال الدفع ووصول سؤالك',
+      'إذا تبيّن بعد الدفع أن سؤالك خارج ما نساعد فيه',
+      'في الجلسة المباشرة: إذا أوقفتها في أول 10 دقائق لأنها ليست ما توقعته',
+    ],
+    refundNote: 'إذا دفعت بالبطاقة يعود المبلغ إليها. وإذا دفعت بالبيتكوين أو USDT، نرسله إلى عنوان تكتبه لنا من البريد الذي طلبت به، مع رقم طلبك.',
+    payLabel: 'طريقة الدفع',
+    payNote1: 'أسعارنا بالدولار دائماً. صفحة الدفع بالبطاقة قد تعرض السعر بعملتك المحلية أيضاً، ولك أن تدفع بها أو بالدولار.',
+    payNote2: 'الرد الأول على طلبك مجاني دائماً. وإذا دفعت بالبطاقة مباشرة ثم تبيّن أن طلبك خارج ما نساعد فيه، نعيد لك المبلغ كاملاً.',
+    stepsLabel: 'كيف تتم الاستشارة',
+    stepsTitle: 'ثلاث خطوات.',
+    steps: [
+      { title: 'اكتب لنا طلبك', text: 'املأ نموذج الطلب واشرح فيه ما تحتاجه. لا تكتب أبداً عبارة الاسترداد أو كلمات السر.' },
+      { title: 'نرد خلال 48 ساعة', text: 'هذا الرد مجاني. نخبرك هل نستطيع مساعدتك، وهل يكفي سؤال مكتوب أم تحتاج جلسة. وإذا عرفت ما تريد، تدفع من النموذج مباشرة ولا تنتظر.' },
+      { title: 'ادفع ونبدأ', text: 'بعد الدفع نرسل لك الجواب المكتوب، أو نتفق معك على موعد الجلسة.' },
+    ],
+    soon: 'قريباً',
+    courseTitle: 'دورة البيتكوين للمحترفين',
+    courseText: 'دورة متقدمة للمهندسين ورواد الأعمال. إذا أردت أن نخبرك عند فتح التسجيل، راسلنا.',
+    courseButton: 'سجّل اهتمامك',
+    supportLabel: 'دعم مجاني',
+    supportTitle: 'أسئلتك العامة لها مكان مجاني.',
+    supportText: 'اسأل في قسم الدعم الفني في مجتمعنا على تيليغرام، ويجيبك الفريق والمجتمع.',
+    community: 'مجتمع برق نت',
+  },
+  en: {
+    title: 'Private Bitcoin consulting | Bitcoin 21',
+    description: 'A written question for $50 or a live session for $100 an hour with the Bitcoin 21 team: mining, self-custody, inheritance planning, accepting bitcoin payments and Bitcoin for companies. We reply within 48 hours.',
+    image: '/og/consulting-en.jpg',
+    imageAlt: 'Private consulting with the Bitcoin 21 team',
+    eyebrow: 'We reply within 48 hours',
+    h1: 'Private consulting with the Bitcoin 21 team.',
+    lead: 'Our lessons are free for everyone. When you need an answer about your own situation, we sit down with you in a private session and give you a clear plan. Sessions are in Arabic or English.',
+    ask: 'Ask for a consultation',
+    copy: 'Copy email',
+    setupLabel: 'Our main service',
+    setupTitle: 'We build your wallets with you in a private session, step by step.',
+    setupLead: [
+      'A live session between you and one member of our team, nobody else. We never set up just one wallet with you, because with one wallet a single mistake can lose everything.',
+      'We spread your savings over several wallets, from 2 to 5, from the simplest to the strongest.',
+      'You hold the devices and press the buttons, and we explain and check every step with you.',
+    ],
+    setupPick: 'Pick more than one, including at least one paid wallet',
+    free: 'Free',
+    wallets: [
+      { free: true, title: 'A custodial account for spending', text: 'A Lightning account for a small amount you spend from every day. We explain its limits, and why you should not keep your savings in it.' },
+      { free: true, title: 'A hot wallet with your own keys', text: 'A wallet on your phone with a 12-word recovery phrase, for medium-term savings. You write your backup and test recovering it, with us beside you.' },
+      { free: false, title: 'A single-key cold wallet', text: 'You make your own words from dice rolls or coin flips, on a device that never goes online, and check them with a second tool.' },
+      { free: false, title: 'Multisig with devices from different makers', text: 'A vault whose money only moves with more than one key, each key on a device from a different maker, so one maker\'s mistake is not enough to lose your money.' },
+      { free: false, title: 'Collaborative custody', text: 'A multisig where a company holds one key and helps you with recovery and inheritance. We help you choose the company and set up your keys.' },
+    ],
+    neverLabel: 'What we never ask you for',
+    neverAsk: [
+      'We never ask your name, your country or anything personal',
+      'We never ask for your recovery phrase or private keys, and we never see them',
+      'We never ask how much you own',
+      'We never hold your devices or control them remotely',
+    ],
+    neverNote: 'Write to us from an email address that does not carry your name, and pay in bitcoin over Lightning, and we know nothing about you except what you choose to tell us. If that does not matter to you, pay by bank card, and then we see the name on your card.',
+    hourLabel: 'Price per hour',
+    hourText: '$100 an hour, and 2 hours at least. You pay for the time, not for the number of wallets. We set up the custodial account and the hot wallet with you for free alongside any paid wallet, so their time is not counted. Stop whenever you like, and finish the rest on your own or in another session.',
+    hourNote: 'Before the session, we send you a free list of what to prepare: the devices, dice, and paper or a steel plate for the words.',
+    book: 'Book a setup session',
+    payCard: 'Pay by card',
+    topicsLabel: 'What else we help with',
+    topicsTitle: 'From your first mining machine to a company vault.',
+    topics: [
+      { title: 'Mining', text: 'Is mining profitable for you? Which machines to buy, what they cost, where to get them, and how to set them up.' },
+      { title: 'Self-custody and record keeping', text: 'How to choose the right way to store what you own for its size, and how to keep a record of your transactions.' },
+      { title: 'Accepting bitcoin payments', text: 'We get your shop or company ready to accept payments in bitcoin and over Lightning.' },
+      { title: 'Bitcoin for companies and family offices', text: 'A plan to hold and manage bitcoin inside a company or a family office, with our business adviser Sooly.' },
+      { title: 'Problems and general questions', text: 'A stuck transfer, a wallet that will not open, or choosing between one platform and another.' },
+      { title: 'Bitcoin apps', text: 'Which wallet or app suits you, and how to use it safely.' },
+    ],
+    scopeLabel: 'What our advice covers',
+    scopeTitle: 'We help you save and store safely. We never tell you what to buy or sell.',
+    helpLabel: 'We help with',
+    weHelp: [
+      'Saving in bitcoin for the long term',
+      'Spreading your savings over other assets, and over more than one custodial service',
+      'Setting up self-custody vaults where you hold the keys',
+      'Setting up and managing cold wallets',
+      'Inheritance planning: how your bitcoin reaches your family after you',
+    ],
+    dontLabel: 'We do not offer',
+    weDont: [
+      'We never tell you what to buy or sell, or when to enter or leave the market',
+      'No trading tips and no price predictions',
+      'No financial advice outside the first list',
+    ],
+    dontNote: 'The financial decision is always yours. We explain the options and how to store your bitcoin, and you choose.',
+    pricesLabel: 'Prices',
+    pricesTitle: 'You pay upfront, in the way that suits you.',
+    prices: [
+      {
+        kind: 'written',
+        pay: cardLinks.written,
+        name: 'Written question',
+        price: '$50',
+        text: 'One question about one topic. We send you a written answer within 48 hours, with one follow-up message to clear things up. If you book a session after it, we take the $50 off its price.',
+      },
+      {
+        kind: 'session',
+        pay: cardLinks.hour,
+        name: 'Live session',
+        price: '$100',
+        text: 'A call with the team for questions that need an hour or more of explaining. The price is per hour.',
+      },
+    ],
+    sessionNote: 'You choose the number of hours on the payment page, and after you pay we email you to agree on a time.',
+    refundLabel: 'We refund the full amount',
+    refunds: [
+      'If we do not send your answer within 48 hours of your payment and your question reaching us',
+      'If it turns out after you pay that your question is outside what we help with',
+      'In a live session: if you stop it in the first 10 minutes because it is not what you expected',
+    ],
+    refundNote: 'If you paid by card, the money goes back to your card. If you paid in bitcoin or USDT, we send it to an address you write to us from the email address you ordered with, along with your order number.',
+    payLabel: 'How to pay',
+    payNote1: 'Our prices are always in dollars. The card payment page may also show the price in your local currency, and you can pay in that or in dollars.',
+    payNote2: 'Our first reply to your request is always free. If you paid by card straight away and it turns out your request is outside what we help with, we refund the full amount.',
+    stepsLabel: 'How it works',
+    stepsTitle: 'Three steps.',
+    steps: [
+      { title: 'Tell us what you need', text: 'Fill in the order form and explain what you need. Never write your recovery phrase or any password.' },
+      { title: 'We reply within 48 hours', text: 'This reply is free. We tell you whether we can help, and whether a written question is enough or you need a session. If you already know what you want, you pay from the form straight away and do not wait.' },
+      { title: 'Pay and we start', text: 'After you pay, we send you the written answer, or agree on a time for the session.' },
+    ],
+    soon: 'Coming soon',
+    courseTitle: 'The Bitcoin course for professionals',
+    courseText: 'An advanced course for engineers and entrepreneurs. If you want us to tell you when registration opens, write to us.',
+    courseButton: 'Register your interest',
+    supportLabel: 'Free support',
+    supportTitle: 'Your general questions have a free place.',
+    supportText: 'Ask in the tech support section of our Telegram community, in Arabic, and the team and the community answer you.',
+    community: 'The BarqNet community',
+  },
+}[lang];
+---
+<Base
+  lang={lang}
+  altHref={altFor(lang, '/consulting/')}
+  title={c.title}
+  description={c.description}
+  image={c.image}
+  scripts={['/js/copy-mail.js']}
+  imageAlt={c.imageAlt}
+>
+  <section class="page-head">
+    <div class="container page-head-inner">
+      <p class="eyebrow"><span class="live-dot"></span>{c.eyebrow}</p>
+      <h1 class="page-title">{c.h1}</h1>
+      <p class="lead">
+        {c.lead}
+      </p>
+      <p class="actions">
+        <a class="button" href={orderForm}>{c.ask} <Icon name="arrow" class="icon-forward" /></a>
+        <a class="text-link latin" dir="ltr" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <button class="copy-mail" type="button" data-copy={SITE.email} hidden><Icon name="copy" /> <span>{c.copy}</span></button>
+      </p>
+    </div>
+  </section>
+
+  <section class="container section" id="setup">
+    <SectionHead no="01" label={c.setupLabel} title={c.setupTitle} />
+    <p class="lead setup-lead">
+      {c.setupLead.join(' ')}
+    </p>
+    <p class="label setup-pick">{c.setupPick}</p>
+    <div class="cards cards-3">
+      {c.wallets.map((w, i) => (
+        <div class="card">
+          <p class="label setup-no">
+            <span class="latin" dir="ltr">{i + 1}</span>
+            {w.free && <span class="tag tag-self">{c.free}</span>}
+          </p>
+          <h3>{w.title}</h3>
+          <p class="muted">{w.text}</p>
+        </div>
+      ))}
+    </div>
+    <div class="split price-notes">
+      <div class="panel">
+        <p class="label">{c.neverLabel}</p>
+        <ul class="scope-list scope-no">
+          {c.neverAsk.map((t) => <li>{t}</li>)}
+        </ul>
+        <p class="muted small">{c.neverNote}</p>
+      </div>
+      <div class="panel">
+        <p class="label">{c.hourLabel}</p>
+        <p class="price"><span class="latin" dir="ltr">$100</span></p>
+        <p class="muted">{c.hourText}</p>
+        <p class="muted small">{c.hourNote}</p>
+        <p class="actions">
+          <a class="button" href={orderForm}>{c.book} <Icon name="arrow" class="icon-forward" /></a>
+          <a class="button button-outline" href={cardLinks.setup} rel="noopener">{c.payCard}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead no="02" label={c.topicsLabel} title={c.topicsTitle} />
+    <div class="cards cards-3">
+      {c.topics.map((t) => (
+        <div class="card">
+          <h3>{t.title}</h3>
+          <p class="muted">{t.text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead
+      no="03"
+      label={c.scopeLabel}
+      title={c.scopeTitle}
+    />
+    <div class="split">
+      <div class="panel">
+        <p class="label">{c.helpLabel}</p>
+        <ul class="scope-list scope-yes">
+          {c.weHelp.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+      <div class="panel">
+        <p class="label">{c.dontLabel}</p>
+        <ul class="scope-list scope-no">
+          {c.weDont.map((t) => <li>{t}</li>)}
+        </ul>
+        <p class="muted small">{c.dontNote}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section">
+    <SectionHead no="04" label={c.pricesLabel} title={c.pricesTitle} />
+    <div class="split">
+      {c.prices.map((p) => (
+        <div class="panel">
+          <p class="label">{p.name}</p>
+          <p class="price"><span class="latin" dir="ltr">{p.price}</span></p>
+          <p class="muted">{p.text}</p>
+          <p class="actions">
+            <a class="button" href={p.pay} rel="noopener">{c.payCard} <Icon name="arrow" class="icon-forward" /></a>
+          </p>
+          {p.kind === 'written' ? (
+            ar ? (
+              <p class="muted small">
+                ادفع، ثم أرسل سؤالك إلى <span class="latin" dir="ltr">{SITE.email}</span> من البريد الذي دفعت به. نجيبك خلال 48 ساعة من وصول سؤالك.
+              </p>
+            ) : (
+              <p class="muted small">
+                Pay, then send your question to <span class="latin" dir="ltr">{SITE.email}</span> from the email address you paid with. We answer within 48 hours of your question reaching us.
+              </p>
+            )
+          ) : (
+            <p class="muted small">{c.sessionNote}</p>
+          )}
+        </div>
+      ))}
+    </div>
+    <div class="split price-notes">
+      <div class="panel">
+        <p class="label">{c.refundLabel}</p>
+        <ul class="scope-list scope-yes">
+          {c.refunds.map((t) => <li>{t}</li>)}
+        </ul>
+        <p class="muted small">{c.refundNote}</p>
+      </div>
+      <div class="panel">
+        <p class="label">{c.payLabel}</p>
+        {ar ? (
+          <p class="muted">السعر بالدولار، وتدفع بإحدى ثلاث طرق: بالبيتكوين عبر شبكة البرق أو على الشبكة الرئيسية، أو بعملة USDT على شبكة ترون، أو بالبطاقة البنكية. بالبطاقة تدفع مباشرة من الأزرار في الأعلى. وبالبيتكوين أو USDT تظهر لك تفاصيل الدفع فور إرسال <a href={orderForm}>نموذج الطلب</a>.</p>
+        ) : (
+          <p class="muted">The price is in dollars, and you pay in one of three ways: in bitcoin over Lightning or on the main network, in USDT on the Tron network, or by bank card. By card, you pay straight away with the buttons above. In bitcoin or USDT, the payment details show as soon as you send the <a href={orderForm}>order form</a>.</p>
+        )}
+        <p class="muted small">{c.payNote1}</p>
+        <p class="muted small">{c.payNote2}</p>
+      </div>
+    </div>
+  </section>
+  <section class="container section">
+    <SectionHead no="05" label={c.stepsLabel} title={c.stepsTitle} />
+    <ol class="steps">
+      {c.steps.map((s) => (
+        <li>
+          <h3 class="item-title">{s.title}</h3>
+          <p class="muted">{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="container section">
+    <div class="split">
+      <div class="panel panel-invert">
+        <p class="label">{c.soon}</p>
+        <p class="panel-title">{c.courseTitle}</p>
+        <p class="muted">{c.courseText}</p>
+        <p class="actions">
+          <a class="button" href={mail(c.courseTitle)}>{c.courseButton}</a>
+        </p>
+      </div>
+      <div class="panel">
+        <p class="label">{c.supportLabel}</p>
+        <p class="panel-title">{c.supportTitle}</p>
+        <p class="muted">{c.supportText}</p>
+        <p class="actions">
+          <a class="button button-outline" href={SITE.telegram} rel="noopener"><Icon name="telegram" /> {c.community}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

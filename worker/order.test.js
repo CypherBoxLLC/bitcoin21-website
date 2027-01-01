@@ -283,3 +283,73 @@ test('no text in the emails breaks the house style', () => {
     assert.ok(!/[\u2013\u2014\u0660-\u0669\u06F0-\u06F9]/.test(all), pay);
   }
 });
+
+// Orders from the English site (/en/consulting/order/ posts to /api/order?lang=en).
+const goodEn = { ...good, details: 'My question about cold wallets' };
+const arabicLetters = /[\u0600-\u06FF]/;
+
+test('an English order names its service in English', () => {
+  assert.equal(parseOrder(goodEn, 'en').order.lang, 'en');
+  assert.equal(parseOrder(goodEn).order.lang, 'ar');
+  assert.equal(parseOrder(goodEn, 'fr').order.lang, 'ar');
+  assert.equal(serviceLine(parseOrder(goodEn, 'en').order), 'Written question');
+  assert.equal(serviceLine(parseOrder({ ...goodEn, service: 'session', hours: '1' }, 'en').order), 'Live session, 1 hour');
+  assert.equal(serviceLine(parseOrder({ ...goodEn, service: 'setup', setup_hours: '3' }, 'en').order), 'Wallet setup session, 3 hours');
+});
+
+test('an English client hears back in English, left to right', () => {
+  const { order } = parseOrder({ ...goodEn, service: 'session', hours: '2' }, 'en');
+  const invoice = { pr: 'lnbc2m1pfake', sats: 200_000, page: 'https://coinos.io/invoice/id' };
+  const usdt = usdtFor({ ...order, pay: 'usdt' }, 'B21-ABC234', tronAddress);
+  const onchain = { address: goodAddress, sats: 98_064, btc: '0.00098064', uri: `bitcoin:${goodAddress}?amount=0.00098064`, page: 'https://coinos.io/invoice/id' };
+  const cases = [
+    [{ ...order, pay: 'lightning' }, invoice, null, null],
+    [{ ...order, pay: 'lightning' }, null, null, null],
+    [{ ...order, pay: 'onchain' }, null, null, onchain],
+    [{ ...order, pay: 'onchain' }, null, null, null],
+    [{ ...order, pay: 'usdt' }, null, usdt, null],
+    [{ ...order, pay: 'card' }, null, null, null],
+    [{ ...order, pay: 'ask' }, null, null, null],
+  ];
+  for (const [o, inv, u, oc] of cases) {
+    const client = clientEmail(o, 'B21-ABC234', inv, 'info@bitcoin21.io', u, oc);
+    assert.ok(!arabicLetters.test(client.subject + client.text + client.html), o.pay);
+    assert.ok(!/[\u2013\u2014]/.test(client.subject + client.text), o.pay);
+    assert.ok(client.html.startsWith('<div dir="ltr" lang="en"'), o.pay);
+    assert.ok(client.text.includes('Live session, 2 hours'), o.pay);
+    assert.ok(!client.text.includes('My question'), o.pay);
+  }
+  const lightning = clientEmail(cases[0][0], 'B21-ABC234', invoice, 'info@bitcoin21.io');
+  assert.equal(lightning.subject, 'Your request with Bitcoin 21: B21-ABC234');
+  assert.ok(lightning.text.includes('200,000 sats'));
+  assert.ok(lightning.text.includes('lnbc2m1pfake'));
+  assert.ok(clientEmail(cases[4][0], 'B21-ABC234', null, 'info@bitcoin21.io', usdt).text.includes(`${usdt.amount} USDT`));
+  assert.ok(clientEmail(cases[2][0], 'B21-ABC234', null, 'info@bitcoin21.io', null, onchain).text.includes('0.00098064 BTC'));
+});
+
+test('the team reads an English order in Arabic, told the client wrote in English', () => {
+  const { order } = parseOrder({ ...goodEn, service: 'session', hours: '2' }, 'en');
+  const team = teamEmail(order, 'B21-ABC234', null);
+  assert.ok(team.subject.includes('جلسة مباشرة، ساعتان'));
+  assert.ok(team.text.includes('لغة العميل'));
+  assert.ok(team.text.includes('My question about cold wallets'));
+  assert.ok(team.html.startsWith('<div dir="rtl"'));
+  // An Arabic order carries no language line.
+  assert.ok(!teamEmail(parseOrder(good).order, 'B21-ABC234', null).text.includes('لغة العميل'));
+});
+
+test('the English form is sent back to the English pages', async () => {
+  const { default: worker, langOf } = await import('./index.js');
+  assert.equal(langOf(new URL('https://bitcoin21.io/api/order?lang=en')), 'en');
+  assert.equal(langOf(new URL('https://bitcoin21.io/api/order')), 'ar');
+  assert.equal(langOf(new URL('https://bitcoin21.io/api/order?lang=xx')), 'ar');
+  const env = {};
+  const get = await worker.fetch(new Request('https://bitcoin21.io/api/order?lang=en'), env);
+  assert.equal(get.status, 303);
+  assert.equal(get.headers.get('location'), 'https://bitcoin21.io/en/consulting/order/');
+  // A post from anywhere but our own pages is refused, onto the problem page in the form's language.
+  const post = (url) =>
+    worker.fetch(new Request(url, { method: 'POST', headers: { origin: 'https://example.com', 'content-type': 'application/x-www-form-urlencoded' }, body: 'x=1' }), env);
+  assert.equal((await post('https://bitcoin21.io/api/order?lang=en')).headers.get('location'), 'https://bitcoin21.io/en/consulting/order/problem/');
+  assert.equal((await post('https://bitcoin21.io/api/order')).headers.get('location'), 'https://bitcoin21.io/consulting/order/problem/');
+});

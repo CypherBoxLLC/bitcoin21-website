@@ -39,7 +39,7 @@ const {
   altHref,
   noindex,
   scripts = [],
-  image = '/og/home.jpg',
+  image = lang === 'ar' ? '/og/home.jpg' : '/og/home-en.jpg',
   imageAlt = lang === 'ar' ? 'بيتكوين 21: المصدر العربي الأول لأخبار البيتكوين وتقنياته' : 'Bitcoin 21: the leading Arabic source for Bitcoin news',
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
@@ -90,8 +90,8 @@ const schema =
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {altHref && <link rel="alternate" hreflang={lang} href={canonical} />}
-    {altHref && <link rel="alternate" hreflang={other} href={new URL(altHref, SITE.url).href} />}
+    {altHref && !noindex && <link rel="alternate" hreflang={lang} href={canonical} />}
+    {altHref && !noindex && <link rel="alternate" hreflang={other} href={new URL(altHref, SITE.url).href} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/icon-512.png" type="image/png" />
@@ -105,7 +105,7 @@ const schema =
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={lang === 'ar' ? 'ar_AR' : 'en_US'} />
-    {altHref && <meta property="og:locale:alternate" content={lang === 'ar' ? 'en_US' : 'ar_AR'} />}
+    {altHref && !noindex && <meta property="og:locale:alternate" content={lang === 'ar' ? 'en_US' : 'ar_AR'} />}
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:secure_url" content={imageUrl} />
     <meta property="og:image:type" content="image/jpeg" />
