@@ -42,6 +42,7 @@ A calculator is not a wallet. It keeps nothing, and neither tool signs transacti
 - **Your backup is the right one.** On your offline device, type the words from your backup and compare the master fingerprint and the first two addresses with what your wallet shows. If they match, your wallet makes its addresses from these words, so your backup can bring your coins back. Do it once when you set up the wallet, and again after any restore. You don't need the calculator each time you receive: on a hardware wallet, check the address on the device's own screen.
 - **What a passphrase changes.** The same words with a different passphrase give a different wallet, with a different fingerprint.
 - **What your watch-only wallet needs.** The calculator shows the public key (xpub or zpub) and the full wallet descriptor that a watch-only app needs to see your balance.
+- **Check a transaction before you send it (PSBT), in EntropyLab only.** Before you send a large amount from cold storage, open the signed transaction in EntropyLab's PSBT Inspector. It shows the amounts, the fee and the addresses, and warns you if your signing device used the same nonce twice, a mistake that lets anyone who sees the transaction work out your key. None of this needs your seed phrase. If you have your seed phrase (with Cypher Box's Seed-Signing, for example), typing it on the offline device adds two checks: that the change goes back to your wallet, and that each signature is exactly the one your seed phrase should produce. In a coming version, you'll be able to load your public key (xpub) instead of your seed phrase to check the change.
 
 EntropyLab says about itself that it is experimental and meant for testing and learning. That fits how this guide uses it: to check and to learn, never to hold your savings.
 
@@ -65,13 +66,13 @@ Download the file of the calculator you chose on your everyday computer, check i
 
 The SHA-256 is a fingerprint of the file: change one letter in the file and it changes completely. To get it on a Mac, open Terminal, type `shasum -a 256` and a space, drag the file into the window and press Enter. On Windows, open PowerShell, type <span class="nowrap">`Get-FileHash`</span> and a space, drag the file in and press Enter. Then compare the result with the value above, character by character. If they differ, delete the file and download it again.
 
-Don't use preview.entropylab.online for anything real: it runs versions that haven't been released.
-
 ## Try EntropyLab with the example
 
-Every key in these pictures comes from made-up example rolls. They are public, so never send coins to them. Use these rolls to practise on any device:
+To practise on any device, use these dice rolls. They are 100 rolls we picked as an example, and each digit is what the die showed on one roll (1 to 6), written in order:
 
 `2464634245255211354122261464541354616312611142563442261421226656115454232543345434431126641415565255`
+
+Every key in this guide's pictures comes from these rolls. They are public, so never send coins to their addresses.
 
 **1. Open the file and choose dice.** Open `entropylab.html` in the browser. It first asks you to confirm that you understand it is experimental: type the number it asks for and press **I Understand**. In the **Keys** tab, under **Key Station**, pick **Dice rolls** and turn on **Secure entry**. Secure entry puts your rolls on a keypad instead of in the page text, so fewer copies of them stay in the browser's memory.
 
