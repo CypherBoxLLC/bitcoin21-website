@@ -122,6 +122,16 @@ export const groups: ToolGroup[] = [
         href: 'https://www.rain.com/',
       },
       {
+        name: 'CoinMENA',
+        icon: 'coinmena',
+        where: 'هاتف وحاسوب',
+        text: 'منصة بحرينية مرخّصة في البحرين ودبي. تأكد أنها متاحة في بلدك.',
+        level: ['beginner'],
+        use: ['trade'],
+        traits: ['custodial', 'kyc', 'arab', 'l1'],
+        href: 'https://www.coinmena.com/',
+      },
+      {
         name: 'Binance',
         icon: 'binance',
         where: 'هاتف وحاسوب',
