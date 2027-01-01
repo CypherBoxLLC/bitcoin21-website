@@ -9,6 +9,7 @@ import toolsPicture from '../../assets/tools.jpg';
 import seedSigningCover from '../../assets/seed-signing-cover.jpg';
 import seedSigningCoverEn from '../../assets/seed-signing-cover-en.jpg';
 import htmlCalculatorCover from '../../assets/html-calculator-cover.jpg';
+import htmlCalculatorCoverEn from '../../assets/html-calculator-cover-en.jpg';
 import SectionHead from '../SectionHead.astro';
 import { groupsFor } from '../../data/academy-en';
 import { SITE, altFor, pathFor, type Lang } from '../../data/site';
@@ -87,7 +88,7 @@ const c = {
     written: 'Written guide',
     calcTitle: 'Bitcoin calculator: how to use an independent tool to check what your wallet shows you',
     readGuide: 'Read the guide',
-    calcAlt: '',
+    calcAlt: 'The EntropyLab calculator on an offline device: dice rolls become the words, then the master fingerprint and the addresses',
     track: 'Track',
     toolsTitle: 'Tools, platforms and products we suggest you look into',
     toolsText: "From the first bitcoin you buy to your family's savings: platforms, Lightning wallets and apps, signing devices and steel plates for your words, multisig and nodes. Sorted by level and use.",
@@ -148,7 +149,7 @@ const c = {
 
   {/* The newest written guide sits at the very top, marked new. */}
   <section class="container section promo-cards new-guide">
-    <a class:list={['tools-link guide-link', ar && 'with-picture']} href={to('/academy/html-calculator/')}>
+    <a class="tools-link guide-link with-picture" href={to('/academy/html-calculator/')}>
       <span class="tools-link-text">
         <span class="label"><span class="new-tag">{c.newTag}</span> {c.written}</span>
         <span class="tools-link-title">{c.calcTitle}</span>
@@ -158,12 +159,12 @@ const c = {
           </span>
         ) : (
           <span class="muted">
-            Learn EntropyLab, the free Bitcoin calculator that runs on an offline device: make sure your dice rolls produced the right words and addresses. The guide also covers Ian Coleman's calculator, which does the same check.
+            Learn EntropyLab, the free Bitcoin calculator that runs on an offline device: make sure your dice rolls derived the right words and addresses. The guide also covers Ian Coleman's calculator, which does the same check.
           </span>
         )}
         <span class="button tools-link-go">{c.readGuide} <Icon name="arrow" class="icon-forward" /></span>
       </span>
-      {ar && <Image class="tools-link-image" src={htmlCalculatorCover} alt={c.calcAlt} width={800} height={420} />}
+      <Image class="tools-link-image" src={ar ? htmlCalculatorCover : htmlCalculatorCoverEn} alt={c.calcAlt} width={800} height={420} />
     </a>
   </section>
 
