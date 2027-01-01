@@ -8,7 +8,7 @@ authors: ["Bamskki", "Mr.Hodl"]
 credit: "بكيبورد Bamskki، مستوحى من مقالات Mr.Hodl، ومراجعة Claude Opus 5.5"
 written: "31 ديسمبر 2026"
 updated: "كتبناه لإصدار EntropyLab v1.1.134"
-description: "ما هي حاسبة البيتكوين التي تعمل دون اتصال، وكيف تتحقق برميات النرد والكلمات والبصمة والعناوين في EntropyLab، أو بأداة إيان كولمان."
+description: "ما هي حاسبة البيتكوين التي تعمل على جهاز معزول عن الإنترنت، وكيف تتحقق برميات النرد والكلمات والبصمة والعناوين في EntropyLab، أو بأداة إيان كولمان."
 altHref: /en/academy/html-calculator/
 image: /og/html-calculator.jpg
 imageAlt: "بيتكوين 21: حاسبة HTML: كيف تستخدم أداة مستقلة لتتحقّق مما تُظهره لك محفظتك"
