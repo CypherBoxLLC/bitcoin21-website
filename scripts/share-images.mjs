@@ -54,21 +54,6 @@ const cards = [
     chips: ['محافظ البرق', 'أجهزة التوقيع', 'التوقيع المتعدد', 'العقد'],
   },
   {
-    file: 'html-calculator',
-    eyebrow: 'دليل الأكاديمية',
-    title: 'حاسبة HTML: كيف تستخدم أداة مستقلة لتتحقّق مما تُظهره لك محفظتك',
-    sub: 'رأي ثانٍ في عمل محفظتك: الكلمات والبصمة والعناوين في EntropyLab أو أداة إيان كولمان.',
-    chips: ['EntropyLab', 'رميات النرد', 'البصمة الرئيسية', 'محفظة المراقبة'],
-  },
-  {
-    file: 'html-calculator-en',
-    en: true,
-    eyebrow: 'Academy guide',
-    title: 'HTML calculator: how to use an independent tool to check what your wallet shows you',
-    sub: "A second opinion on your wallet: words, fingerprint and addresses in EntropyLab or Ian Coleman's tool.",
-    chips: ['EntropyLab', 'Dice rolls', 'Fingerprint', 'Watch-only'],
-  },
-  {
     file: 'regulation',
     eyebrow: 'القوانين',
     title: 'قوانين البيتكوين في بلدك.',
