@@ -11,9 +11,9 @@ const iconFor = (name?: string) =>
 const featuredIcon = iconFor(featured.icon);
 const isLatin = (s: string) => /^[A-Za-z]/.test(s);
 const tagClass = (t: string) =>
-  t === 'self' || t === 'nokyc' ? 'tag tag-self' : t === 'custodial' || t === 'kyc' || t === 'hard' ? 'tag tag-custodial' : t === 'arab' ? 'tag tag-arab' : 'tag';
+  t === 'self' || t === 'nokyc' ? 'tag tag-self' : t === 'custodial' || t === 'shared' || t === 'kyc' || t === 'hard' ? 'tag tag-custodial' : t === 'arab' ? 'tag tag-arab' : 'tag';
 // Custody first, then identity checks, then who can sign up, then the rest in the order written.
-const firstTags: Tool['traits'] = ['custodial', 'self', 'kyc', 'nokyc', 'arab', 'hard'];
+const firstTags: Tool['traits'] = ['custodial', 'shared', 'self', 'offline', 'kyc', 'nokyc', 'arab', 'hard'];
 const rank = (t: Tool['traits'][number]) => (firstTags.includes(t) ? firstTags.indexOf(t) : firstTags.length);
 const sortTraits = (list: Tool['traits']) => [...list].sort((a, b) => rank(a) - rank(b));
 ---
@@ -126,9 +126,11 @@ const sortTraits = (list: Tool['traits']) => [...list].sort((a, b) => rank(a) - 
                 </div>
               </div>
               <p class="tool-text">{t.text}</p>
-              <p class="tool-tags">
-                {sortTraits(t.traits).map((x) => <span class={tagClass(x)}>{traits[x]}</span>)}
-              </p>
+              {t.traits.length > 0 && (
+                <p class="tool-tags">
+                  {sortTraits(t.traits).map((x) => <span class={tagClass(x)}>{traits[x]}</span>)}
+                </p>
+              )}
               {t.use.length > 0 && <p class="tool-uses small muted">يناسب: {t.use.map((u) => uses[u]).join('، ')}</p>}
               {t.video && (
                 <a class="tool-video small" href={t.video} target="_blank" rel="noopener"><Icon name="play" /> شاهد شرحنا على يوتيوب</a>
