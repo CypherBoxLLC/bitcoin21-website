@@ -65,8 +65,6 @@ Download the file of the calculator you chose on your everyday computer, check i
 
 The SHA-256 is a fingerprint of the file: change one letter in the file and it changes completely. To get it on a Mac, open Terminal, type `shasum -a 256` and a space, drag the file into the window and press Enter. On Windows, open PowerShell, type <span class="nowrap">`Get-FileHash`</span> and a space, drag the file in and press Enter. Then compare the result with the value above, character by character. If they differ, delete the file and download it again.
 
-Don't use preview.entropylab.online for anything real: it runs versions that haven't been released.
-
 ## Try EntropyLab with the example
 
 Every key in these pictures comes from made-up example rolls. They are public, so never send coins to them. Use these rolls to practise on any device:
