@@ -4,7 +4,7 @@
 
 export type Level = 'beginner' | 'intermediate' | 'advanced';
 export type Use = 'spend' | 'fast' | 'hot' | 'cold' | 'trade';
-export type Trait = 'self' | 'shared' | 'custodial' | 'kyc' | 'nokyc' | 'arab' | 'hard' | 'free' | 'fees' | 'oss' | 'secure' | 'l1' | 'l2';
+export type Trait = 'self' | 'shared' | 'custodial' | 'kyc' | 'nokyc' | 'arab' | 'hard' | 'free' | 'fees' | 'oss' | 'offline' | 'l1' | 'l2';
 
 export const levels: Record<Level, string> = {
   beginner: 'مبتدئ',
@@ -16,7 +16,7 @@ export const uses: Record<Use, string> = {
   spend: 'مبلغ للإنفاق',
   fast: 'إرسال واستقبال سريع عبر البرق',
   hot: 'تخزين متوسط المدى',
-  cold: 'تخزين سيادي طويل المدى',
+  cold: 'تخزين طويل المدى',
   trade: 'الشراء والبيع',
 };
 
@@ -31,7 +31,7 @@ export const traits: Record<Trait, string> = {
   free: 'مجاني',
   fees: 'رسوم منخفضة',
   oss: 'مفتوح المصدر',
-  secure: 'أمان عالٍ',
+  offline: 'مفتاح معزول عن الإنترنت',
   l1: 'الطبقة الأولى',
   l2: 'الطبقة الثانية',
 };
@@ -41,6 +41,7 @@ export const glossary: { term: string; text: string }[] = [
   { term: 'لاوصائي', text: 'أنت تملك المفاتيح، ولا يستطيع أحد تجميد رصيدك.' },
   { term: 'وصائي', text: 'الشركة تملك المفاتيح وتحفظ رصيدك عندها، مثل البنك.' },
   { term: 'حفظ مشترك', text: 'تحمل مفتاحاً واحداً من 3، والباقي عند شركتين: لا أحد يحرّك المال وحده، ولا أنت.' },
+  { term: 'مفتاح معزول عن الإنترنت', text: 'يحميك من السرقة عن بُعد، ولا يحميك من أخطائك أو من أخطاء الشركة.' },
   { term: 'إثبات الهوية (KYC)', text: 'تطلب المنصة صورة هويتك ووجهك، فيرتبط اسمك بكل بيتكوين تشتريه منها.' },
   { term: 'الطبقة الأولى', text: 'شبكة البيتكوين نفسها: أعلى أمان، ورسوم أعلى للمبالغ الصغيرة.' },
   { term: 'الطبقة الثانية', text: 'البرق وما يشبهه: دفعات فورية برسوم منخفضة جداً.' },
@@ -88,7 +89,7 @@ export const featured = {
   text: 'ابدأ بالبرق للإنفاق اليومي مع Strike أو CoinOS، ثم انقل مدخراتك إلى خزائن تملك مفاتيحها: خزنة برق لاوصائية على Ark، وخزنة ساخنة من 12 كلمة، وخزنة باردة لا تتحرك إلا بموافقة جهاز التوقيع. مجاني ومفتوح المصدر، ويعمل مع عقدتك الخاصة.',
   level: ['beginner', 'intermediate', 'advanced'] as Level[],
   use: ['spend', 'fast', 'hot', 'cold'] as Use[],
-  traits: ['custodial', 'self', 'free', 'fees', 'oss', 'secure', 'l1', 'l2'] as Trait[],
+  traits: ['custodial', 'self', 'free', 'fees', 'oss', 'l1', 'l2'] as Trait[],
   disclosure: 'من تطوير فريق بيتكوين 21.',
   links: [
     { label: 'App Store', href: 'https://apps.apple.com/us/app/cypher-box/id6752903978' },
@@ -335,7 +336,7 @@ export const groups: ToolGroup[] = [
         text: 'تطبيق عربي متكامل: برق للإنفاق، وخزنة ساخنة، وخزنة باردة مع جهاز توقيع.',
         level: ['beginner', 'intermediate', 'advanced'],
         use: ['spend', 'fast', 'hot', 'cold'],
-        traits: ['self', 'free', 'fees', 'oss', 'secure', 'l1', 'l2'],
+        traits: ['self', 'free', 'fees', 'oss', 'l1', 'l2'],
         href: 'https://cypherbox.io/',
       },
       {
@@ -362,7 +363,7 @@ export const groups: ToolGroup[] = [
         text: 'أقوى محفظة حاسوب للبيتكوين: أجهزة التوقيع، والتوقيع المتعدد، وعقدتك الخاصة.',
         level: ['advanced'],
         use: ['hot', 'cold'],
-        traits: ['hard', 'self', 'free', 'oss', 'secure', 'l1'],
+        traits: ['hard', 'self', 'free', 'oss', 'l1'],
         href: 'https://sparrowwallet.com/',
       },
       {
@@ -403,7 +404,7 @@ export const groups: ToolGroup[] = [
         text: 'وضع التوقيع المعزول على هاتف Android عادي، يصعب استهدافه بهجمات سلاسل التوريد. يصنع كلماتك من رميات النرد، ولا يوقّع إلا والهاتف بلا اتصال، ويمسح الكلمات بعد كل توقيع. ويصلح أيضاً مفتاحاً في توقيع متعدد.',
         level: ['intermediate'],
         use: ['cold'],
-        traits: ['self', 'free', 'oss', 'secure', 'l1'],
+        traits: ['self', 'free', 'oss', 'offline', 'l1'],
         href: 'https://cypherbox.io/',
       },
       {
@@ -414,7 +415,7 @@ export const groups: ToolGroup[] = [
         text: 'جهاز بسعر مناسب، يوقّع بالكابل أو بالكاميرا من دون اتصال.',
         level: ['beginner'],
         use: ['cold'],
-        traits: ['self', 'oss', 'secure', 'l1'],
+        traits: ['self', 'oss', 'offline', 'l1'],
         href: 'https://blockstream.com/jade/',
       },
       {
@@ -425,7 +426,7 @@ export const groups: ToolGroup[] = [
         text: 'من أشهر أجهزة التوقيع وأسهلها للمبتدئين.',
         level: ['beginner'],
         use: ['cold'],
-        traits: ['self', 'oss', 'secure', 'l1'],
+        traits: ['self', 'oss', 'offline', 'l1'],
         href: 'https://trezor.io/',
       },
       {
@@ -436,7 +437,7 @@ export const groups: ToolGroup[] = [
         text: 'جهاز سويسري بسيط، وله نسخة للبيتكوين فقط.',
         level: ['beginner'],
         use: ['cold'],
-        traits: ['self', 'oss', 'secure', 'l1'],
+        traits: ['self', 'oss', 'offline', 'l1'],
         href: 'https://bitbox.swiss/',
       },
       {
@@ -447,7 +448,7 @@ export const groups: ToolGroup[] = [
         text: 'شاشة كبيرة، ويوقّع عبر رموز QR من دون أي كابل.',
         level: ['intermediate'],
         use: ['cold'],
-        traits: ['self', 'oss', 'secure', 'l1'],
+        traits: ['self', 'oss', 'offline', 'l1'],
         href: 'https://keyst.one/',
       },
       {
@@ -458,7 +459,7 @@ export const groups: ToolGroup[] = [
         text: 'معزول تماماً عن الشبكة، يوقّع عبر الكاميرا أو بطاقة الذاكرة.',
         level: ['intermediate'],
         use: ['cold'],
-        traits: ['self', 'oss', 'secure', 'l1'],
+        traits: ['self', 'oss', 'offline', 'l1'],
         href: 'https://foundation.xyz/',
       },
       {
@@ -468,7 +469,7 @@ export const groups: ToolGroup[] = [
         text: 'للبيتكوين فقط، بخيارات أمان متقدمة، ويوقّع من دون اتصال.',
         level: ['advanced'],
         use: ['cold'],
-        traits: ['self', 'secure', 'l1'],
+        traits: ['self', 'offline', 'l1'],
         href: 'https://coldcard.com/',
       },
       {
@@ -478,7 +479,7 @@ export const groups: ToolGroup[] = [
         text: 'تجمعه بنفسك من Raspberry Pi وقطع عامة، فيصعب استهدافه بهجمات سلاسل التوريد، ولا يحفظ أي مفتاح بعد إطفائه.',
         level: ['advanced'],
         use: ['cold'],
-        traits: ['self', 'oss', 'secure', 'l1'],
+        traits: ['self', 'oss', 'offline', 'l1'],
         href: 'https://seedsigner.com/',
       },
     ],
@@ -495,7 +496,7 @@ export const groups: ToolGroup[] = [
         text: 'تنقش الكلمات أو تثقبها على لوح فولاذي. أرخص طريقة وأقواها.',
         level: ['beginner'],
         use: ['cold'],
-        traits: ['secure'],
+        traits: [],
       },
       {
         name: 'Billfodl',
@@ -504,7 +505,7 @@ export const groups: ToolGroup[] = [
         text: 'لوح فولاذي تركّب عليه حروف كلماتك بنفسك.',
         level: ['beginner'],
         use: ['cold'],
-        traits: ['secure'],
+        traits: [],
         href: 'https://billfodl.com/',
       },
       {
@@ -514,7 +515,7 @@ export const groups: ToolGroup[] = [
         text: 'أنبوب فولاذي صغير تحفظ فيه حروف كلماتك.',
         level: ['beginner'],
         use: ['cold'],
-        traits: ['secure'],
+        traits: [],
         href: 'https://cryptosteel.com/',
       },
     ],
@@ -532,7 +533,7 @@ export const groups: ToolGroup[] = [
         text: 'اجعل هاتف Android في وضع التوقيع المعزول مفتاحاً واحداً في توقيع متعدد تديره Nunchuk أو Sparrow.',
         level: ['advanced'],
         use: ['cold'],
-        traits: ['self', 'free', 'oss', 'secure', 'l1'],
+        traits: ['self', 'free', 'oss', 'l1'],
         href: 'https://cypherbox.io/',
       },
       {
@@ -542,7 +543,7 @@ export const groups: ToolGroup[] = [
         text: 'توقيع متعدد مع خطة توريث تصل بها عائلتك إلى مدخراتك.',
         level: ['advanced'],
         use: ['cold'],
-        traits: ['hard', 'self', 'oss', 'secure', 'l1'],
+        traits: ['hard', 'self', 'oss', 'l1'],
         href: 'https://nunchuk.io/',
       },
     ],
@@ -559,7 +560,7 @@ export const groups: ToolGroup[] = [
         text: 'خزنة من 3 مفاتيح أو 5: تحمل أنت أغلبها، وتحمل Casa مفتاحاً واحداً يوقّع معك إن ضاع أحد مفاتيحك. فيها خطة توريث. تدعم عملات غير البيتكوين، فاستخدمها للبيتكوين فقط.',
         level: ['intermediate', 'advanced'],
         use: ['cold'],
-        traits: ['self', 'secure', 'l1'],
+        traits: ['self', 'l1'],
         href: 'https://casa.io/',
       },
       {
@@ -579,7 +580,7 @@ export const groups: ToolGroup[] = [
         text: 'مستشار يرافقك: مفتاح معك، ومفتاح مع المستشار، ومفتاح مع شركة الخزنة (Unchained أو Theya). لا تحرّك مالك إلا بتوقيع إحداهما، والشركتان معاً تستطيعان تحريكه بلا مفتاحك. يكتب معك خطة توريث ويجرّبها مع عائلتك.',
         level: ['intermediate', 'advanced'],
         use: ['cold'],
-        traits: ['shared', 'secure', 'l1'],
+        traits: ['shared', 'l1'],
         href: 'https://thebitcoinadviser.com/',
       },
       {
@@ -590,7 +591,7 @@ export const groups: ToolGroup[] = [
         text: 'في الخطط المدفوعة تحمل Nunchuk مفتاحاً واحداً في محفظتك (2 من 3، أو 2 من 4 مع مفتاح للتوريث)، وتساعدك في الاسترجاع. لا تطلب إثبات هوية.',
         level: ['advanced'],
         use: ['cold'],
-        traits: ['self', 'nokyc', 'oss', 'secure', 'l1'],
+        traits: ['self', 'nokyc', 'oss', 'l1'],
         href: 'https://nunchuk.io/pricing',
       },
     ],
