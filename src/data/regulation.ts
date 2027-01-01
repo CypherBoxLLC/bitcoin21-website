@@ -45,9 +45,10 @@ export const countries: Country[] = [
       { name: 'CMA Decision 4/R.M/2026 on virtual asset providers' },
       { name: 'DFSA Crypto Token regime (updated 2026)', url: 'https://www.dfsa.ae/crypto' },
     ],
-    platforms: ['Rain', 'BitOasis', 'OKX', 'Binance', 'Bybit'],
+    platforms: ['Rain', 'BitOasis', 'CoinMENA', 'OKX', 'Binance', 'Bybit'],
     sources: [
       'https://vara.ae/en/licenses-and-register/public-register',
+      'https://vara.ae/en/licenses-and-register/public-register/coinmena-fze',
       'https://rulebooks.vara.ae/',
       'https://www.dfsa.ae/crypto',
       'https://www.adgm.com/virtual-assets/crypto-asset-management',
