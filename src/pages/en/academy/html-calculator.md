@@ -1,8 +1,8 @@
 ---
 layout: ../../../layouts/Guide.astro
 lang: en
-title: "HTML calculator: how to use an independent tool to check what your wallet shows you | Bitcoin 21"
-h1: "HTML calculator: how to use an independent tool to check what your wallet shows you"
+title: "Bitcoin calculator: how to use an independent tool to check what your wallet shows you | Bitcoin 21"
+h1: "Bitcoin calculator: how to use an independent tool to check what your wallet shows you"
 lead: "A guide to EntropyLab, a free Bitcoin calculator in a single web page, and to Ian Coleman's tool, an older one that does the same check: what they do, how to use them safely, and what they can prove."
 authors: ["Bamskki", "Mr.Hodl"]
 credit: "Typed by Bamskki, inspired by Mr.Hodl's articles, reviewed by Claude Opus 5.5"
